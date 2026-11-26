@@ -1,0 +1,12 @@
+{
+  "meta": {
+    "title": "Cherry Skin",
+    "description": "A Cherry Studio inspired skin: floating rounded cards, soft neutral bubbles and a touch of cherry red, following light and dark automatically."
+  },
+  "nav": "Cherry Skin",
+  "title": "Cherry Skin",
+  "desc": "Dresses the three-column layout in Cherry Studio style: floating rounded cards, soft neutral bubbles and a touch of cherry red.",
+  "light": "Light",
+  "dark": "Dark",
+  "footnote": "Follows the system light/dark automatically. On by default, no refresh needed."
+}
