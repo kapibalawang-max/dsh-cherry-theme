@@ -462,8 +462,8 @@ body[data-cherry-skin] [class*="titleCluster"]::before {
   font-size: 15px !important;
   line-height: 1 !important;
 }
-/* 隐藏 DSH 自带的“创建模式”小标签；标题后不再显示模型分组名 */
-body[data-cherry-skin] header[data-window-drag] [class*="headerActions"] {
+/* 只隐藏 DSH 自带的 Agent 预设小标签（创造模式/标准模式等），保留其它插件在头部右侧的功能按钮 */
+body[data-cherry-skin] header[data-window-drag] [class*="headerActions"] [class*="nIjNjW_label"] {
   display: none !important;
 }
 /* 顶栏一条拖拽用的空白，顺带让左侧图标栏与标签栏底色连成一片 */
@@ -1043,6 +1043,10 @@ body[data-cherry-skin] ._4if9eW_preview {
     let viewTabPoll = null;
     let lastViewSig = "";
     let tabLabelClick = null;
+    let enumFocusHandler = null;
+    let enumVisHandler = null;
+    let enumTimer = null;
+    let allowRemoveViews = false;
     let memBadgeCount = 0;
     let memBadgeTimer = null;
     function applyMemBadge() {
@@ -1190,9 +1194,81 @@ body[data-cherry-skin] ._4if9eW_preview {
           if (hit) { currentView = label; renderViewTabs(); }
         }, 170);
       };
-      const PRIMARY_TABS = ["\u5BF9\u8BDD", "\u8BB0\u5FC6", "\u6280\u80FD"];
-      const REST_TABS = ["\u4E0A\u4E0B\u6587", "\u5F85\u529E", "Memory Evolve"];
-      const ALL_TABS = PRIMARY_TABS.concat(REST_TABS);
+      let PRIMARY_TABS = ["\u5BF9\u8BDD", "\u8BB0\u5FC6", "\u6280\u80FD"];
+      let REST_TABS = ["\u4E0A\u4E0B\u6587", "\u5F85\u529E", "Memory Evolve"];
+      let ALL_TABS = PRIMARY_TABS.concat(REST_TABS);
+      /* 动态发现宿主注册的会话视图（含插件注册的 conversation.view，如「工作流」），自动并入顶栏 */
+      const cleanView = function (t) {
+        return (t || "")
+          .replace(/^\s*[^\p{L}\p{N}]+/u, "")
+          .replace(/\s*[（(]\s*\d+\s*[)）]\s*$/u, "")
+          .replace(/\s+/g, " ")
+          .trim();
+      };
+      let viewsEnumerated = false;
+      const applyDynamicViews = function (list) {
+        if (!list || !list.length) return;
+        const norm = [];
+        for (let i = 0; i < list.length; i++) {
+          let l = list[i];
+          if (l.indexOf("Memory Evolve") === 0) l = "Memory Evolve";
+          if (l && norm.indexOf(l) < 0) norm.push(l);
+        }
+        const core = ["\u5BF9\u8BDD", "\u8BB0\u5FC6", "\u6280\u80FD"];
+        const secondary = ["\u4E0A\u4E0B\u6587", "\u5F85\u529E", "Memory Evolve"];
+        const mustHaveCore = core.every(function (c) { return norm.indexOf(c) >= 0; });
+        if (!mustHaveCore) return;
+        let base;
+        if (allowRemoveViews) {
+          base = norm.slice();
+        } else {
+          base = ALL_TABS.slice();
+          for (let i = 0; i < norm.length; i++) { if (base.indexOf(norm[i]) < 0) base.push(norm[i]); }
+        }
+        const primary = [];
+        const rest = [];
+        for (let i = 0; i < core.length; i++) { if (base.indexOf(core[i]) >= 0) primary.push(core[i]); }
+        for (let i = 0; i < base.length; i++) {
+          const l = base[i];
+          if (primary.indexOf(l) >= 0) continue;
+          if (secondary.indexOf(l) >= 0) { rest.push(l); } else { primary.push(l); }
+        }
+        if (primary.indexOf(currentView) < 0 && rest.indexOf(currentView) < 0) currentView = "\u5BF9\u8BDD";
+        PRIMARY_TABS = primary;
+        REST_TABS = rest;
+        ALL_TABS = primary.concat(rest);
+        try { renderViewTabs(); } catch (e) { /* ignore */ }
+      };
+      const enumerateViews = function () {
+        if (viewsEnumerated) return;
+        if (document.querySelector('[role="menu"]') && !document.body.hasAttribute("data-cherry-enum")) return;
+        const more = getMoreBtn();
+        if (!more) { viewsEnumerated = true; return; }
+        try { document.body.setAttribute("data-cherry-enum", ""); } catch (e) { /* ignore */ }
+        try { more.click(); } catch (e) { try { document.body.removeAttribute("data-cherry-enum"); } catch (e2) { /* ignore */ } viewsEnumerated = true; return; }
+        setTimeout(function () {
+          const labels = [];
+          try {
+            const items = document.querySelectorAll('[role="menu"] [role="menuitem"], [role="menuitem"]');
+            for (let i = 0; i < items.length; i++) {
+              const l = cleanView(items[i].textContent || "");
+              if (l && !/\u6D4F\u89C8\u66F4\u591A\u63D2\u4EF6|\u521B\u5EFA\u4F60\u7684\u63D2\u4EF6/.test(l)) labels.push(l);
+            }
+          } catch (e) { /* ignore */ }
+          try {
+            const nb = document.querySelectorAll('[data-conversation-tabs] [role="tab"]');
+            for (let i = nb.length - 1; i >= 0; i--) { const l = cleanView(nb[i].textContent || ""); if (l && labels.indexOf(l) < 0) labels.unshift(l); }
+          } catch (e) { /* ignore */ }
+          try { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true })); } catch (e) { /* ignore */ }
+          setTimeout(function () { try { document.body.removeAttribute("data-cherry-enum"); } catch (e) { /* ignore */ } }, 60);
+          viewsEnumerated = true;
+          if (labels.length) applyDynamicViews(labels);
+        }, 220);
+      };
+      const scheduleEnumerate = function () {
+        if (enumTimer) return;
+        enumTimer = setTimeout(function () { enumTimer = null; viewsEnumerated = false; try { enumerateViews(); } catch (e) { /* ignore */ } }, 400);
+      };
       const openMoreMenu = function (anchor) {
         const existing = document.getElementById("cherry-more-menu");
         if (existing) { existing.remove(); return; }
@@ -1287,13 +1363,23 @@ body[data-cherry-skin] ._4if9eW_preview {
           ev.stopPropagation();
           openMoreMenu(moreBtn);
         });
-        frag.appendChild(moreBtn);
+        if (REST_TABS.length) frag.appendChild(moreBtn);
         viewWrap.innerHTML = "";
         viewWrap.appendChild(frag);
         applyMemBadge();
       };
 
       renderViewTabs();
+      try { enumerateViews(); } catch (e) { /* ignore */ }
+      viewTabTimers.push(setTimeout(function () { viewsEnumerated = false; try { enumerateViews(); } catch (e) { /* ignore */ } }, 1500));
+      viewTabTimers.push(setTimeout(function () { viewsEnumerated = false; try { enumerateViews(); } catch (e) { /* ignore */ } }, 3200));
+      viewTabTimers.push(setTimeout(function () { viewsEnumerated = false; try { enumerateViews(); } catch (e) { /* ignore */ } }, 5000));
+      viewTabTimers.push(setTimeout(function () { viewsEnumerated = false; try { enumerateViews(); } catch (e) { /* ignore */ } }, 8000));
+      viewTabTimers.push(setTimeout(function () { allowRemoveViews = true; try { scheduleEnumerate(); } catch (e) { /* ignore */ } }, 20000));
+      enumFocusHandler = function () { scheduleEnumerate(); };
+      enumVisHandler = function () { if (document.visibilityState === "visible") scheduleEnumerate(); };
+      try { window.addEventListener("focus", enumFocusHandler); } catch (e) { /* ignore */ }
+      try { document.addEventListener("visibilitychange", enumVisHandler); } catch (e) { /* ignore */ }
       viewTabTimers.push(setTimeout(renderViewTabs, 120));
       viewTabTimers.push(setTimeout(renderViewTabs, 500));
       viewTabTimers.push(setTimeout(renderViewTabs, 1200));
@@ -1318,6 +1404,9 @@ body[data-cherry-skin] ._4if9eW_preview {
       if (tabObserver) { try { tabObserver.disconnect(); } catch (e) { /* ignore */ } tabObserver = null; }
       if (viewTabObserver) { try { viewTabObserver.disconnect(); } catch (e) { /* ignore */ } viewTabObserver = null; }
       if (tabLabelClick) { try { document.removeEventListener("click", tabLabelClick, true); } catch (e) { /* ignore */ } tabLabelClick = null; }
+      if (enumFocusHandler) { try { window.removeEventListener("focus", enumFocusHandler); } catch (e) { /* ignore */ } enumFocusHandler = null; }
+      if (enumVisHandler) { try { document.removeEventListener("visibilitychange", enumVisHandler); } catch (e) { /* ignore */ } enumVisHandler = null; }
+      if (enumTimer) { try { clearTimeout(enumTimer); } catch (e) { /* ignore */ } enumTimer = null; }
       if (tabEl && tabEl.parentNode) tabEl.parentNode.removeChild(tabEl);
       tabEl = null;
     }
