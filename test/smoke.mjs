@@ -1,0 +1,146 @@
+// 静态冒烟检查：确认关键修复都在，防止后续改动把它们悄悄丢掉。
+// 运行：node test/smoke.mjs
+import { readFileSync, existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const file = join(here, "..", "client.js");
+
+const checks = [];
+function must(cond, msg) {
+  checks.push({ ok: !!cond, msg });
+}
+
+if (!existsSync(file)) {
+  console.error("FAIL: 找不到 client.js");
+  process.exit(1);
+}
+
+const src = readFileSync(file, "utf8");
+
+// 1. 窄屏自动收起：皮肤要能跟随宿主把首列压到 0，避免 240px 死空档
+must(src.includes("data-cherry-auto-collapsed"), "含 data-cherry-auto-collapsed（窄屏死空档修复）");
+must(/function\s+syncAutoCollapse\s*\(/.test(src), "含 syncAutoCollapse()");
+
+// 2. 主输入框聚焦环：不能裸删 outline，必须给聚焦可见样式
+must(src.includes('[data-composer-seat] textarea:focus-visible'), "主输入框有 focus-visible 聚焦环");
+
+// 3. 插件更新改为提示而非强制刷新（避免丢草稿）
+must(/function\s+showUpdateBanner\s*\(/.test(src), "含 showUpdateBanner()");
+must(src.includes("cherry-update-toast"), "含 cherry-update-toast（更新提示样式/元素）");
+
+// 4. 定时器收敛到单一调度器：全局只剩 ensureTick 里一处 setInterval
+const setIntervalCount = (src.match(/setInterval\s*\(/g) || []).length;
+must(setIntervalCount === 1, `setInterval 仅剩 1 处（实际 ${setIntervalCount}）`);
+must(/function\s+addTick\s*\(/.test(src), "含 addTick() 调度器");
+must(/function\s+ensureTick\s*\(/.test(src), "含 ensureTick()");
+
+// 5. 取消自动开合右侧栏的死代码
+must(!src.includes("autoRbLastW"), "无 autoRbLastW 残留");
+must(!src.includes("AUTO_RB_EXPAND"), "无 AUTO_RB_EXPAND 残留");
+
+// 6. 强制整页刷新只在更新提示按钮里出现一次
+const reloadCount = (src.match(/location\.reload\s*\(/g) || []).length;
+must(reloadCount === 1, `location.reload 仅剩 1 处（更新提示按钮，实际 ${reloadCount}）`);
+
+// 7. 视图标签键盘可达
+must(src.includes('viewWrap.addEventListener("keydown"'), "视图标签有键盘方向键导航");
+
+// 8. 会话区「我的头像」：正圆 + 上下居中 + 可开关
+must(/\[class\*="userStack"\]::after\s*\{[^}]*top:\s*50%/.test(src), "用户头像 top:50% 上下居中");
+must(/\[class\*="userStack"\]::after\s*\{[^}]*transform:\s*translateY\(-50%\)/.test(src), "用户头像 translateY(-50%) 垂直居中");
+must(src.includes('data-cherry-me="off"'), "我的头像有开关样式（data-cherry-me）");
+must(/\[class\*="userStack"\]::after\s*\{[^}]*background:\s*var\(--cherry-accent\)/.test(src), "用户头像用强调色背景");
+must(/\[class\*="userStack"\]::after\s*\{[^}]*border-radius:\s*50%/.test(src), "用户头像正圆（border-radius:50%）");
+must(/\[data-chat-flow-kind="user"\]\s*\{\s*padding-right:\s*48px/.test(src), "消息行右侧留足头像位（padding-right:48px）");
+
+// 8b. 侧栏「工作区」标题改为「工作目录」并加粗
+must(src.includes('content: "工作区"'), "侧栏标题文案为「工作区」");
+must(/\[data-sidebar-workspace-header\] \[class\*="sectionLabel"\][^{]*\{[^}]*font-weight:\s*400/.test(src), "侧栏标题不加粗");
+must(!/\.cherry-pins__head\s*\{[^}]*background:/.test(src), "「会话置顶」标题头不再加背景");
+must(/\.cherry-pin\.is-current\s*\{[^}]*background:\s*var\(--dsw-alias-interactive-bg-hover\)/.test(src) === false, "已移除置顶行当前会话高亮样式");
+must(src.includes("currentSessionKey") === false, "已移除 currentSessionKey() 当前会话识别");
+must(src.includes("__pinsDocClick") === false, "已移除置顶区当前会话点击监听");
+
+// 9. 侧栏置顶区：收集置顶会话 + 开关
+must(/function\s+mountPins\s*\(/.test(src), "含 mountPins() 置顶区挂载");
+must(src.includes('id = "cherry-pins"'), "含 #cherry-pins 容器");
+must(src.includes('data-cherry-hide-inline'), "置顶区展开时隐藏重复的组内置顶行");
+must(src.includes('"data-cherry-pins"'), "置顶区有开关属性（data-cherry-pins）");
+// 11b. 已去掉置顶折叠；标题改「会话置顶」；会话行行高 24px
+must(!src.includes("cherry-pins__caret"), "已去掉置顶折叠箭头");
+must(!src.includes("is-collapsed"), "已去掉折叠状态逻辑");
+must(src.includes('textContent = "置顶区"'), "置顶区标题文案为「置顶区」");
+must(/\.cherry-pins__title\s*\{[^}]*font-weight:\s*400/.test(src), "置顶区标题不加粗");
+must(/\.cherry-pin\s*\{[^}]*height:\s*32px/.test(src) && /\.cherry-pin\s*\{[^}]*line-height:\s*22px/.test(src), "置顶会话行与普通会话行同高（32px / 行高 22px）");
+
+// 10. 置顶区改为读系统数据（收起分组的置顶也能显示、也能打开、即时跟手）
+must(/function\s+storePinnedRows\s*\(/.test(src), "含 storePinnedRows()（读宿主 store）");
+must(/\.pinnedSessionIds/.test(src), "读 pinnedSessionIds（置顶名单来自宿主）");
+must(/\.openSession\s*\(/.test(src), "用 openSession 打开（收起分组的置顶也能点开）");
+must(/\.unpinSession\s*\(/.test(src), "用 unpinSession 取消置顶");
+must(/function\s+ensurePinsSubscribed\s*\(/.test(src), "含 ensurePinsSubscribed()（订阅 store 即时刷新）");
+must(/function\s+domPinnedRows\s*\(/.test(src), "保留 domPinnedRows() 兜底");
+must(/function\s+teardownPinsSubs\s*\(/.test(src), "含 teardownPinsSubs()（卸载时解绑）");
+
+// 11. 窄边栏「更多」菜单：先在图标旁定位再显示，不在右下角闪一下再跳
+must(src.includes('data-cherry-railmenu'), "含 data-cherry-railmenu（先藏后显示，消除跳位）");
+must(/function\s+railMenuCandidates\s*\(includeHidden\)/.test(src), "railMenuCandidates 支持 includeHidden");
+must(src.includes("railMenuGuardTimer"), "有 railMenuGuardTimer 兜底，防止菜单被永久隐藏");
+must(/aria-haspopup/.test(src) && /isMenu/.test(src), "按 aria-haspopup 判断菜单型按钮");
+
+// 12. 顶栏视图标签：镜像原生隐藏标签 + 转发点击；主标签只留 对话/记忆/技能，其余进「更多」
+must(/function\s+nativeTabButtons\s*\(/.test(src), "含 nativeTabButtons()（读原生标签按钮）");
+must(/function\s+cleanNativeLabel\s*\(/.test(src), "含 cleanNativeLabel()（剥掉未读红点与计数）");
+must(/function\s+openMoreMenu\s*\(/.test(src), "含 openMoreMenu()（其余视图折进「更多」）");
+must(src.includes("NAMED_VIEWS"), "含 NAMED_VIEWS（主标签白名单）");
+must(src.includes('"\\u5BF9\\u8BDD": 0') || src.includes("对话"), "主标签含 对话");
+must(src.includes("cherry-moremenu"), "含 cherry-moremenu 更多下拉样式");
+must(/function\s+cleanNativeLabel\s*\(/.test(src) && src.includes("rawText"), "记忆角标从原始文字取数字（rawText）");
+must(/cherry-badge/.test(src), "含 cherry-badge 角标");
+must(!src.includes("enumerateViews"), "已移除 enumerateViews 枚举菜单（无闪跳）");
+must(!src.includes("data-cherry-enum"), "已移除 data-cherry-enum 全局隐藏菜单");
+must(src.includes("cherry-tabbar__collapse") && /cherry-tabbar__collapse[\s\S]{0,400}toggleSidebar\(/.test(src), "顶部折叠按钮已恢复并接 toggleSidebar()");
+// 13. 本轮六项修复
+must(/querySelector\("\.cherry-tabbar__collapse"\)/.test(src), "折叠按钮有点击绑定");
+must(src.includes('"data-cherry-forced-open"') && /function\s+toggleSidebar\s*\(/.test(src), "含窄窗会话列表开关 toggleSidebar()");
+must(/::selection\s*\{[^}]*--cherry-accent/.test(src), "含选中文字配色（::selection 用强调色）");
+must(/\[class\*="time"\]\s*\{[^}]*color:\s*#63676f/.test(src), "侧栏时间戳调深");
+must(/ZH_SHIM/.test(src) && /function\s+zhShim\s*\(/.test(src), "含中英文案替换 zhShim()");
+
+// 14. 左窄边栏图标栏实时跟随宿主面板列表（增删/重排自动重建）
+must(/function\s+railEntrySig\s*\(/.test(src), "含 railEntrySig()（面板列表指纹）");
+must(/function\s+railSync\s*\(/.test(src), "含 railSync()（跟随宿主重建）");
+must(src.includes("railSyncTickOff"), "含 railSyncTickOff（巡检调度注销）");
+must(/lastRailSig\s*=\s*railEntrySig\s*\(\)/.test(src), "buildRail 结束时更新 lastRailSig");
+
+// 15. 图标栏移动排序：拖动 + 右键菜单，顺序存 localStorage
+must(/function\s+moveRail\s*\(/.test(src), "含 moveRail()（移动排序）");
+must(/function\s+openRailMenu\s*\(/.test(src), "含 openRailMenu()（右键菜单）");
+must(src.includes("cherry-rail-menu") && src.includes("cherry-rail-menu__item"), "含右键菜单样式");
+must(src.includes("cherryRailOrder"), "含 localStorage 顺序键 cherryRailOrder");
+must(/function\s+orderedEntries\s*\(/.test(src), "含 orderedEntries()（按自定义顺序排）");
+must(src.includes('addEventListener("contextmenu"'), "图标绑定了 contextmenu 右键");
+must(src.includes("draggable = true") && src.includes('addEventListener("dragstart"'), "图标支持拖动排序");
+
+// 16. 图标栏：鼠标滑入显示名称 + 右键「隐藏图标」（点宿主面板行 panelUnpin 收进更多）
+must(/function\s+showRailTip\s*\(/.test(src) && /function\s+hideRailTip\s*\(/.test(src), "含 showRailTip()/hideRailTip()（悬停名称提示）");
+must(src.includes("cherry-rail-tip"), "含 .cherry-rail-tip 悬停提示样式");
+must(!/b\.title\s*=\s*label/.test(src), "不再用原生 title（避免双提示，改用自建 tooltip）");
+must(src.includes('addEventListener("mouseenter"'), "图标绑定 mouseenter 显示名称");
+must(/function\s+hideRailPanel\s*\(/.test(src) && /function\s+canHidePanel\s*\(/.test(src), "含 hideRailPanel()/canHidePanel()（隐藏图标）");
+must(src.includes('panelUnpin'), "隐藏图标复用宿主 panelUnpin 按钮");
+must(src.includes('"隐藏图标"'), "右键菜单含「隐藏图标」项");
+
+// 输出
+let failed = 0;
+for (const c of checks) {
+  if (c.ok) console.log("  ✓ " + c.msg);
+  else { failed++; console.error("  ✗ " + c.msg); }
+}
+if (failed) {
+  console.error(`\n冒烟检查未通过：${failed}/${checks.length} 项失败`);
+  process.exit(1);
+}
+console.log(`\n冒烟检查通过：${checks.length}/${checks.length}`);

@@ -36,14 +36,8 @@ window.__ModuleLoader__.load({
 
     /* ---------- 图标（16 网格，currentColor 描边） ---------- */
     const ICON = {
-      sparkle: '<path d="M7 4 C7.5 7.25 8.75 8.5 12 9 C8.75 9.5 7.5 10.75 7 14 C6.5 10.75 5.25 9.5 2 9 C5.25 8.5 6.5 7.25 7 4 Z"/><path d="M12 1.75 C12.225 3.212 12.787 3.775 14.25 4 C12.787 4.225 12.225 4.787 12 6.25 C11.775 4.787 11.213 4.225 9.75 4 C11.213 3.775 11.775 3.212 12 1.75 Z"/>',
-      chat: '<path d="M6.3 13.15 A5.75 5.75 0 1 0 2.85 9.7 L2.25 13.75 Z"/>',
-      clock: '<circle cx="8" cy="8" r="6"/><path d="M8 4.75 L8 8 L10.5 9.5"/>',
-      translate: '<line x1="5" y1="2" x2="5" y2="3.5"/><line x1="2" y1="3.5" x2="8" y2="3.5"/><line x1="2.5" y1="9" x2="6.5" y2="5.25"/><line x1="3.25" y1="5.75" x2="4.565" y2="7.065"/><rect x="6.75" y="6.75" width="7.5" height="7.5" rx="2"/><path d="M8.75 12.25 L10.5 8.5 L12.25 12.25"/><line x1="9.375" y1="11" x2="11.625" y2="11"/>',
-      puzzle: '<path d="M2.5 4.75 H5.25 A1.75 1.75 0 1 1 8.25 4.75 H11.25 V7.5 A1.75 1.75 0 1 1 11.25 10.5 V13.5 H2.5 Z"/>',
-      file: '<path d="M5.25 2 L9 2 L12.75 5.75 L12.75 12 C12.75 13.105 11.855 14 10.75 14 L5.25 14 C4.145 14 3.25 13.105 3.25 12 L3.25 4 C3.25 2.895 4.145 2 5.25 2 Z"/><path d="M9 2 L9 4.75 C9 5.302 9.448 5.75 10 5.75 L12.75 5.75"/><line x1="5.5" y1="5.75" x2="7" y2="5.75"/><line x1="5.5" y1="8.5" x2="10.5" y2="8.5"/><line x1="5.5" y1="11" x2="10.5" y2="11"/>',
-      search: '<circle cx="7" cy="7" r="4.4"/><line x1="10.4" y1="10.4" x2="13.5" y2="13.5"/>',
       layout: '<rect x="2.4" y="3.2" width="11.2" height="9.6" rx="2"/><line x1="6.4" y1="3.2" x2="6.4" y2="12.8"/>',
+      list: '<line x1="3" y1="4.5" x2="13" y2="4.5"/><line x1="3" y1="8" x2="13" y2="8"/><line x1="3" y1="11.5" x2="13" y2="11.5"/>',
     };
 
     function svg(inner, size, sw) {
@@ -51,15 +45,6 @@ window.__ModuleLoader__.load({
         '" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="' + (sw || 1.4) +
         '" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
     }
-
-    const RAIL = [
-      { act: "newSession", icon: "sparkle", label: "新对话", active: true },
-      { act: "session", icon: "chat", label: "会话" },
-      { act: "nav", icon: "clock", label: "自动化任务", nav: ["自动化任务", "定时任务"] },
-      { act: "menu", icon: "translate", label: "更多", nav: [] },
-      { act: "nav", icon: "puzzle", label: "插件", nav: ["插件", "Plugins", "Plugin"] },
-      { act: "nav", icon: "file", label: "工作台", nav: ["工作台", "文档"] },
-    ];
 
     const CSS = `
 /* ================= 0. 令牌（把界面拆成 底部 chrome / 内容面板 两层） ================= */
@@ -76,7 +61,7 @@ body[data-cherry-skin] {
   --cherry-tab-active: #e2e2e2;
   --cherry-accent: #f0503f;
   --cherry-accent-hover: #d8402f;
-  --cherry-divider: rgba(20, 20, 25, 0.24);
+  --cherry-divider: rgba(20, 20, 25, 0.10);
   --cherry-icon: #6b6b73;
   background: var(--cherry-chrome) !important;
 }
@@ -89,7 +74,7 @@ body[data-cherry-skin][data-ds-dark-theme] {
   --cherry-tab-active: #454548;
   --cherry-accent: #ff5a4d;
   --cherry-accent-hover: #ff7767;
-  --cherry-divider: rgba(255, 255, 255, 0.22);
+  --cherry-divider: rgba(255, 255, 255, 0.12);
   --cherry-icon: #a6a6ac;
   /* 自足深色令牌：即使宿主主题引擎未及时切换，皮肤也强制整套深色（跟随系统兜底） */
   --dsw-alias-bg-base: var(--dsw-static-neutral-bluish-950);
@@ -159,6 +144,8 @@ body[data-cherry-skin] div:has(> [data-rightbar-col]) {
   height: 100%;
   -webkit-app-region: drag;
 }
+/* 图标栏可拖窗口（空白处），但按钮/头像保持可点 */
+.cherry-rail__btn, .cherry-rail__avatar { -webkit-app-region: no-drag; }
 /* 顶栏内只有真正的按钮/标签不可拖，其余整条都可拖动窗口 */
 .cherry-tabbar .cherry-tabbar__btn,
 .cherry-tabbar .cherry-viewtab,
@@ -207,10 +194,11 @@ body[data-cherry-skin] div:has(> [data-rightbar-col]) {
   background: transparent; color: var(--cherry-icon); cursor: pointer;
 }
 .cherry-tabbar__btn:hover { background: color-mix(in srgb, var(--cherry-icon) 16%, transparent); color: var(--dsw-alias-label-primary); }
+.cherry-tabbar__collapse { margin-right: 4px; }
 /* 会话区原来的「对话/记忆/技能…」视图行，移植到顶栏：镜像按钮，点击转派到原生标签 */
 .cherry-viewtabs {
   display: flex; align-items: center; gap: 2px; justify-content: flex-end;
-  min-width: 0; flex: 1 1 auto; overflow-x: auto; overflow-y: hidden; height: 100%;
+  min-width: 0; flex: 0 1 auto; max-width: 60%; overflow-x: auto; overflow-y: hidden; height: 100%;
   scrollbar-width: none;
   -webkit-app-region: no-drag;
 }
@@ -245,16 +233,27 @@ body[data-cherry-skin] div:has(> [data-rightbar-col]) {
 .cherry-menu__item:hover { background: color-mix(in srgb, var(--cherry-icon) 12%, transparent); color: var(--dsw-alias-label-primary); }
 .cherry-menu__item.is-active { color: var(--dsw-alias-label-primary); font-weight: 600; }
 .cherry-native-tabs-hidden { display: none !important; }
-body[data-cherry-enum] [role="menu"], body[data-cherry-enum] [data-radix-popper-content-wrapper] { visibility: hidden !important; opacity: 0 !important; }
-body[data-cherry-skin] [data-conversation-tabs] { display: none !important; }
-body[data-cherry-skin] :has(> [data-conversation-tabs]) { display: none !important; }
+/* 原生标签行的父行（宿主.titleRow 里那一条）视觉隐藏但保留测量/无障碍 */
+body[data-cherry-railmenu] [role="menu"], body[data-cherry-railmenu] [role="listbox"], body[data-cherry-railmenu] [data-radix-popper-content-wrapper] { visibility: hidden !important; opacity: 0 !important; }
 /* 折叠左侧会话列表 + 手动拖宽手柄 */
 body[data-cherry-collapsed] div:has(> [data-rightbar-col]) {
   grid-template-columns: 0px minmax(0px, 1fr) minmax(0px, var(--cherry-rb-w, 0px)) !important;
 }
 body[data-cherry-collapsed] [class*="sidebarCol"] { overflow: hidden !important; }
 body[data-cherry-collapsed] .cherry-resizer { display: none !important; }
-.cherry-tabbar__collapse { margin-right: 4px; }
+/* 窄屏自动收起：宿主把侧栏移出屏外时，栅格首列同步收为 0，避免左边留出 240px 死空档 */
+body[data-cherry-auto-collapsed] div:has(> [data-rightbar-col]) {
+  grid-template-columns: 0px minmax(0px, 1fr) minmax(0px, var(--cherry-rb-w, 0px)) !important;
+}
+body[data-cherry-auto-collapsed] [class*="sidebarCol"] { overflow: hidden !important; }
+body[data-cherry-auto-collapsed] .cherry-resizer { display: none !important; }
+body[data-cherry-auto-collapsed] [class*="centerCol"] {
+  border-radius: var(--cherry-radius) 0 0 var(--cherry-radius) !important;
+  border-left: 0.5px solid var(--cherry-divider) !important;
+}
+body[data-cherry-auto-collapsed]:not([data-cherry-rb-open]) [class*="centerCol"] {
+  border-radius: var(--cherry-radius) !important;
+}
 .cherry-resizer {
   position: fixed; width: 10px; z-index: 35; cursor: col-resize;
   background: transparent; -webkit-app-region: no-drag;
@@ -268,7 +267,7 @@ body[data-cherry-skin] [class*="sidebarCol"] {
   margin: 0 !important;
   background: var(--cherry-content-2) !important;
   background-image: none !important;
-  border: 1px solid var(--cherry-divider) !important;
+  border: 0.5px solid var(--cherry-divider) !important;
   border-radius: var(--cherry-radius) 0 0 var(--cherry-radius) !important;
   box-shadow: none !important;
   overflow: hidden !important;
@@ -276,7 +275,7 @@ body[data-cherry-skin] [class*="sidebarCol"] {
 body[data-cherry-skin] [class*="centerCol"] {
   margin: 0 !important;
   background: var(--cherry-content) !important;
-  border: 1px solid var(--cherry-divider) !important;
+  border: 0.5px solid var(--cherry-divider) !important;
   border-left: 0 !important;
   border-radius: 0 var(--cherry-radius) var(--cherry-radius) 0 !important;
   box-shadow: none !important;
@@ -295,7 +294,7 @@ body[data-cherry-skin] [data-rightbar-col] {
 }
 /* 右侧栏展开时才给右栏画外框（左为内部隔线、右/上/下为外框） */
 body[data-cherry-skin][data-cherry-rb-open] [data-rightbar-col] {
-  border: 1px solid var(--cherry-divider) !important;
+  border: 0.5px solid var(--cherry-divider) !important;
 }
 /* 右侧栏展开（列表未折叠）时：会话面板右侧改直角，与外框右侧圆角拼接 */
 body[data-cherry-skin][data-cherry-rb-open]:not([data-cherry-collapsed]) [class*="centerCol"] {
@@ -312,7 +311,7 @@ body[data-cherry-skin] [data-dockkit-host="dock"] {
 /* 折叠左列表后，会话面板成为最左块：补左上/左下圆角（右侧栏开着时右边保持直角拼接） */
 body[data-cherry-collapsed] [class*="centerCol"] {
   border-radius: var(--cherry-radius) 0 0 var(--cherry-radius) !important;
-  border-left: 1px solid var(--cherry-divider) !important;
+  border-left: 0.5px solid var(--cherry-divider) !important;
 }
 body[data-cherry-collapsed]:not([data-cherry-rb-open]) [class*="centerCol"] {
   border-radius: var(--cherry-radius) !important;
@@ -346,6 +345,14 @@ body[data-cherry-skin] [class*="pageBar"]::before {
   color: var(--cherry-icon);
   -webkit-app-region: no-drag;
   font-family: inherit;
+}
+/* 图标栏最顶部这条也做成可拖动/双击最大化区，顶部整条都能拖 */
+.cherry-rail::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: var(--cherry-tab-h);
+  -webkit-app-region: drag;
 }
 .cherry-rail__btn {
   width: 34px; height: 34px;
@@ -386,6 +393,45 @@ body[data-cherry-skin] [class*="pageBar"]::before {
 }
 .cherry-rail__avatar img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 9999px !important; }
 .cherry-rail__avatar:hover { box-shadow: 0 0 0 2px color-mix(in srgb, var(--cherry-accent) 50%, transparent); }
+/* 图标可拖动排序：拖动中半透明，落点上方显示强调色指示线 */
+.cherry-rail__panel.is-dragging { opacity: 0.4; }
+.cherry-rail__panel.drag-over { box-shadow: inset 0 2px 0 var(--cherry-accent); }
+/* 右键菜单（移动排序） */
+.cherry-rail-menu {
+  position: fixed; z-index: 9999; min-width: 132px;
+  padding: 4px; margin: 0;
+  background: var(--cherry-content);
+  border: 0.5px solid var(--cherry-divider);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(16, 20, 28, 0.16), 0 1px 3px rgba(16, 20, 28, 0.10);
+  display: flex; flex-direction: column; gap: 1px;
+  font-family: inherit;
+}
+body[data-cherry-skin][data-ds-dark-theme] .cherry-rail-menu {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+.cherry-rail-menu__item {
+  appearance: none; border: 0; background: transparent;
+  text-align: left; cursor: pointer;
+  padding: 6px 10px; border-radius: 6px;
+  font-size: 13px; line-height: 18px; color: var(--dsw-alias-label-primary);
+  font-family: inherit;
+}
+.cherry-rail-menu__item:hover { background: var(--dsw-alias-interactive-bg-hover); }
+.cherry-rail-menu__sep { height: 1px; margin: 4px 6px; background: var(--cherry-divider); }
+.cherry-rail-menu__item:focus-visible { outline: 2px solid color-mix(in srgb, var(--cherry-accent) 60%, transparent); outline-offset: 1px; }
+/* 鼠标悬停显示图标名称 */
+.cherry-rail-tip {
+  position: fixed; z-index: 10000; pointer-events: none;
+  padding: 4px 8px; border-radius: 6px;
+  background: rgba(20, 20, 25, 0.92); color: #fff;
+  font-size: 12px; line-height: 16px; white-space: nowrap;
+  transform: translateY(-50%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+  max-width: 240px; overflow: hidden; text-overflow: ellipsis;
+  font-family: inherit;
+}
+body[data-cherry-skin][data-ds-dark-theme] .cherry-rail-tip { background: rgba(60, 60, 64, 0.96); }
 
 /* 头像已搬到图标栏底部，隐藏侧栏底部重复的账户行（含 settingsArea 里的账户头像） */
 body[data-cherry-skin] [class*="footerActions"] {
@@ -411,28 +457,37 @@ body[data-cherry-skin] [class*="logoRow"] {
 body[data-cherry-skin] [class*="newSession"] {
   display: none !important;
 }
-/* 工作区标题上方留白收紧 */
+/* 工作区标题上方留白 +8px */
 body[data-cherry-skin] [data-sidebar-workspace-header] {
-  margin-top: -6px !important;
+  margin-top: 2px !important;
+  align-items: center !important;
+}
+/* 侧栏「工作区」标题：文案改回「工作区」，不加粗；与右侧图标严格上下居中 */
+body[data-cherry-skin] [data-sidebar-workspace-header] [class*="sectionLabel"] {
+  font-size: 0 !important;
+  font-weight: 400 !important;
+  display: flex !important;
+  align-items: center !important;
+  height: 28px !important;
+  line-height: 28px !important;
+}
+body[data-cherry-skin] [data-sidebar-workspace-header] [class*="sectionLabel"]::before {
+  content: "工作区";
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
 }
 body[data-cherry-skin] [class*="sidebarCol"] [class*="scrollArea"] {
   grid-template-rows: 2px max-content 2px max-content !important;
 }
 
-/* 恢复原生「搜索会话」按钮：工作区标题行右侧放大镜（未展开固定 28px，展开时铺满） */
-body[data-cherry-skin] [class*="searchSlot"]:not([class*="searchSlotExpanded"]) {
-  flex: 0 0 28px !important;
-  width: 28px !important;
-  min-width: 28px !important;
-  max-width: 28px !important;
-  margin-left: auto !important;
-  overflow: visible !important;
-}
-body[data-cherry-skin] [class*="searchButton"] {
-  display: inline-flex !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-  pointer-events: auto !important;
+/* 去掉工作区标题行右侧的搜索图标 */
+body[data-cherry-skin] [data-sidebar-workspace-header] [class*="searchSlot"],
+body[data-cherry-skin] [data-sidebar-workspace-header] [class*="searchButton"] {
+  display: none !important;
 }
 
 /* ================= 4. 对话标题：头像 + 名字 ================= */
@@ -487,6 +542,26 @@ body[data-cherry-skin] [data-conversation-tabs] [role="tab"][aria-selected="true
   background: transparent !important;
 }
 
+.cherry-viewtab--more { font-weight: 500; }
+.cherry-moremenu { z-index: 60; min-width: 132px; padding: 6px; border-radius: 10px; background: var(--cherry-content, #fff); box-shadow: 0 8px 28px rgba(0,0,0,0.16), 0 1px 0 rgba(0,0,0,0.05); border: 0.5px solid var(--cherry-divider, rgba(0,0,0,0.12)); }
+body[data-ds-dark-theme] .cherry-moremenu { background: #232324; border-color: rgba(255,255,255,0.12); }
+.cherry-moremenu__item { display: block; width: 100%; text-align: left; padding: 8px 10px; border: 0; background: transparent; color: var(--cherry-icon, #333); font-size: 13px; border-radius: 6px; cursor: pointer; }
+.cherry-moremenu__item:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(0,0,0,0.06)); }
+.cherry-moremenu__item.is-active { color: var(--cherry-accent, #ee5a4d); font-weight: 600; }
+
+/* 原生会话视图标签行已搬到顶栏显示，这里把会话头里那一条隐藏（保留 DOM 供读取/点击）。
+   注意：不能对它 display:none —— 宿主按这一行的宽度决定渲染几个标签，宽度归 0 时只剩「Chat」一个，
+   顶栏镜像就会缺项。改用 visibility:hidden + 高度收 0（宽度保留，宿主仍算成 6 个）。 */
+body[data-cherry-skin] .tabs:has(> [data-conversation-tabs]),
+body[data-cherry-skin] [class*="tabs"]:has(> [data-conversation-tabs]) {
+  visibility: hidden !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
 /* 会话区标题行：高度 40px，去掉下面的横线（仅会话标题行，避免影响插件页 header） */
 body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) {
   min-height: 40px !important;
@@ -494,10 +569,21 @@ body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) {
   padding-top: 0 !important;
   padding-bottom: 0 !important;
   align-items: center !important;
+  align-content: center !important;
   border-bottom: none !important;
+  position: relative !important;
+  z-index: 6 !important;
+  box-shadow: 0 5px 10px -10px rgba(20, 20, 25, 0.16) !important;
+}
+body[data-cherry-skin][data-ds-dark-theme] header[data-window-drag]:has([class*="titleCluster"]) {
+  box-shadow: 0 5px 12px -10px rgba(0, 0, 0, 0.38) !important;
 }
 body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="titleRow"] {
   min-height: 0 !important;
+  height: 100% !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
 }
 
 /* ================= 6. 输入区：贴合内容底色 + 圆角卡 + 樱桃发送键 ================= */
@@ -508,6 +594,26 @@ body[data-cherry-skin] [data-composer-seat] {
   --dsw-alias-button-info-fill: var(--cherry-accent);
   --dsw-alias-button-info-hover: var(--cherry-accent-hover);
   --dsw-alias-state-business-primary: var(--cherry-accent);
+}
+
+/* 输入框：去掉描边，改为柔和浅阴影浮起；聚焦时阴影略深并带一圈很淡的强调色光晕 */
+body[data-cherry-skin] [data-composer-card] {
+  background: var(--cherry-content) !important;
+  border: 1px solid transparent !important;
+  box-shadow: 0 1px 2px rgba(16, 20, 28, 0.05), 0 6px 16px rgba(16, 20, 28, 0.08) !important;
+  transition: box-shadow 160ms ease-out, border-color 160ms ease-out !important;
+}
+body[data-cherry-skin] [data-composer-card]:focus-within {
+  border-color: transparent !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cherry-accent) 14%, transparent),
+    0 2px 4px rgba(16, 20, 28, 0.06), 0 8px 20px rgba(16, 20, 28, 0.10) !important;
+}
+body[data-cherry-skin][data-ds-dark-theme] [data-composer-card] {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 22px rgba(0, 0, 0, 0.45) !important;
+}
+body[data-cherry-skin][data-ds-dark-theme] [data-composer-card]:focus-within {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cherry-accent) 20%, transparent),
+    0 2px 6px rgba(0, 0, 0, 0.4), 0 10px 26px rgba(0, 0, 0, 0.5) !important;
 }
 
 /* ================= 7. 用户气泡：中性灰圆泡 ================= */
@@ -533,29 +639,37 @@ body[data-cherry-skin] [data-chat-flow-kind="assistant-step"][data-cherry-head]:
   letter-spacing: 0.2px;
 }
 
-/* ================= 7c. 用户消息：右侧青色头像 ================= */
+/* ================= 7c. 用户消息：右侧强调色正圆头像 ================= */
 body[data-cherry-skin] [data-chat-flow-kind="user"] [class*="userStack"] {
   position: relative;
 }
 body[data-cherry-skin] [data-chat-flow-kind="user"] [class*="userStack"]::after {
   content: "我";
   position: absolute;
-  right: -38px;
-  bottom: 1px;
+  right: -40px;
+  top: 50%;
+  transform: translateY(-50%);
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: #46b496;
+  -webkit-clip-path: circle(50%);
+  clip-path: circle(50%);
+  background: var(--cherry-accent);
   color: #ffffff;
   font-size: 12px;
   line-height: 26px;
   font-weight: 600;
   text-align: center;
+  box-sizing: border-box;
+  overflow: hidden;
 }
-/* 消息行右侧留出头像位，避免被裁 */
+/* 消息行右侧留足头像位，避免头像被滚动容器裁成缺角 */
 body[data-cherry-skin] [data-chat-flow-kind="user"] {
-  padding-right: 34px;
+  padding-right: 48px;
 }
+/* 「我的头像」开关关闭时：隐藏头像并收回预留位 */
+body[data-cherry-skin][data-cherry-me="off"] [data-chat-flow-kind="user"] [class*="userStack"]::after { display: none; }
+body[data-cherry-skin][data-cherry-me="off"] [data-chat-flow-kind="user"] { padding-right: 0; }
 
 /* ================= 7d. 消息气泡操作按钮（复制 / 朗读 / 分支） ================= */
 body[data-cherry-skin] .cherry-act {
@@ -579,6 +693,38 @@ body[data-cherry-skin] .cherry-act svg { width: 16px; height: 16px; }
 body[data-cherry-skin] .cherry-act.is-on { color: var(--cherry-accent); }
 body[data-cherry-skin] [class*="actions"][data-clock] > button[class*="_action"] { display: none !important; }
 
+/* ================= 7e. 侧栏置顶区（工作区上方） ================= */
+.cherry-pins { display: flex; flex-direction: column; padding: 2px 0 4px; }
+.cherry-pins__head {
+  display: flex; align-items: center; gap: 5px;
+  height: 30px; padding: 0 8px 0 6px; margin: 0 6px;
+  border-radius: 7px; color: var(--dsw-alias-label-secondary);
+  user-select: none;
+}
+.cherry-pins__title { font-size: 14px; line-height: 20px; font-weight: 400; letter-spacing: 0.01em; color: var(--dsw-alias-label-secondary); }
+.cherry-pins__count { font-size: 11px; line-height: 16px; color: var(--dsw-alias-label-tertiary); }
+.cherry-pins__list { display: flex; flex-direction: column; gap: 1px; padding: 1px 6px 0; }
+.cherry-pin {
+  position: relative; display: flex; align-items: center; gap: 8px;
+  height: 32px; padding: 0 6px 0 20px; border-radius: 7px;
+  color: var(--dsw-alias-label-primary); font-size: 14px; line-height: 22px;
+  cursor: pointer; outline: none;
+}
+.cherry-pin:hover { background: var(--dsw-alias-interactive-bg-hover); }
+.cherry-pin:focus-visible { background: var(--dsw-alias-interactive-bg-hover); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cherry-accent) 60%, transparent); }
+.cherry-pin__dot { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); width: 5px; height: 5px; border-radius: 50%; background: var(--cherry-accent); flex: 0 0 auto; }
+.cherry-pin__label { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cherry-pin__off {
+  flex: 0 0 auto; display: none; align-items: center; justify-content: center;
+  width: 20px; height: 20px; padding: 0; border: none; border-radius: 5px;
+  background: transparent; color: var(--dsw-alias-label-tertiary); cursor: pointer;
+}
+.cherry-pin:hover .cherry-pin__off, .cherry-pin:focus-within .cherry-pin__off { display: inline-flex; }
+.cherry-pin__off:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--cherry-accent); }
+.cherry-pin__off svg { width: 12px; height: 12px; }
+/* 置顶区展开时，隐藏各组里重复出现的置顶行 */
+body[data-cherry-skin][data-cherry-hide-inline="on"] [class*="sidebarCol"] [role="treeitem"][data-row-key^="session:"]:has([class*="pinIndicator"]) { display: none !important; }
+
 /* ================= 8. 设置面板介绍卡 ================= */
 /* 会话列表里的文件夹图标：展开的项目用强调色 */
 body[data-cherry-skin] [class*="folderActive"],
@@ -587,17 +733,6 @@ body[data-cherry-skin] [role="treeitem"][aria-expanded="true"] [class*="folder"]
 .cherry-sec__head { display: flex; flex-direction: column; gap: 6px; }
 .cherry-sec__title { margin: 0; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--dsw-alias-label-primary); }
 .cherry-sec__desc { margin: 0; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary); }
-.cherry-swatches { display: flex; gap: 12px; }
-.cherry-swatch { position: relative; flex: 1; min-width: 0; height: 86px; border-radius: 8px; border: 0.5px solid var(--dsw-alias-border-l2); overflow: hidden; display: block; }
-.cherry-swatch__canvas { position: absolute; inset: 0; }
-.cherry-swatch__rail { position: absolute; left: 0; top: 0; bottom: 0; width: 16px; }
-.cherry-swatch__surface { position: absolute; left: 24px; top: 12px; right: 12px; bottom: 12px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10); }
-.cherry-swatch__label { position: absolute; left: 24px; bottom: 6px; font-size: 12px; line-height: 16px; color: #6b6b73; }
-.cherry-swatch--light .cherry-swatch__rail { background: #f1f1f1; }
-.cherry-swatch--light .cherry-swatch__surface { background: #ffffff; }
-.cherry-swatch--light .cherry-swatch__canvas { background: #e7e7e7; }
-.cherry-swatch--dark .cherry-swatch__rail { background: #373639; }
-.cherry-swatch--dark .cherry-swatch__surface { background: #171717; }
 .cherry-set { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
 .cherry-set__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 34px; }
 .cherry-set__label { font-size: 13px; color: var(--dsw-alias-label-primary, #111); }
@@ -611,7 +746,6 @@ body[data-cherry-skin] [role="treeitem"][aria-expanded="true"] [class*="folder"]
 body[data-cherry-skin][data-cherry-tabs="off"] .cherry-viewtabs { display: none !important; }
 body[data-cherry-skin][data-cherry-actions="off"] .cherry-act { display: none !important; }
 body[data-cherry-skin][data-cherry-tick="off"] [class*="_4if9eW_frame"] { display: none !important; }
-.cherry-swatch--dark .cherry-swatch__canvas { background: #101010; }
 .cherry-sec__foot { margin: 0; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-secondary); }
 
 /* ===================== 9. 交互质感：过渡 / 按压 / 聚焦 / 完整显示 ===================== */
@@ -631,8 +765,11 @@ body[data-cherry-skin][data-cherry-tick="off"] [class*="_4if9eW_frame"] { displa
 .cherry-viewtab.is-active { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
 body[data-cherry-skin] [data-rightbar-col] { min-width: 0 !important; }
 body[data-cherry-skin] [data-rightbar-col] * { min-width: 0; }
-body[data-cherry-skin] [data-composer-seat] [contenteditable="true"]:focus,
-body[data-cherry-skin] [data-composer-seat] textarea:focus { outline: none; }
+/* 输入框聚焦不再单独画聚焦环（整框描边已提供边界；聚焦时整框描边转强调色） */
+body[data-cherry-skin] [data-composer-seat] [contenteditable="true"]:focus-visible,
+body[data-cherry-skin] [data-composer-seat] textarea:focus-visible {
+  outline: none !important;
+}
 .cherry-resizer:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--cherry-accent) 65%, transparent);
   outline-offset: 2px;
@@ -655,7 +792,48 @@ body[data-cherry-skin] ._4if9eW_preview {
   .cherry-tabbar__btn, .cherry-tab__add, .cherry-rail__btn, .cherry-rail__avatar { transition: none; }
   .cherry-tabbar__btn:active, .cherry-tab__add:active, .cherry-rail__btn:active { transform: none; }
 }
+/* 插件更新提示条：不强制刷新，用户点了才重新加载 */
+.cherry-update-toast {
+  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+  z-index: 9999; border: 0.5px solid var(--dsw-alias-border-l2);
+  background: var(--cherry-content); color: var(--dsw-alias-label-primary);
+  font-size: 13px; line-height: 1; padding: 10px 16px; border-radius: 9999px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16); cursor: pointer;
+}
+.cherry-update-toast:hover { color: var(--cherry-accent); }
+/* ====== 本轮修复：选中色 / 置顶行高 / 侧栏时间戳 / 窄窗会话列表开关 / 视图标签切换器 / 会话页签区分 ====== */
+body[data-cherry-skin] ::selection { background: color-mix(in srgb, var(--cherry-accent) 26%, transparent); color: inherit; }
+body[data-cherry-skin] ::-moz-selection { background: color-mix(in srgb, var(--cherry-accent) 26%, transparent); color: inherit; }
+
+/* 手动把窄屏被移出屏幕的会话列表拉回来（覆盖宿主 transform，恢复正常栅格首列） */
+body[data-cherry-skin][data-cherry-forced-open] div:has(> [data-rightbar-col]) {
+  grid-template-columns: var(--cherry-forced-w, 280px) minmax(0px, 1fr) minmax(0px, var(--cherry-rb-w, 0px)) !important;
+}
+body[data-cherry-skin][data-cherry-forced-open] [class*="sidebarCol"] {
+  transform: translateX(var(--cherry-rail, 48px)) !important;
+  overflow: auto !important;
+}
+body[data-cherry-skin][data-cherry-forced-open] .cherry-resizer { display: block !important; }
+/* 折叠后侧栏宽度归 0，但它 1px 的边框会残留成左侧一条竖线：折叠态去掉边框/底色 */
+body[data-cherry-skin][data-cherry-collapsed] [class*="sidebarCol"],
+body[data-cherry-skin][data-cherry-auto-collapsed] [class*="sidebarCol"] {
+  border-left: 0 !important;
+  border-right: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+/* 折叠后内容面板成为最左块，它的 1px 左边框会贴着图标栏形成一条竖线：折叠态去掉左边框 */
+body[data-cherry-skin][data-cherry-collapsed] [class*="centerCol"],
+body[data-cherry-skin][data-cherry-auto-collapsed] [class*="centerCol"] {
+  border-left: 0 !important;
+}
+
+/* 侧栏时间戳调深一点，别太淡 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="time"] { color: #63676f !important; }
+body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"] { color: #9a9ea6 !important; }
+
 `;
+
 
     let railEl = null;
 
@@ -701,8 +879,41 @@ body[data-cherry-skin] ._4if9eW_preview {
     const CHERRY_RADIUS_LABEL = { sm: "小", md: "中", lg: "大" };
     const CHERRY_ACCENTS = { cherry: "#ee5a4d", coral: "#ff7a59", rose: "#e0457b", indigo: "#4f7cff" };
     const CHERRY_ACCENT_LABEL = { cherry: "樱桃红", coral: "珊瑚", rose: "玫红", indigo: "靛蓝" };
+
+    /* ---------- 布局魔法数集中定义 ---------- */
+    const SIDEBAR_MIN = 200;
+    const SIDEBAR_MAX = 480;
+    const RIGHTBAR_DEFAULT_WIDTH = 300;
+
+    /* ---------- 单一调度器：把原先 6 个常驻定时器合并成一个 600ms 心跳 ---------- */
+    const __tickTasks = [];
+    let __tickTimer = null;
+    let __tickCount = 0;
+    function ensureTick() {
+      if (__tickTimer || typeof window === "undefined") return;
+      __tickTimer = setInterval(function () {
+        __tickCount++;
+        for (let i = 0; i < __tickTasks.length; i++) {
+          const task = __tickTasks[i];
+          if (__tickCount % task.every === 0) { try { task.fn(); } catch (e) { /* ignore */ } }
+        }
+      }, 600);
+    }
+    function stopTick() {
+      if (__tickTimer) { try { clearInterval(__tickTimer); } catch (e) { /* ignore */ } __tickTimer = null; }
+    }
+    function addTick(fn, every) {
+      const task = { fn: fn, every: Math.max(1, every || 1) };
+      __tickTasks.push(task);
+      ensureTick();
+      return function () {
+        const idx = __tickTasks.indexOf(task);
+        if (idx >= 0) __tickTasks.splice(idx, 1);
+        if (!__tickTasks.length) stopTick();
+      };
+    }
     function loadCherrySettings() {
-      const def = { radius: "md", accent: "cherry", tabs: true, actions: true, tick: true };
+      const def = { radius: "md", accent: "cherry", tabs: true, actions: true, tick: true, meAvatar: true, pins: true };
       try {
         const raw = localStorage.getItem(CHERRY_SETTINGS_KEY);
         if (!raw) return def;
@@ -712,7 +923,9 @@ body[data-cherry-skin] ._4if9eW_preview {
           accent: CHERRY_ACCENTS[o.accent] ? o.accent : def.accent,
           tabs: o.tabs !== false,
           actions: o.actions !== false,
-          tick: o.tick !== false
+          tick: o.tick !== false,
+          meAvatar: o.meAvatar !== false,
+          pins: o.pins !== false
         };
       } catch (e) { return def; }
     }
@@ -724,6 +937,8 @@ body[data-cherry-skin] ._4if9eW_preview {
         b.setAttribute("data-cherry-tabs", s.tabs ? "on" : "off");
         b.setAttribute("data-cherry-actions", s.actions ? "on" : "off");
         b.setAttribute("data-cherry-tick", s.tick ? "on" : "off");
+        b.setAttribute("data-cherry-me", s.meAvatar ? "on" : "off");
+        b.setAttribute("data-cherry-pins", s.pins ? "on" : "off");
         b.style.setProperty("--cherry-radius", CHERRY_RADIUS[s.radius] || CHERRY_RADIUS.md);
         b.style.setProperty("--cherry-accent", CHERRY_ACCENTS[s.accent] || CHERRY_ACCENTS.cherry);
       } catch (e) { /* ignore */ }
@@ -774,28 +989,22 @@ body[data-cherry-skin] ._4if9eW_preview {
           seg("强调色", "accent", ["cherry", "coral", "rose", "indigo"], function (o) { return CHERRY_ACCENT_LABEL[o]; }),
           sw("顶栏视图标签", "tabs"),
           sw("消息操作按钮", "actions"),
-          sw("会话导航条", "tick")
+          sw("我的头像", "meAvatar"),
+          sw("会话导航条", "tick"),
+          sw("置顶区", "pins")
         ),
         React.createElement("p", { className: "cherry-sec__foot" }, t("footnote"))
       );
     }
 
-    function findNavButton(labels) {
-      const nodes = document.querySelectorAll('button[class*="panelRow"], [class*="panelEntry"] button');
-      for (let i = 0; i < nodes.length; i++) {
-        const b = nodes[i];
-        const txt = (b.getAttribute("aria-label") || b.textContent || "").trim();
-        if (!txt) continue;
-        for (let j = 0; j < labels.length; j++) {
-          const want = labels[j];
-          if (want && want.trim() && txt.indexOf(want) !== -1) return b;
-        }
-      }
-      return null;
-    }
-
     let railObserver = null;
     let railBuildTimer = null;
+    let railSyncTickOff = null;
+    let railObservedList = null;
+    let lastRailSig = "";
+    let railDragLabel = null;
+    let railMenuEl = null;
+    let railTipEl = null;
 
     function panelEntries() {
       const list = document.querySelector('[class*="panelList"]');
@@ -812,6 +1021,11 @@ body[data-cherry-skin] ._4if9eW_preview {
       return ((t && t.textContent) || b.getAttribute("aria-label") || "").trim();
     }
 
+    // 宿主面板列表的"指纹"（顺序 + 文案），用于检测宿主增删/重排后重建图标栏
+    function railEntrySig() {
+      return panelEntries().map(panelLabel).join("\u0001");
+    }
+
     function panelActive(entry) {
       if (entry.className && entry.className.indexOf("panelEntryActive") !== -1) return true;
       const b = entry.querySelector("button");
@@ -823,11 +1037,176 @@ body[data-cherry-skin] ._4if9eW_preview {
     function syncRailActive() {
       if (!railEl) return;
       const entries = panelEntries();
+      const activeByLabel = {};
+      for (let i = 0; i < entries.length; i++) {
+        activeByLabel[panelLabel(entries[i])] = panelActive(entries[i]);
+      }
       const btns = railEl.querySelectorAll(".cherry-rail__panel");
       for (let i = 0; i < btns.length; i++) {
-        const entry = entries[i];
-        btns[i].classList.toggle("is-active", entry ? panelActive(entry) : false);
+        const lb = btns[i].getAttribute("aria-label") || btns[i].title || "";
+        btns[i].classList.toggle("is-active", !!activeByLabel[lb]);
       }
+    }
+
+    // ---- 图标栏「移动排序」：拖动 + 右键菜单，顺序存 localStorage ----
+    const RAIL_ORDER_KEY = "cherryRailOrder";
+    function readRailOrder() {
+      try {
+        const v = JSON.parse(localStorage.getItem(RAIL_ORDER_KEY) || "[]");
+        return Array.isArray(v) ? v : [];
+      } catch (e) { return []; }
+    }
+    function orderedEntries() {
+      const entries = panelEntries();
+      const order = readRailOrder();
+      if (!order.length) return entries;
+      const pos = {};
+      for (let i = 0; i < order.length; i++) pos[order[i]] = i;
+      const dec = [];
+      for (let i = 0; i < entries.length; i++) {
+        const lb = panelLabel(entries[i]);
+        dec.push({ en: entries[i], i: i, p: Object.prototype.hasOwnProperty.call(pos, lb) ? pos[lb] : (1e6 + i) });
+      }
+      dec.sort(function (a, b) { return a.p - b.p; });
+      return dec.map(function (d) { return d.en; });
+    }
+    function currentRailLabels() {
+      const out = [];
+      if (!railEl) return out;
+      const btns = railEl.querySelectorAll(".cherry-rail__panel");
+      for (let i = 0; i < btns.length; i++) {
+        const lb = btns[i].getAttribute("aria-label") || btns[i].title || "";
+        if (lb) out.push(lb);
+      }
+      return out;
+    }
+    function clearRailDropMarks() {
+      if (!railEl) return;
+      const arr = railEl.querySelectorAll(".cherry-rail__panel.drag-over");
+      for (let i = 0; i < arr.length; i++) arr[i].classList.remove("drag-over");
+    }
+    function markRailDrop(btn) { clearRailDropMarks(); if (btn) btn.classList.add("drag-over"); }
+    function applyRailOrder(labels) {
+      try { localStorage.setItem(RAIL_ORDER_KEY, JSON.stringify(labels)); } catch (e) { /* ignore */ }
+      try { buildRail(); syncRailActive(); } catch (e) { /* ignore */ }
+    }
+    function moveRail(fromLabel, spec) {
+      const cur = currentRailLabels();
+      const i = cur.indexOf(fromLabel);
+      if (i < 0) return;
+      cur.splice(i, 1);
+      if (spec && spec.before != null) {
+        const j = cur.indexOf(spec.before);
+        if (j < 0) cur.push(fromLabel); else cur.splice(j, 0, fromLabel);
+      } else if (spec && spec.mode === "top") {
+        cur.unshift(fromLabel);
+      } else if (spec && spec.mode === "bottom") {
+        cur.push(fromLabel);
+      } else if (spec && spec.mode === "up") {
+        cur.splice(Math.max(0, i - 1), 0, fromLabel);
+      } else if (spec && spec.mode === "down") {
+        cur.splice(Math.min(cur.length, i + 1), 0, fromLabel);
+      } else {
+        cur.splice(i, 0, fromLabel);
+        return;
+      }
+      applyRailOrder(cur);
+    }
+    function onDocClickRailMenu(e) { if (railMenuEl && !railMenuEl.contains(e.target)) closeRailMenu(); }
+    function onKeyRailMenu(e) { if (e.key === "Escape" || e.keyCode === 27) closeRailMenu(); }
+    function hideRailTip() {
+      if (railTipEl && railTipEl.parentNode) { try { railTipEl.parentNode.removeChild(railTipEl); } catch (e) { /* ignore */ } }
+      railTipEl = null;
+    }
+    function showRailTip(btn, label) {
+      if (!label || !btn) return;
+      hideRailTip();
+      const tip = document.createElement("div");
+      tip.className = "cherry-rail-tip";
+      tip.textContent = label;
+      document.body.appendChild(tip);
+      railTipEl = tip;
+      const r = btn.getBoundingClientRect();
+      const tw = tip.getBoundingClientRect().width;
+      let left = r.right + 8;
+      if (left + tw > window.innerWidth - 8) left = r.left - 8 - tw;
+      tip.style.left = Math.max(8, Math.round(left)) + "px";
+      tip.style.top = Math.round(r.top + r.height / 2) + "px";
+    }
+    // 隐藏图标：点宿主面板行自带的「取消固定」按钮，把它收进「更多」菜单（与宿主一致）
+    function canHidePanel(label) {
+      const entries = panelEntries();
+      for (let i = 0; i < entries.length; i++) {
+        if (panelLabel(entries[i]) === label) {
+          return !!entries[i].querySelector('button[class*="panelUnpin"]');
+        }
+      }
+      return false;
+    }
+    function hideRailPanel(label) {
+      const entries = panelEntries();
+      for (let i = 0; i < entries.length; i++) {
+        if (panelLabel(entries[i]) === label) {
+          const unpin = entries[i].querySelector('button[class*="panelUnpin"]');
+          if (unpin && typeof unpin.click === "function") { try { unpin.click(); } catch (e) { /* ignore */ } return true; }
+          return false;
+        }
+      }
+      return false;
+    }
+    function closeRailMenu() {
+      if (railMenuEl && railMenuEl.parentNode) { try { railMenuEl.parentNode.removeChild(railMenuEl); } catch (e) { /* ignore */ } }
+      railMenuEl = null;
+      try { document.removeEventListener("click", onDocClickRailMenu, true); } catch (e) { /* ignore */ }
+      try { document.removeEventListener("keydown", onKeyRailMenu, true); } catch (e) { /* ignore */ }
+    }
+    function openRailMenu(x, y, label) {
+      closeRailMenu();
+      hideRailTip();
+      const menu = document.createElement("div");
+      menu.className = "cherry-rail-menu";
+      menu.setAttribute("role", "menu");
+      const items = [
+        { t: "移到最上", mode: "top" },
+        { t: "上移", mode: "up" },
+        { t: "下移", mode: "down" },
+        { t: "移到最下", mode: "bottom" }
+      ];
+      if (canHidePanel(label)) items.push({ t: "隐藏图标", hide: true });
+      for (let k = 0; k < items.length; k++) {
+        const it = items[k];
+        let row;
+        if (it.hide) {
+          const sep = document.createElement("div");
+          sep.className = "cherry-rail-menu__sep";
+          sep.setAttribute("role", "separator");
+          menu.appendChild(sep);
+        }
+        row = document.createElement("button");
+        row.type = "button";
+        row.className = "cherry-rail-menu__item";
+        row.setAttribute("role", "menuitem");
+        row.textContent = it.t;
+        row.addEventListener("click", function (e) {
+          e.preventDefault(); e.stopPropagation();
+          closeRailMenu();
+          if (it.hide) { hideRailPanel(label); return; }
+          moveRail(label, { mode: it.mode });
+        });
+        menu.appendChild(row);
+      }
+      document.body.appendChild(menu);
+      railMenuEl = menu;
+      const rect = menu.getBoundingClientRect();
+      let left = x, top = y;
+      if (left + rect.width > window.innerWidth - 8) left = window.innerWidth - 8 - rect.width;
+      if (top + rect.height > window.innerHeight - 8) top = window.innerHeight - 8 - rect.height;
+      menu.style.left = Math.max(8, Math.round(left)) + "px";
+      menu.style.top = Math.max(8, Math.round(top)) + "px";
+      setTimeout(function () {
+        document.addEventListener("click", onDocClickRailMenu, true);
+        document.addEventListener("keydown", onKeyRailMenu, true);
+      }, 0);
     }
 
     const PLUS_SVG = '<svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg>';
@@ -853,44 +1232,6 @@ body[data-cherry-skin] ._4if9eW_preview {
       btn.appendChild(el);
       btn._avatarImg = img;
       return true;
-    }
-
-    function nudgeAccountMenu() {
-      let tries = 0;
-      const fix = function () {
-        tries++;
-        let item = null;
-        const nodes = document.querySelectorAll('button,[role="menuitem"],[role="button"],div,span,a');
-        for (let i = 0; i < nodes.length; i++) {
-          const el = nodes[i];
-          if (el.childElementCount === 0 && (el.textContent || "").trim() === "\u9000\u51fa\u767b\u5f55") { item = el; break; }
-        }
-        if (item) {
-          let pop = null, n = item;
-          while (n && n !== document.body) {
-            const cs = getComputedStyle(n);
-            if (cs.position === "fixed" || cs.position === "absolute") {
-              const r = n.getBoundingClientRect();
-              if (r.width > 0 && r.width < 700 && r.height > 0 && r.height < 900) pop = n;
-            }
-            n = n.parentElement;
-          }
-          if (pop) {
-            const host = railEl || document.querySelector(".cherry-rail");
-            const rr = host ? host.getBoundingClientRect() : { right: 56 };
-            pop.style.setProperty("position", "fixed", "important");
-            pop.style.setProperty("left", Math.round(rr.right + 8) + "px", "important");
-            pop.style.setProperty("bottom", "60px", "important");
-            pop.style.setProperty("top", "auto", "important");
-            pop.style.setProperty("right", "auto", "important");
-            pop.style.setProperty("transform", "none", "important");
-            pop.style.setProperty("margin", "0", "important");
-            return;
-          }
-        }
-        if (tries < 25) setTimeout(fix, 40);
-      };
-      setTimeout(fix, 50);
     }
 
     function buildFootAvatar() {
@@ -962,7 +1303,8 @@ body[data-cherry-skin] ._4if9eW_preview {
     }
 
     const RAIL_MENU_SEL = '[data-radix-popper-content-wrapper],[role="menu"],[role="listbox"],[class*="menu"],[class*="popover"],[class*="dropdown"],[class*="Menu"]';
-    function railMenuCandidates() {
+    let railMenuGuardTimer = null;
+    function railMenuCandidates(includeHidden) {
       const arr = [];
       let nodes = [];
       try { nodes = document.querySelectorAll(RAIL_MENU_SEL); } catch (e) { return arr; }
@@ -970,7 +1312,8 @@ body[data-cherry-skin] ._4if9eW_preview {
         const el = nodes[i];
         const cs = getComputedStyle(el);
         if (cs.position !== "fixed" && cs.position !== "absolute") continue;
-        if (cs.visibility === "hidden" || cs.display === "none" || cs.opacity === "0") continue;
+        if (cs.display === "none") continue;
+        if (!includeHidden && (cs.visibility === "hidden" || cs.opacity === "0")) continue;
         arr.push(el);
       }
       return arr;
@@ -978,7 +1321,7 @@ body[data-cherry-skin] ._4if9eW_preview {
     function repositionRailMenu(anchor, beforeSet) {
       try {
         const r = anchor.getBoundingClientRect();
-        const all = railMenuCandidates();
+        const all = railMenuCandidates(document.body.hasAttribute("data-cherry-railmenu"));
         let target = null;
         for (let i = all.length - 1; i >= 0; i--) {
           const el = all[i];
@@ -999,9 +1342,49 @@ body[data-cherry-skin] ._4if9eW_preview {
         target.style.zIndex = "9999";
       } catch (e) { /* ignore */ }
     }
+    function updateColToggle() {
+      const btn = document.getElementById("cherryColToggle");
+      if (!btn) return;
+      const b = document.body;
+      const forced = b.hasAttribute("data-cherry-forced-open");
+      const hidden = b.hasAttribute("data-cherry-collapsed") || b.hasAttribute("data-cherry-auto-collapsed");
+      // 只在「会话列表不在正常显示态」时才露出这个开关（窄屏收起时用来拉出来，或强制展开时用来收起）；
+      // 宽屏正常显示时隐藏，保持窄边栏和原版一致。
+      const show = forced || hidden;
+      btn.style.display = show ? "" : "none";
+      btn.setAttribute("aria-pressed", forced ? "true" : "false");
+      btn.classList.remove("is-active");
+    }
+    function toggleSidebar() {
+      const b = document.body;
+      const forced = b.hasAttribute("data-cherry-forced-open");
+      const hidden = b.hasAttribute("data-cherry-collapsed") || b.hasAttribute("data-cherry-auto-collapsed");
+      const visible = forced || !hidden;
+      if (visible) {
+        b.removeAttribute("data-cherry-forced-open");
+        b.setAttribute("data-cherry-collapsed", "");
+      } else {
+        const autoHidden = b.hasAttribute("data-cherry-auto-collapsed");
+        b.removeAttribute("data-cherry-collapsed");
+        if (autoHidden) {
+          // 宿主把侧栏移出屏幕（窄屏）时，才需要用 forced-open 把它强行拉回
+          try {
+            const sc = document.querySelector('[class*="sidebarCol"]');
+            const w = sc ? Math.round(sc.getBoundingClientRect().width) : 0;
+            if (w >= 120) b.style.setProperty("--cherry-forced-w", w + "px");
+          } catch (e) { /* ignore */ }
+          b.removeAttribute("data-cherry-auto-collapsed");
+          b.setAttribute("data-cherry-forced-open", "");
+        }
+        // 否则只是皮肤自己的收起（宽屏），去掉 collapsed 即恢复正常
+      }
+      updateColToggle();
+      try { placeResizer(); } catch (e) { /* ignore */ }
+    }
+
     function buildRail() {
       if (!railEl) return false;
-      const entries = panelEntries();
+      const entries = orderedEntries();
       if (!entries.length) return false;
       railEl.innerHTML = "";
 
@@ -1024,6 +1407,7 @@ body[data-cherry-skin] ._4if9eW_preview {
 
       const sep = document.createElement("div");
       sep.className = "cherry-rail__sep";
+      sep.id = "cherryColSep";
       railEl.appendChild(sep);
 
       for (let i = 0; i < entries.length; i++) {
@@ -1036,17 +1420,82 @@ body[data-cherry-skin] ._4if9eW_preview {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "cherry-rail__btn cherry-rail__panel" + (panelActive(entry) ? " is-active" : "");
-        if (label) { b.title = label; b.setAttribute("aria-label", label); }
+        if (label) b.setAttribute("aria-label", label);
+        // 鼠标滑入显示图标名称
+        b.addEventListener("mouseenter", function () { if (label) showRailTip(b, label); });
+        b.addEventListener("mouseleave", hideRailTip);
         if (iconEl) b.innerHTML = iconEl.innerHTML || iconEl.outerHTML;
         b.addEventListener("click", function (e) {
           e.preventDefault();
           e.stopPropagation();
+          // 判断这一项是不是"弹出菜单"型（如"更多"），只有它需要重新定位。
+          let isMenu = false;
+          try {
+            const hv = srcBtn ? srcBtn.getAttribute("aria-haspopup") : null;
+            isMenu = hv === "menu" || hv === "true" || hv === "dialog";
+          } catch (err) { isMenu = false; }
           let beforeSet = null;
           try { beforeSet = new Set(railMenuCandidates()); } catch (err) { beforeSet = null; }
+          // 菜单型：源按钮在隐藏的列表里，宿主会把弹窗锚到(0,0)再碰撞翻到右下角。
+          // 先把它藏起来，等我们把它摆到图标旁再显示，避免"先在右下角闪一下再跳过来"。
+          if (isMenu) {
+            try {
+              if (railMenuGuardTimer) { clearTimeout(railMenuGuardTimer); railMenuGuardTimer = null; }
+              document.body.setAttribute("data-cherry-railmenu", "");
+            } catch (err) { /* ignore */ }
+          }
           if (srcBtn && typeof srcBtn.click === "function") srcBtn.click();
-          setTimeout(function () { repositionRailMenu(b, beforeSet); }, 90);
-          setTimeout(function () { repositionRailMenu(b, beforeSet); }, 260);
+          if (isMenu) {
+            const doPos = function () { repositionRailMenu(b, beforeSet); };
+            const reveal = function () { try { document.body.removeAttribute("data-cherry-railmenu"); } catch (err) { /* ignore */ } };
+            try {
+              requestAnimationFrame(function () {
+                doPos();
+                requestAnimationFrame(function () { doPos(); reveal(); });
+              });
+            } catch (err) { doPos(); reveal(); }
+            setTimeout(doPos, 120);
+            setTimeout(doPos, 300);
+            // 兜底：万一没找到菜单，也不能让属性一直挂着把别的菜单永久隐藏。
+            railMenuGuardTimer = setTimeout(function () {
+              try { document.body.removeAttribute("data-cherry-railmenu"); doPos(); } catch (err) { /* ignore */ }
+            }, 620);
+          }
           setTimeout(syncRailActive, 120);
+        });
+        // 拖动排序
+        b.draggable = true;
+        b.addEventListener("dragstart", function (ev) {
+          hideRailTip();
+          railDragLabel = label;
+          b.classList.add("is-dragging");
+          try {
+            if (ev.dataTransfer) { ev.dataTransfer.effectAllowed = "move"; ev.dataTransfer.setData("text/plain", label); }
+          } catch (err) { /* ignore */ }
+        });
+        b.addEventListener("dragend", function () {
+          b.classList.remove("is-dragging");
+          clearRailDropMarks();
+          railDragLabel = null;
+        });
+        b.addEventListener("dragover", function (ev) {
+          ev.preventDefault();
+          try { if (ev.dataTransfer) ev.dataTransfer.dropEffect = "move"; } catch (err) { /* ignore */ }
+          markRailDrop(b);
+        });
+        b.addEventListener("drop", function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const from = railDragLabel;
+          clearRailDropMarks();
+          if (from && from !== label) moveRail(from, { before: label });
+        });
+        // 右键菜单（移动排序）
+        b.addEventListener("contextmenu", function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          hideRailTip();
+          openRailMenu(ev.clientX, ev.clientY, label);
         });
         railEl.appendChild(b);
       }
@@ -1055,17 +1504,31 @@ body[data-cherry-skin] ._4if9eW_preview {
       spacer.className = "cherry-rail__spacer";
       railEl.appendChild(spacer);
       railEl.appendChild(buildFootAvatar());
+      updateColToggle();
 
+      lastRailSig = railEntrySig();
       return railEl.querySelectorAll(".cherry-rail__panel").length > 0;
     }
 
-    function attachRailObserver() {
-      const list = document.querySelector('[class*="panelList"]');
+    function attachRailObserver(listArg) {
+      const list = listArg || document.querySelector('[class*="panelList"]');
       if (!list || typeof MutationObserver === "undefined") return;
+      if (railObserver) { try { railObserver.disconnect(); } catch (error) { /* ignore */ } railObserver = null; }
+      railObservedList = list;
       try {
         railObserver = new MutationObserver(function () { syncRailActive(); });
         railObserver.observe(list, { subtree: true, attributes: true, attributeFilter: ["class", "aria-current"], childList: true });
       } catch (error) { /* ignore */ }
+    }
+
+    // 让图标栏始终和宿主面板列表保持一致：宿主增删/重排/启用插件后自动重建，
+    // 面板列表节点被整体替换时自动重新挂监听。靠全局 tick 低频巡检兜底。
+    function railSync() {
+      if (!railEl) return;
+      const list = document.querySelector('[class*="panelList"]');
+      if (!list) return;
+      if (railEntrySig() !== lastRailSig) buildRail();
+      if (list !== railObservedList) attachRailObserver(list);
     }
 
     function mountRail() {
@@ -1081,6 +1544,7 @@ body[data-cherry-skin] ._4if9eW_preview {
         if (buildRail()) {
           syncRailActive();
           attachRailObserver();
+          railSyncTickOff = addTick(railSync, 4);
           setTimeout(refreshFootAvatar, 600);
           setTimeout(refreshFootAvatar, 1600);
           setTimeout(refreshFootAvatar, 3200);
@@ -1092,28 +1556,31 @@ body[data-cherry-skin] ._4if9eW_preview {
     }
 
     function unmountRail() {
+      try { closeRailMenu(); } catch (error) { /* ignore */ }
+      try { hideRailTip(); } catch (error) { /* ignore */ }
       if (railBuildTimer) { try { clearTimeout(railBuildTimer); } catch (error) { /* ignore */ } railBuildTimer = null; }
+      if (railSyncTickOff) { try { railSyncTickOff(); } catch (error) { /* ignore */ } railSyncTickOff = null; }
       if (railObserver) {
         try { railObserver.disconnect(); } catch (error) { /* ignore */ }
         railObserver = null;
       }
+      railObservedList = null;
       if (railEl && railEl.parentNode) railEl.parentNode.removeChild(railEl);
       railEl = null;
     }
 
     let tabEl = null;
     let tabObserver = null;
-    let viewTabObserver = null;
     let viewTabTimers = [];
-    let viewTabPoll = null;
-    let lastViewSig = "";
+    let tabLabelTickOff = null;
+    let viewTabTickOff = null;
+    let viewTabObserver = null;
+    let viewTabRenderRaf = 0;
+    let viewTabClick = null;
     let tabLabelClick = null;
-    let enumFocusHandler = null;
-    let enumVisHandler = null;
-    let enumTimer = null;
-    let allowRemoveViews = false;
     let memBadgeCount = 0;
     let memBadgeTimer = null;
+    let memBadgeTickOff = null;
     function applyMemBadge() {
       const n = memBadgeCount;
       const els = document.querySelectorAll('.cherry-viewtab .cherry-badge');
@@ -1132,16 +1599,16 @@ body[data-cherry-skin] ._4if9eW_preview {
     }
     function mountMemBadge() {
       pollMemBadge();
-      if (memBadgeTimer) { try { clearInterval(memBadgeTimer); } catch (e) {} }
-      memBadgeTimer = setInterval(pollMemBadge, 15000);
+      if (memBadgeTickOff) { try { memBadgeTickOff(); } catch (e) {} memBadgeTickOff = null; }
+      memBadgeTickOff = addTick(pollMemBadge, 20);
       try { window.addEventListener("dsh-memory-evolve:badge-change", pollMemBadge); window.addEventListener("focus", pollMemBadge); } catch (e) {}
     }
     function unmountMemBadge() {
-      if (memBadgeTimer) { try { clearInterval(memBadgeTimer); } catch (e) {} memBadgeTimer = null; }
+      if (memBadgeTickOff) { try { memBadgeTickOff(); } catch (e) {} memBadgeTickOff = null; }
       try { window.removeEventListener("dsh-memory-evolve:badge-change", pollMemBadge); window.removeEventListener("focus", pollMemBadge); } catch (e) {}
     }
     let resizerEl = null;
-    let resizerPlaceTimer = null;
+    let resizerPlaceTickOff = null;
 
     function workspaceName() {
       try {
@@ -1165,7 +1632,7 @@ body[data-cherry-skin] ._4if9eW_preview {
       if (ws) return ws;
       const el = document.querySelector('[class*="crumbCurrent"]');
       const text = el && el.textContent ? el.textContent.trim() : "";
-      return text || "Cherry 助手";
+      return text || "小桃子";
     }
 
     function mountTabBar() {
@@ -1174,7 +1641,7 @@ body[data-cherry-skin] ._4if9eW_preview {
       bar.className = "cherry-tabbar";
       bar.innerHTML =
         '<div class="cherry-tabbar__tabs">' +
-          '<button type="button" class="cherry-tabbar__btn cherry-tabbar__collapse" aria-label="\u6298\u53E0\u4F1A\u8BDD\u5217\u8868">' + svg(ICON.layout, 16) + '</button>' +
+          '<button type="button" class="cherry-tabbar__btn cherry-tabbar__collapse" aria-label="\u6298\u53E0/\u5C55\u5F00\u4F1A\u8BDD\u5217\u8868">' + svg(ICON.layout, 16) + '</button>' +
           '<div class="cherry-tab cherry-tab--active">' +
             '<span class="cherry-tab__emoji" aria-hidden="true"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 4.3a1 1 0 0 1 1-1h3.05a1 1 0 0 1 .78.37l.72.9a1 1 0 0 0 .78.37h5.07a1 1 0 0 1 1 1v6.05a1 1 0 0 1-1 1H2.9a1 1 0 0 1-1-1z"/></svg></span>' +
             '<span class="cherry-tab__label"></span>' +
@@ -1184,12 +1651,20 @@ body[data-cherry-skin] ._4if9eW_preview {
         '</div>';
       document.body.appendChild(bar);
       tabEl = bar;
+      const collapseBtn = bar.querySelector(".cherry-tabbar__collapse");
+      if (collapseBtn) {
+        collapseBtn.addEventListener("click", function (e) {
+          e.preventDefault(); e.stopPropagation();
+          try { toggleSidebar(); } catch (err) { /* ignore */ }
+        });
+      }
       const label = bar.querySelector(".cherry-tab__label");
       const setLabel = function () {
         if (label) label.textContent = currentTitle();
       };
       setLabel();
-      viewTabTimers.push(setInterval(setLabel, 250));
+      /* 标题改为事件驱动（crumbs 变更观察 + 点击），加低频兜底，不再 250ms 轮询 */
+      tabLabelTickOff = addTick(setLabel, 3);
       const fastLabel = function () {
         setLabel();
         viewTabTimers.push(setTimeout(setLabel, 60));
@@ -1211,277 +1686,202 @@ body[data-cherry-skin] ._4if9eW_preview {
         /* 观察标题失败不影响标签栏 */
       }
 
-      /* 视图行搬到顶栏：对话(原生可见) + 更多会话视图里的(记忆/技能/上下文/待办/Memory Evolve) */
+      /* 视图标签：镜像会话头里原生 [data-conversation-tabs] 的可见标签到顶栏。
+         原生那一行由 CSS 隐藏（保留 DOM 供读取/点击），点顶栏胶囊时转发给对应原生 tab，
+         自身 React onClick 生效完成切换；不点开宿主「更多」菜单、不隐藏弹层，无闪跳。 */
       const viewWrap = bar.querySelector(".cherry-viewtabs");
-      if (viewWrap) { viewWrap.setAttribute("role", "tablist"); viewWrap.setAttribute("aria-label", "\u4F1A\u8BDD\u89C6\u56FE"); }
-      let hiddenViews = [];
-      let currentView = "\u5BF9\u8BDD";
-      let viewSig = "";
-      const getMoreBtn = function () {
-        return document.querySelector('button[aria-label="\u66F4\u591A\u4F1A\u8BDD\u89C6\u56FE"]')
-          || (function () {
-            const bs = document.querySelectorAll("button");
-            for (let i = 0; i < bs.length; i++) {
-              const al = bs[i].getAttribute("aria-label") || "";
-              if (al.indexOf("\u66F4\u591A") >= 0 && al.indexOf("\u89C6\u56FE") >= 0) return bs[i];
-            }
-            return null;
-          })();
-      };
-      const openMoreAndClick = function (label) {
-        const more = getMoreBtn();
-        if (!more) return;
-        // 隐藏「更多会话视图」下拉，避免它在界面右下角闪出弹窗
-        try { document.body.setAttribute("data-cherry-enum", ""); } catch (e) { /* ignore */ }
-        try { more.click(); } catch (e) { try { document.body.removeAttribute("data-cherry-enum"); } catch (e2) { /* ignore */ } return; }
-        setTimeout(function () {
-          const items = document.querySelectorAll('[role="menu"] [role="menuitem"]');
-          let hit = false;
-          for (let i = 0; i < items.length; i++) {
-            if ((items[i].textContent || "").trim().indexOf(label) >= 0) {
-              try {
-                const el = items[i];
-                const r = el.getBoundingClientRect();
-                const o = { bubbles: true, cancelable: true, view: window, button: 0, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
-                el.dispatchEvent(new PointerEvent("pointerdown", o));
-                el.dispatchEvent(new MouseEvent("mousedown", o));
-                el.dispatchEvent(new PointerEvent("pointerup", o));
-                el.dispatchEvent(new MouseEvent("mouseup", o));
-                el.dispatchEvent(new MouseEvent("click", o));
-              } catch (e) { try { items[i].click(); } catch (e2) { /* ignore */ } }
-              hit = true;
-              break;
-            }
-          }
-          // 无论是否命中都关闭菜单，并解除隐藏
-          try { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true })); } catch (e) { /* ignore */ }
-          setTimeout(function () { try { document.body.removeAttribute("data-cherry-enum"); } catch (e) { /* ignore */ } }, 60);
-          if (hit) { currentView = label; renderViewTabs(); }
-        }, 170);
-      };
-      let PRIMARY_TABS = ["\u5BF9\u8BDD", "\u8BB0\u5FC6", "\u6280\u80FD"];
-      let REST_TABS = ["\u4E0A\u4E0B\u6587", "\u5F85\u529E", "Memory Evolve"];
-      let ALL_TABS = PRIMARY_TABS.concat(REST_TABS);
-      /* 动态发现宿主注册的会话视图（含插件注册的 conversation.view，如「工作流」），自动并入顶栏 */
-      const cleanView = function (t) {
-        return (t || "")
-          .replace(/^\s*[^\p{L}\p{N}]+/u, "")
-          .replace(/\s*[（(]\s*\d+\s*[)）]\s*$/u, "")
-          .replace(/\s+/g, " ")
-          .trim();
-      };
-      let viewsEnumerated = false;
-      const applyDynamicViews = function (list) {
-        if (!list || !list.length) return;
-        const norm = [];
-        for (let i = 0; i < list.length; i++) {
-          let l = list[i];
-          if (l.indexOf("Memory Evolve") === 0) l = "Memory Evolve";
-          if (l && norm.indexOf(l) < 0) norm.push(l);
-        }
-        const core = ["\u5BF9\u8BDD", "\u8BB0\u5FC6", "\u6280\u80FD"];
-        const secondary = ["\u4E0A\u4E0B\u6587", "\u5F85\u529E", "Memory Evolve"];
-        const mustHaveCore = core.every(function (c) { return norm.indexOf(c) >= 0; });
-        if (!mustHaveCore) return;
-        let base;
-        if (allowRemoveViews) {
-          base = norm.slice();
-        } else {
-          base = ALL_TABS.slice();
-          for (let i = 0; i < norm.length; i++) { if (base.indexOf(norm[i]) < 0) base.push(norm[i]); }
-        }
-        const primary = [];
-        const rest = [];
-        for (let i = 0; i < core.length; i++) { if (base.indexOf(core[i]) >= 0) primary.push(core[i]); }
-        for (let i = 0; i < base.length; i++) {
-          const l = base[i];
-          if (primary.indexOf(l) >= 0) continue;
-          if (secondary.indexOf(l) >= 0) { rest.push(l); } else { primary.push(l); }
-        }
-        if (primary.indexOf(currentView) < 0 && rest.indexOf(currentView) < 0) currentView = "\u5BF9\u8BDD";
-        PRIMARY_TABS = primary;
-        REST_TABS = rest;
-        ALL_TABS = primary.concat(rest);
-        try { renderViewTabs(); } catch (e) { /* ignore */ }
-      };
-      const enumerateViews = function () {
-        if (viewsEnumerated) return;
-        if (document.querySelector('[role="menu"]') && !document.body.hasAttribute("data-cherry-enum")) return;
-        const more = getMoreBtn();
-        if (!more) { viewsEnumerated = true; return; }
-        try { document.body.setAttribute("data-cherry-enum", ""); } catch (e) { /* ignore */ }
-        try { more.click(); } catch (e) { try { document.body.removeAttribute("data-cherry-enum"); } catch (e2) { /* ignore */ } viewsEnumerated = true; return; }
-        setTimeout(function () {
-          const labels = [];
-          try {
-            const items = document.querySelectorAll('[role="menu"] [role="menuitem"], [role="menuitem"]');
-            for (let i = 0; i < items.length; i++) {
-              const l = cleanView(items[i].textContent || "");
-              if (l && !/\u6D4F\u89C8\u66F4\u591A\u63D2\u4EF6|\u521B\u5EFA\u4F60\u7684\u63D2\u4EF6/.test(l)) labels.push(l);
-            }
-          } catch (e) { /* ignore */ }
-          try {
-            const nb = document.querySelectorAll('[data-conversation-tabs] [role="tab"]');
-            for (let i = nb.length - 1; i >= 0; i--) { const l = cleanView(nb[i].textContent || ""); if (l && labels.indexOf(l) < 0) labels.unshift(l); }
-          } catch (e) { /* ignore */ }
-          try { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true })); } catch (e) { /* ignore */ }
-          setTimeout(function () { try { document.body.removeAttribute("data-cherry-enum"); } catch (e) { /* ignore */ } }, 60);
-          viewsEnumerated = true;
-          if (labels.length) applyDynamicViews(labels);
-        }, 220);
-      };
-      const scheduleEnumerate = function () {
-        if (enumTimer) return;
-        enumTimer = setTimeout(function () { enumTimer = null; viewsEnumerated = false; try { enumerateViews(); } catch (e) { /* ignore */ } }, 400);
-      };
-      const openMoreMenu = function (anchor) {
-        const existing = document.getElementById("cherry-more-menu");
-        if (existing) { existing.remove(); return; }
-        const box = document.createElement("div");
-        box.id = "cherry-more-menu";
-        box.className = "cherry-menu";
-        REST_TABS.forEach(function (lb) {
-          const it = document.createElement("button");
-          it.type = "button"; it.className = "cherry-menu__item"; it.textContent = lb;
-          if (lb === currentView) it.classList.add("is-active");
-          it.addEventListener("click", function (ev) {
-            ev.stopPropagation();
-            box.remove();
-            currentView = lb;
-            try { renderViewTabs(); } catch (er) { /* ignore */ }
-            openMoreAndClick(lb);
-          });
-          box.appendChild(it);
-        });
-        document.body.appendChild(box);
-        const r = anchor.getBoundingClientRect();
-        box.style.position = "fixed";
-        box.style.top = (r.bottom + 6) + "px";
-        box.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 200)) + "px";
-        box.style.zIndex = "9999";
-        setTimeout(function () {
-          const close = function (e) {
-            if (!box.contains(e.target)) { box.remove(); document.removeEventListener("mousedown", close, true); }
-          };
-          document.addEventListener("mousedown", close, true);
-        }, 0);
-      };
-      document.addEventListener("click", function (e) {
-        const t = e.target && e.target.closest ? e.target.closest('[role="menuitem"]') : null;
-        if (!t) return;
-        const txt = (t.textContent || "").trim();
-        for (let i = 0; i < ALL_TABS.length; i++) {
-          if (txt.indexOf(ALL_TABS[i]) >= 0) { currentView = ALL_TABS[i]; try { renderViewTabs(); } catch (er) { /* ignore */ } break; }
-        }
-      }, true);
-      const clickNativeTab = function (label) {
-        const src = document.querySelector('[data-conversation-tabs]');
-        if (!src) return false;
-        const bs = src.querySelectorAll('button');
-        for (let i = 0; i < bs.length; i++) {
-          if ((bs[i].textContent || "").trim() === label) { try { bs[i].click(); return true; } catch (e) { return false; } }
-        }
-        return false;
-      };
-      const renderViewTabs = function () {
-        if (!viewWrap) return;
-        const src = document.querySelector('[data-conversation-tabs]');
-        if (src) {
-          const row = src.parentElement;
-          if (row && row !== document.body) {
-            row.classList.add("cherry-native-tabs-hidden");
-            row.style.setProperty("display", "none", "important");
-          }
-          try { src.style.setProperty("display", "none", "important"); } catch (e) { /* ignore */ }
-        }
-        const sig = ALL_TABS.join("/") + "#" + currentView;
-        if (sig === viewSig && viewWrap.childNodes.length) return;
-        viewSig = sig;
-        const frag = document.createDocumentFragment();
-        for (let i = 0; i < PRIMARY_TABS.length; i++) {
-          const label = PRIMARY_TABS[i];
-          const m = document.createElement("button");
-          m.type = "button"; m.className = "cherry-viewtab"; m.textContent = label; m.title = label;
-          m.dataset.view = label;
-          if (label === "\u8BB0\u5FC6") { const bd = document.createElement("span"); bd.className = "cherry-badge"; bd.style.display = "none"; m.appendChild(bd); }
-          m.setAttribute("role", "tab");
-          m.setAttribute("aria-selected", label === currentView ? "true" : "false");
-          if (label === currentView) m.classList.add("is-active");
-          (function (lb) {
-            m.addEventListener("click", function (ev) {
-              ev.stopPropagation();
-              currentView = lb;
-              if (lb === "\u5BF9\u8BDD") { clickNativeTab(lb); renderViewTabs(); }
-              else { renderViewTabs(); openMoreAndClick(lb); }
-            });
-          })(label);
-          frag.appendChild(m);
-        }
-        const moreBtn = document.createElement("button");
-        moreBtn.type = "button";
-        moreBtn.className = "cherry-viewtab cherry-viewtab--more";
-        moreBtn.textContent = "\u66F4\u591A";
-        moreBtn.title = "\u66F4\u591A\u89C6\u56FE";
-        moreBtn.setAttribute("aria-haspopup", "menu");
-        if (REST_TABS.indexOf(currentView) >= 0) moreBtn.classList.add("is-active");
-        moreBtn.addEventListener("click", function (ev) {
-          ev.stopPropagation();
-          openMoreMenu(moreBtn);
-        });
-        if (REST_TABS.length) frag.appendChild(moreBtn);
-        viewWrap.innerHTML = "";
-        viewWrap.appendChild(frag);
-        applyMemBadge();
-      };
-
-      renderViewTabs();
-      try { enumerateViews(); } catch (e) { /* ignore */ }
-      viewTabTimers.push(setTimeout(function () { viewsEnumerated = false; try { enumerateViews(); } catch (e) { /* ignore */ } }, 1500));
-      viewTabTimers.push(setTimeout(function () { viewsEnumerated = false; try { enumerateViews(); } catch (e) { /* ignore */ } }, 3200));
-      viewTabTimers.push(setTimeout(function () { viewsEnumerated = false; try { enumerateViews(); } catch (e) { /* ignore */ } }, 5000));
-      viewTabTimers.push(setTimeout(function () { viewsEnumerated = false; try { enumerateViews(); } catch (e) { /* ignore */ } }, 8000));
-      viewTabTimers.push(setTimeout(function () { allowRemoveViews = true; try { scheduleEnumerate(); } catch (e) { /* ignore */ } }, 1500));
-      enumFocusHandler = function () { scheduleEnumerate(); };
-      enumVisHandler = function () { if (document.visibilityState === "visible") scheduleEnumerate(); };
-      try { window.addEventListener("focus", enumFocusHandler); } catch (e) { /* ignore */ }
-      try { document.addEventListener("visibilitychange", enumVisHandler); } catch (e) { /* ignore */ }
-      viewTabTimers.push(setTimeout(renderViewTabs, 120));
-      viewTabTimers.push(setTimeout(renderViewTabs, 500));
-      viewTabTimers.push(setTimeout(renderViewTabs, 1200));
-      let __enumTick = 0;
-      viewTabPoll = setInterval(function () {
-        try { renderViewTabs(); } catch (e) { /* ignore */ }
-        try {
-          __enumTick++;
-          if (__enumTick % 4 === 0 && document.visibilityState === "visible" && !viewsEnumerated) {
-            viewsEnumerated = false;
-            enumerateViews();
-          }
-        } catch (e) { /* ignore */ }
-      }, 800);
-      const collapseBtn = bar.querySelector(".cherry-tabbar__collapse");
-      if (collapseBtn) {
-        collapseBtn.addEventListener("click", function (e) {
+      if (viewWrap) {
+        viewWrap.setAttribute("role", "tablist");
+        viewWrap.setAttribute("aria-label", "\u4F1A\u8BDD\u89C6\u56FE");
+        viewWrap.addEventListener("keydown", function (e) {
+          const tabs = Array.prototype.slice.call(viewWrap.querySelectorAll(".cherry-viewtab"));
+          const idx = tabs.indexOf(document.activeElement);
+          if (idx < 0) return;
+          let ni = -1;
+          if (e.key === "ArrowRight") ni = (idx + 1) % tabs.length;
+          else if (e.key === "ArrowLeft") ni = (idx - 1 + tabs.length) % tabs.length;
+          else if (e.key === "Home") ni = 0;
+          else if (e.key === "End") ni = tabs.length - 1;
+          else return;
           e.preventDefault();
-          e.stopPropagation();
-          const b = document.body;
-          if (b.hasAttribute("data-cherry-collapsed")) b.removeAttribute("data-cherry-collapsed");
-          else b.setAttribute("data-cherry-collapsed", "");
-          setTimeout(placeResizer, 60);
+          tabs[ni].focus();
         });
       }
+      function nativeTabButtons() {
+        const src = document.querySelector('[data-conversation-tabs]');
+        if (!src) return [];
+        return Array.prototype.slice.call(src.querySelectorAll('[role="tab"]'));
+      }
+      var ZH_LABELS = { "chat": "\u5BF9\u8BDD", "memory": "\u8BB0\u5FC6", "skills": "\u6280\u80FD" };
+      /* 原生标签文字可能带未读徽标（"\u{1F534} Memory (1)"）和尾部计数，先清成纯名字再判断 */
+      function cleanNativeLabel(raw) {
+        var s = String(raw || "");
+        /* 去掉 emoji 与符号 */
+        s = s.replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u200D]/gu, " ");
+        /* 去掉尾部 (数字) 或 数字 */
+        s = s.replace(/\(\s*\d+\s*\)\s*$/u, " ").replace(/\s+\d+\s*$/u, " ");
+        return s.replace(/\s+/g, " ").trim();
+      }
+      function normalizeLabel(raw) {
+        var clean = cleanNativeLabel(raw);
+        var key = clean.toLowerCase().replace(/\s+/g, "");
+        if (ZH_LABELS[key]) return ZH_LABELS[key];
+        return clean;
+      }
+      function readNativeTabs() {
+        var all = nativeTabButtons();
+        return all.map(function (b) {
+          var text = b.textContent || "";
+          return {
+            label: normalizeLabel(text),
+            raw: cleanNativeLabel(text),
+            rawText: text,
+            active: b.getAttribute("aria-selected") === "true",
+            index: all.indexOf(b)
+          };
+        }).filter(function (x) { return x.label; });
+      }
+      let lastTabSig = "";
+      function makeViewTab(info) {
+        const m = document.createElement("button");
+        m.type = "button";
+        m.className = "cherry-viewtab" + (info.active ? " is-active" : "");
+        m.textContent = info.label;
+        m.title = info.label;
+        m.dataset.tabIndex = String(info.index);
+        if (info.label === "\u8BB0\u5FC6") {
+          const cm = /\((\d+)\)|(\d+)/.exec(String(info.rawText || ""));
+          const rawN = cm ? Number(cm[1] || cm[2]) : 0;
+          const bd = document.createElement("span"); bd.className = "cherry-badge";
+          bd.textContent = rawN > 0 ? String(rawN) : "";
+          bd.style.display = rawN > 0 ? "" : "none";
+          m.appendChild(bd);
+        }
+        m.setAttribute("role", "tab");
+        m.setAttribute("aria-selected", info.active ? "true" : "false");
+        m.tabIndex = info.active ? 0 : -1;
+        m.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          const btns = nativeTabButtons();
+          const b = btns[info.index];
+          if (b) { try { b.click(); } catch (e) { /* ignore */ } }
+          viewTabTimers.push(setTimeout(safeRender, 60));
+          viewTabTimers.push(setTimeout(safeRender, 200));
+        });
+        return m;
+      }
+      var NAMED_VIEWS = { "\u5BF9\u8BDD": 0, "\u8BB0\u5FC6": 0, "\u6280\u80FD": 0 };
+      function renderViewTabs() {
+        if (!viewWrap) return;
+        const tabs = readNativeTabs();
+        if (!tabs.length) { if (viewWrap.childElementCount) viewWrap.innerHTML = ""; lastTabSig = ""; if (closeMoreMenu) closeMoreMenu(); return; }
+        const sig = tabs.map(function (x) { return x.label + (x.active ? "*" : ""); }).join("/");
+        if (sig === lastTabSig && viewWrap.querySelectorAll(".cherry-viewtab").length === Math.min(tabs.length, 3) + (tabs.length > 3 ? 1 : 0)) return;
+        lastTabSig = sig;
+        /* 只把「对话/记忆/技能」三个高频挂在顶栏，其余折进「更多」下拉 */
+        const main = [], rest = [];
+        for (let i = 0; i < tabs.length; i++) {
+          if (NAMED_VIEWS.hasOwnProperty(tabs[i].label) && main.length < 3) main.push(tabs[i]); else rest.push(tabs[i]);
+        }
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < main.length; i++) frag.appendChild(makeViewTab(main[i]));
+        if (rest.length) {
+          const restActive = rest.some(function (x) { return x.active; });
+          const mb = document.createElement("button");
+          mb.type = "button";
+          mb.className = "cherry-viewtab cherry-viewtab--more" + (restActive ? " is-active" : "");
+          mb.textContent = "\u66F4\u591A";
+          mb.title = "\u66F4\u591A\u89C6\u56FE";
+          mb.setAttribute("role", "tab");
+          mb.setAttribute("aria-haspopup", "menu");
+          mb.setAttribute("aria-selected", restActive ? "true" : "false");
+          mb.tabIndex = restActive ? 0 : -1;
+          mb.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            openMoreMenu(mb, rest);
+          });
+          frag.appendChild(mb);
+        }
+        viewWrap.innerHTML = "";
+        viewWrap.appendChild(frag);
+        try { applyMemBadge(); } catch (e) { /* ignore */ }
+      }
+      var moreMenuEl = null;
+      function closeMoreMenu() {
+        if (moreMenuEl && moreMenuEl.parentNode) moreMenuEl.parentNode.removeChild(moreMenuEl);
+        moreMenuEl = null;
+        try { document.removeEventListener("click", onDocClickMore, true); } catch (e) { /* ignore */ }
+      }
+      function onDocClickMore(ev) {
+        if (moreMenuEl && !moreMenuEl.contains(ev.target)) closeMoreMenu();
+      }
+      function openMoreMenu(anchor, rest) {
+        closeMoreMenu();
+        var menu = document.createElement("div");
+        menu.className = "cherry-moremenu";
+        for (let i = 0; i < rest.length; i++) {
+          (function (info) {
+            var it = document.createElement("button");
+            it.type = "button";
+            it.className = "cherry-moremenu__item" + (info.active ? " is-active" : "");
+            it.textContent = info.label;
+            it.addEventListener("click", function (ev) {
+              ev.stopPropagation();
+              var btns = nativeTabButtons();
+              var b = btns[info.index];
+              if (b) { try { b.click(); } catch (e) { /* ignore */ } }
+              closeMoreMenu();
+              setTimeout(safeRender, 60); setTimeout(safeRender, 200);
+            });
+            menu.appendChild(it);
+          })(rest[i]);
+        }
+        document.body.appendChild(menu);
+        var r = anchor.getBoundingClientRect();
+        menu.style.position = "fixed";
+        menu.style.top = (r.bottom + 6) + "px";
+        menu.style.right = Math.max(8, window.innerWidth - r.right) + "px";
+        moreMenuEl = menu;
+        setTimeout(function () { document.addEventListener("click", onDocClickMore, true); }, 0);
+      }
+      function safeRender() { try { renderViewTabs(); } catch (e) { /* ignore */ } }
+      renderViewTabs();
+      viewTabTimers.push(setTimeout(safeRender, 120));
+      viewTabTimers.push(setTimeout(safeRender, 500));
+      viewTabTimers.push(setTimeout(safeRender, 1200));
+      /* 原生标签行出现/变化（打开会话、切视图、插件注册视图）立即重镜像，不等 tick */
+      try {
+        viewTabObserver = new MutationObserver(function () {
+          if (viewTabRenderRaf) return;
+          viewTabRenderRaf = requestAnimationFrame(function () { viewTabRenderRaf = 0; safeRender(); });
+        });
+        viewTabObserver.observe(document.body, {
+          childList: true, subtree: true,
+          attributes: true, attributeFilter: ["aria-selected", "class", "data-conversation-tabs", "hidden", "style"]
+        });
+      } catch (e) { /* ignore */ }
+      /* 打开/切换会话时也补几拍，覆盖原生行被整体重建的时机 */
+      viewTabClick = function (e) {
+        try {
+          var hit = e.target && e.target.closest && e.target.closest('[role="treeitem"][data-row-key^="session:"]');
+          if (hit) { setTimeout(safeRender, 0); setTimeout(safeRender, 120); setTimeout(safeRender, 320); }
+        } catch (err) { /* ignore */ }
+      };
+      try { document.addEventListener("click", viewTabClick, true); } catch (e) { /* ignore */ }
+      viewTabTickOff = addTick(safeRender, 12);
     }
 
     function unmountTabBar() {
-      if (viewTabPoll) { try { clearInterval(viewTabPoll); } catch (e) { /* ignore */ } viewTabPoll = null; }
+      if (viewTabTickOff) { try { viewTabTickOff(); } catch (e) { /* ignore */ } viewTabTickOff = null; }
+      if (viewTabObserver) { try { viewTabObserver.disconnect(); } catch (e) { /* ignore */ } viewTabObserver = null; }
+      if (viewTabRenderRaf) { try { cancelAnimationFrame(viewTabRenderRaf); } catch (e) { /* ignore */ } viewTabRenderRaf = 0; }
+      if (viewTabClick) { try { document.removeEventListener("click", viewTabClick, true); } catch (e) { /* ignore */ } viewTabClick = null; }
+      try { closeMoreMenu(); } catch (e) { /* ignore */ }
+      if (tabLabelTickOff) { try { tabLabelTickOff(); } catch (e) { /* ignore */ } tabLabelTickOff = null; }
       for (let i = 0; i < viewTabTimers.length; i++) { try { clearTimeout(viewTabTimers[i]); } catch (e) { /* ignore */ } }
       viewTabTimers = [];
       if (tabObserver) { try { tabObserver.disconnect(); } catch (e) { /* ignore */ } tabObserver = null; }
-      if (viewTabObserver) { try { viewTabObserver.disconnect(); } catch (e) { /* ignore */ } viewTabObserver = null; }
       if (tabLabelClick) { try { document.removeEventListener("click", tabLabelClick, true); } catch (e) { /* ignore */ } tabLabelClick = null; }
-      if (enumFocusHandler) { try { window.removeEventListener("focus", enumFocusHandler); } catch (e) { /* ignore */ } enumFocusHandler = null; }
-      if (enumVisHandler) { try { document.removeEventListener("visibilitychange", enumVisHandler); } catch (e) { /* ignore */ } enumVisHandler = null; }
-      if (enumTimer) { try { clearTimeout(enumTimer); } catch (e) { /* ignore */ } enumTimer = null; }
       if (tabEl && tabEl.parentNode) tabEl.parentNode.removeChild(tabEl);
       tabEl = null;
     }
@@ -1636,10 +2036,38 @@ body[data-cherry-skin] ._4if9eW_preview {
       if (val > 0) document.body.setAttribute("data-cherry-rb-open", "");
       else document.body.removeAttribute("data-cherry-rb-open");
     }
+    function syncAutoCollapse() {
+      try {
+        const b = document.body;
+        if (!b) return;
+        const sc = document.querySelector('[class*="sidebarCol"]');
+        let auto = false;
+        if (!sc) {
+          auto = true;
+        } else {
+          const r = sc.getBoundingClientRect();
+          // 判定「宿主自己把侧栏收起」：侧栏被平移到屏幕左侧外，或右边贴到 0。
+          // 不能用侧栏宽度判断——本皮肤会用 grid 把首列压到 0，那会自我强化成永远收起。
+          let tx = 0;
+          try {
+            const tr = getComputedStyle(sc).transform;
+            if (tr && tr !== "none") {
+              const m = tr.match(/matrix\(([^)]+)\)/);
+              if (m) { const p = m[1].split(","); tx = parseFloat(p[4]) || 0; }
+            }
+          } catch (e) { /* ignore */ }
+          auto = (r.right <= 8) || (tx < -20);
+        }
+        if (auto) b.setAttribute("data-cherry-auto-collapsed", "");
+        else b.removeAttribute("data-cherry-auto-collapsed");
+      } catch (e) { /* ignore */ }
+    }
     function placeResizer() {
       try { syncRightbarWidth(); } catch (e) { /* ignore */ }
+      try { syncAutoCollapse(); } catch (e) { /* ignore */ }
+      try { updateColToggle(); } catch (e) { /* ignore */ }
       if (!resizerEl) return;
-      if (document.body.hasAttribute("data-cherry-collapsed")) { resizerEl.style.display = "none"; return; }
+      if (document.body.hasAttribute("data-cherry-collapsed") || document.body.hasAttribute("data-cherry-auto-collapsed")) { resizerEl.style.display = "none"; return; }
       const sc = document.querySelector('[class*="sidebarCol"]');
       if (!sc) { resizerEl.style.display = "none"; return; }
       const r = sc.getBoundingClientRect();
@@ -1654,7 +2082,7 @@ body[data-cherry-skin] ._4if9eW_preview {
       try { syncRightbarWidth(); } catch (e) { /* ignore */ }
       try {
         const saved = parseFloat(localStorage.getItem("cherrySidebarW") || "");
-        if (saved >= 200 && saved <= 480) document.body.style.setProperty("--cherry-sidebar-w", saved + "px");
+        if (saved >= SIDEBAR_MIN && saved <= SIDEBAR_MAX) document.body.style.setProperty("--cherry-sidebar-w", saved + "px");
       } catch (e) { /* ignore */ }
       const el = document.createElement("div");
       el.className = "cherry-resizer";
@@ -1668,7 +2096,7 @@ body[data-cherry-skin] ._4if9eW_preview {
         else if (e.key === "ArrowRight") nw = cur + 16;
         else return;
         e.preventDefault();
-        if (nw < 200) nw = 200; if (nw > 480) nw = 480;
+        if (nw < SIDEBAR_MIN) nw = SIDEBAR_MIN; if (nw > SIDEBAR_MAX) nw = SIDEBAR_MAX;
         document.body.style.setProperty("--cherry-sidebar-w", Math.round(nw) + "px");
         try { localStorage.setItem("cherrySidebarW", String(Math.round(nw))); } catch (err) { /* ignore */ }
         placeResizer();
@@ -1681,7 +2109,7 @@ body[data-cherry-skin] ._4if9eW_preview {
         try { el.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
         const move = function (ev) {
           let w = startW + (ev.clientX - startX);
-          if (w < 200) w = 200; if (w > 480) w = 480;
+          if (w < SIDEBAR_MIN) w = SIDEBAR_MIN; if (w > SIDEBAR_MAX) w = SIDEBAR_MAX;
           document.body.style.setProperty("--cherry-sidebar-w", Math.round(w) + "px");
           placeResizer();
         };
@@ -1697,7 +2125,7 @@ body[data-cherry-skin] ._4if9eW_preview {
       document.body.appendChild(el);
       resizerEl = el;
       placeResizer();
-      resizerPlaceTimer = setInterval(placeResizer, 500);
+      resizerPlaceTickOff = addTick(placeResizer, 1);
       window.addEventListener("resize", placeResizer);
       // 右侧栏开合/拖宽时宿主会改 frame 内联 grid，实时镜像到 --cherry-rb-w
       try {
@@ -1710,13 +2138,14 @@ body[data-cherry-skin] ._4if9eW_preview {
       } catch (e) { /* ignore */ }
     }
     function unmountResizer() {
-      if (resizerPlaceTimer) { try { clearInterval(resizerPlaceTimer); } catch (e) { /* ignore */ } resizerPlaceTimer = null; }
+      if (resizerPlaceTickOff) { try { resizerPlaceTickOff(); } catch (e) { /* ignore */ } resizerPlaceTickOff = null; }
       try { window.removeEventListener("resize", placeResizer); } catch (e) { /* ignore */ }
       if (resizerEl && resizerEl.parentNode) resizerEl.parentNode.removeChild(resizerEl);
       resizerEl = null;
     }
 
     let sysThemeTimer = null;
+    let sysThemeTickOff = null;
     let sysThemeMql = null;
     let sysThemeOnChange = null;
     // 跟随系统外观：当应用处于「跟随系统」时，独立监听系统深浅色变化，
@@ -1752,10 +2181,10 @@ body[data-cherry-skin] ._4if9eW_preview {
         document.addEventListener("visibilitychange", sysThemeKick);
         window.addEventListener("pageshow", sysThemeKick);
       } catch (e) { /* ignore */ }
-      sysThemeTimer = setInterval(syncSystemTheme, 800);
+      sysThemeTickOff = addTick(syncSystemTheme, 2);
     }
     function unmountSystemTheme() {
-      if (sysThemeTimer) { try { clearInterval(sysThemeTimer); } catch (e) { /* ignore */ } sysThemeTimer = null; }
+      if (sysThemeTickOff) { try { sysThemeTickOff(); } catch (e) { /* ignore */ } sysThemeTickOff = null; }
       try {
         if (sysThemeMql && sysThemeOnChange) {
           if (sysThemeMql.removeEventListener) sysThemeMql.removeEventListener("change", sysThemeOnChange);
@@ -1768,53 +2197,9 @@ body[data-cherry-skin] ._4if9eW_preview {
       sysThemeMql = null; sysThemeOnChange = null;
     }
 
-    // 窗口变宽自动展开右侧栏、变窄自动折叠（只在跨过阈值时动作，避免打扰手动开关）
-    const AUTO_RB_EXPAND = 1180;
-    const AUTO_RB_COLLAPSE = 1000;
-    let autoRbLastW = 0;
-    let autoRbRaf = 0;
+    /* 自动开合右侧栏已按用户要求移除；仅保留「用户手动拖过」标记与观察器句柄 */
     let rbUserAdjusted = false;
     let rbOpenObserver = null;
-    function findRightPanelToggle() {
-      try {
-        const cand = document.querySelector('button[aria-label*="右侧边栏"], button[aria-label*="右侧栏"]');
-        if (cand) return cand;
-        const btns = document.querySelectorAll("button");
-        for (let i = 0; i < btns.length; i++) {
-          const b = btns[i];
-          const lab = (b.getAttribute("aria-label") || "") + " " + (b.getAttribute("title") || "");
-          if (/右侧|右栏|分栏/.test(lab)) return b;
-        }
-        const corner = document.querySelector('[data-conversation-header-corner] button');
-        if (corner) return corner;
-      } catch (e) { /* ignore */ }
-      return null;
-    }
-    function rightPanelIsOpen() {
-      return !!(document.body && document.body.hasAttribute("data-cherry-rb-open"));
-    }
-    function toggleRightPanel(open) {
-      if (rightPanelIsOpen() === open) return;
-      const b = findRightPanelToggle();
-      if (b) { try { b.click(); } catch (e) { /* ignore */ } }
-    }
-    function autoRightByWidth() {
-      try {
-        const w = window.innerWidth;
-        const prev = autoRbLastW;
-        autoRbLastW = w;
-        if (!prev || w === prev) return;
-        if (w >= AUTO_RB_EXPAND && prev < AUTO_RB_EXPAND) toggleRightPanel(true);
-        else if (w <= AUTO_RB_COLLAPSE && prev > AUTO_RB_COLLAPSE) toggleRightPanel(false);
-      } catch (e) { /* ignore */ }
-    }
-    function onWinResizeForRight() {
-      if (autoRbRaf) return;
-      autoRbRaf = requestAnimationFrame(function () {
-        autoRbRaf = 0;
-        autoRightByWidth();
-      });
-    }
     function layoutActions() {
       try {
         const el = document.querySelector('[class*="frame"]');
@@ -1833,7 +2218,7 @@ body[data-cherry-skin] ._4if9eW_preview {
       if (rbUserAdjusted) return;
       const a = layoutActions();
       if (!a) return;
-      try { a.setRightbar(300); } catch (e) { /* ignore */ }
+      try { a.setRightbar(RIGHTBAR_DEFAULT_WIDTH); } catch (e) { /* ignore */ }
     }
     function onRbHandlePointerDown(e) {
       try {
@@ -1846,7 +2231,6 @@ body[data-cherry-skin] ._4if9eW_preview {
     }
     function mountAutoRight() {
       if (typeof window === "undefined") return;
-      autoRbLastW = window.innerWidth;
       /* 按用户要求：去掉「窗口宽度变化自动展开/折叠右侧栏」的行为，不再监听 resize 自动开合 */
       try { document.addEventListener("pointerdown", onRbHandlePointerDown, true); } catch (e) { /* ignore */ }
       try {
@@ -1862,34 +2246,27 @@ body[data-cherry-skin] ._4if9eW_preview {
 
     }
     function unmountAutoRight() {
-
       try { document.removeEventListener("pointerdown", onRbHandlePointerDown, true); } catch (e) { /* ignore */ }
       try { if (rbOpenObserver) { rbOpenObserver.disconnect(); rbOpenObserver = null; } } catch (e) { /* ignore */ }
-      if (autoRbRaf) { try { cancelAnimationFrame(autoRbRaf); } catch (e) { /* ignore */ } autoRbRaf = 0; }
-      autoRbLastW = 0;
     }
 
-    let __cherryFetchPatched = false;
-    let __cherryOrigFetch = null;
-    let __cherryReloadTimer = null;
     let __cherryHotPoll = null;
     let __cherryHotInit = null;
     let __cherryHotLastSig = null;
-    function cherryMaybeReloadFromUrl(u, init) {
+    let __cherryHotTickOff = null;
+
+    /* 更新提示：插件清单变化时不再强制整页刷新（会丢草稿），改为在底部弹一条可点刷新提示 */
+    function showUpdateBanner() {
       try {
-        const url = String(u || "");
-        let method = (init && init.method) ? String(init.method).toUpperCase() : "GET";
-        let body = "";
-        try { body = (init && typeof init.body === "string") ? init.body : ""; } catch (e) { body = ""; }
-        const blob = (url + " " + body).toLowerCase();
-        const isPlugin = /plugin|bundle/.test(blob);
-        if (isPlugin && method !== "GET") {
-          if (__cherryReloadTimer) return;
-          __cherryReloadTimer = setTimeout(function () {
-            __cherryReloadTimer = null;
-            try { location.reload(); } catch (e) { /* ignore */ }
-          }, 800);
-        }
+        if (typeof document === "undefined" || !document.body) return;
+        if (document.getElementById("cherry-update-toast")) return;
+        const b = document.createElement("button");
+        b.id = "cherry-update-toast";
+        b.type = "button";
+        b.className = "cherry-update-toast";
+        b.textContent = "插件有更新，点此刷新";
+        b.addEventListener("click", function () { try { location.reload(); } catch (e) { /* ignore */ } });
+        document.body.appendChild(b);
       } catch (e) { /* ignore */ }
     }
     function pluginInventoryService(ctx) {
@@ -1927,7 +2304,8 @@ body[data-cherry-skin] ._4if9eW_preview {
               var sig = pluginInvSig(list);
               if (sig === null) return;
               if (__cherryHotLastSig !== null && sig !== __cherryHotLastSig) {
-                try { location.reload(); } catch (e) { /* ignore */ }
+                try { showUpdateBanner(); } catch (e) { /* ignore */ }
+                if (__cherryHotTickOff) { try { __cherryHotTickOff(); } catch (e2) { /* ignore */ } __cherryHotTickOff = null; }
                 return;
               }
               __cherryHotLastSig = sig;
@@ -1935,17 +2313,280 @@ body[data-cherry-skin] ._4if9eW_preview {
           } catch (e) { /* ignore */ }
         };
         __cherryHotInit = setTimeout(tick, 1200);
-        __cherryHotPoll = setInterval(tick, 2500);
+        __cherryHotTickOff = addTick(tick, 15);
       } catch (e) { /* ignore */ }
     }
     function unmountPluginHotReload() {
+      if (__cherryHotTickOff) { try { __cherryHotTickOff(); } catch (e) { /* ignore */ } __cherryHotTickOff = null; }
       if (__cherryHotPoll) { try { clearInterval(__cherryHotPoll); } catch (e) { /* ignore */ } __cherryHotPoll = null; }
       if (__cherryHotInit) { try { clearTimeout(__cherryHotInit); } catch (e) { /* ignore */ } __cherryHotInit = null; }
-      if (__cherryFetchPatched && __cherryOrigFetch) { try { window.fetch = __cherryOrigFetch; } catch (e) { /* ignore */ } }
-      __cherryFetchPatched = false;
-      __cherryOrigFetch = null;
-      if (__cherryReloadTimer) { try { clearTimeout(__cherryReloadTimer); } catch (e) { /* ignore */ } __cherryReloadTimer = null; }
+      const t = document.getElementById("cherry-update-toast");
+      if (t && t.parentNode) t.parentNode.removeChild(t);
     }
+
+    /* ================= 侧栏置顶区（收集各会话的置顶） ================= */
+    let __pinsTickOff = null;
+    const UNPIN_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4.5 11.5 11.5 M11.5 4.5 4.5 11.5"/></svg>';
+    let __pinsCtx = null;
+    const __pinsUnsubs = [];
+    let __pinsSubscribed = false;
+    let __pinsRenderScheduled = false;
+    function svcOf(name) {
+      try {
+        const c = __pinsCtx;
+        if (!c) return null;
+        if (typeof c.get === "function") { const s = c.get(name); if (s) return s; }
+        if (c[name]) return c[name];
+      } catch (e) { /* ignore */ }
+      return null;
+    }
+    function snapOf(store) {
+      try { return (store && typeof store.getSnapshot === "function") ? store.getSnapshot() : null; } catch (e) { return null; }
+    }
+    function sessionRowNodes() {
+      const out = [];
+      const nodes = document.querySelectorAll('[role="treeitem"][data-row-key^="session:"]');
+      for (let i = 0; i < nodes.length; i++) {
+        if (nodes[i].closest("#cherry-pins")) continue;
+        out.push(nodes[i]);
+      }
+      return out;
+    }
+    function domPinnedRows() {
+      const list = [];
+      const nodes = sessionRowNodes();
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        if (!n.querySelector('[class*="pinIndicator"]')) continue;
+        const titleEl = n.querySelector('[class*="title"]');
+        const title = ((titleEl ? titleEl.textContent : n.textContent) || "").trim() || "未命名会话";
+        list.push({ key: n.getAttribute("data-row-key"), title: title });
+      }
+      return list;
+    }
+    /* 读宿主原生 store 取置顶名单与标题：不再依赖已被画出来的行，所以会话所在
+       分组折叠、行还没渲染时也能拿到、也能打开。 */
+    function storePinnedRows() {
+      const ws = svcOf("workspaces");
+      const se = svcOf("sessions");
+      if (!ws || !se) return null;
+      let ids = null;
+      try { ids = ws.pinnedSessionIds; } catch (e) { /* ignore */ }
+      if (!Array.isArray(ids)) { const wsnap = snapOf(ws.list) || snapOf(ws); if (wsnap && Array.isArray(wsnap.pinnedSessionIds)) ids = wsnap.pinnedSessionIds; }
+      if (!Array.isArray(ids)) return null;
+      const wsnap2 = snapOf(ws.list) || snapOf(ws) || {};
+      let archived = null;
+      try { archived = ws.archivedSessionIds; } catch (e) { /* ignore */ }
+      if (!Array.isArray(archived)) archived = wsnap2.archivedSessionIds;
+      const byId = se.byId || (snapOf(se.list) || snapOf(se) || {}).byId || {};
+      if (!byId || typeof byId !== "object") return null;
+      if (!Object.keys(byId).length) return null; /* 会话尚未加载 → 交给 DOM 兜底 */
+      const out = [];
+      for (let i = 0; i < ids.length; i++) {
+        const id = ids[i];
+        const s = byId[id];
+        if (!s) continue;
+        if (s.origin === "subagent" || s.blank) continue;
+        if (Array.isArray(archived) && archived.indexOf(id) >= 0) continue;
+        const title = String(s.title || s.name || "").trim();
+        if (!title) continue;
+        out.push({ key: "session:" + id, title: title });
+      }
+      return out;
+    }
+    function pinnedRows() {
+      const store = storePinnedRows();
+      if (store && store.length) return store;
+      const dom = domPinnedRows();
+      if (dom.length) return dom;
+      return store || dom;
+    }
+    function findSessionRow(key) {
+      const nodes = sessionRowNodes();
+      for (let i = 0; i < nodes.length; i++) {
+        if (nodes[i].getAttribute("data-row-key") === key) return nodes[i];
+      }
+      return null;
+    }
+    function rowId(key) { return (key && key.indexOf("session:") === 0) ? key.slice(8) : key; }
+    function openSessionRow(key) {
+      const id = rowId(key);
+      const uw = svcOf("uiWorkspace");
+      if (uw && typeof uw.openSession === "function") { try { uw.openSession(id); return; } catch (e) { /* fall through */ } }
+      const n = findSessionRow(key);
+      if (n) { try { n.click(); } catch (e) { /* ignore */ } }
+    }
+    function unpinSession(key) {
+      const id = rowId(key);
+      const ws = svcOf("workspaces");
+      if (ws && typeof ws.unpinSession === "function") { try { ws.unpinSession(id); return; } catch (e) { /* fall through */ } }
+      const n = findSessionRow(key);
+      if (!n) return;
+      try {
+        const btn = n.querySelector('[class*="pinnedAction"]');
+        if (btn) { btn.click(); return; }
+        n.dispatchEvent(new MouseEvent("pointerenter", { bubbles: true }));
+        const b2 = n.querySelector('button[aria-label*="取消置顶"], button[aria-label*="置顶"]');
+        if (b2) b2.click();
+      } catch (e) { /* ignore */ }
+    }
+    function schedulePinsRender() {
+      if (__pinsRenderScheduled) return;
+      __pinsRenderScheduled = true;
+      const run = function () {
+        __pinsRenderScheduled = false;
+        try { const el = document.getElementById("cherry-pins"); if (el) { renderPins(el); syncPinsHideInline(); } } catch (e) { /* ignore */ }
+      };
+      try { if (typeof requestAnimationFrame === "function") requestAnimationFrame(run); else setTimeout(run, 16); } catch (e) { setTimeout(run, 16); }
+    }
+    function ensurePinsSubscribed() {
+      if (__pinsSubscribed) return;
+      const ws = svcOf("workspaces");
+      const se = svcOf("sessions");
+      if (!ws || !se) return;
+      const targets = [ws, se, ws.list, se.list];
+      for (let i = 0; i < targets.length; i++) {
+        const st = targets[i];
+        if (st && typeof st.subscribe === "function") {
+          try { const off = st.subscribe(schedulePinsRender); if (typeof off === "function") __pinsUnsubs.push(off); } catch (e) { /* ignore */ }
+        }
+      }
+      __pinsSubscribed = true;
+    }
+    function teardownPinsSubs() {
+      for (let i = 0; i < __pinsUnsubs.length; i++) { try { __pinsUnsubs[i](); } catch (e) { /* ignore */ } }
+      __pinsUnsubs.length = 0;
+      __pinsSubscribed = false;
+    }
+    function buildPinsEl() {
+      const el = document.createElement("div");
+      el.id = "cherry-pins";
+      el.className = "cherry-pins";
+      el.setAttribute("role", "region");
+      el.setAttribute("aria-label", "置顶区");
+      const head = document.createElement("div");
+      head.className = "cherry-pins__head";
+      const titleSpan = document.createElement("span");
+      titleSpan.className = "cherry-pins__title";
+      titleSpan.textContent = "置顶区";
+      const count = document.createElement("span");
+      count.className = "cherry-pins__count";
+      head.appendChild(titleSpan); head.appendChild(count);
+      const list = document.createElement("div");
+      list.className = "cherry-pins__list";
+      el.appendChild(head); el.appendChild(list);
+      return el;
+    }
+    function renderPins(el) {
+      const list = el.querySelector(".cherry-pins__list");
+      const count = el.querySelector(".cherry-pins__count");
+      if (!list) return;
+      const rows = pinnedRows();
+      list.textContent = "";
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        const item = document.createElement("div");
+        item.className = "cherry-pin";
+        item.setAttribute("role", "button");
+        item.setAttribute("tabindex", "0");
+        item.title = row.title;
+        const dot = document.createElement("span"); dot.className = "cherry-pin__dot";
+        const label = document.createElement("span"); label.className = "cherry-pin__label"; label.textContent = row.title;
+        const off = document.createElement("button");
+        off.type = "button"; off.className = "cherry-pin__off"; off.innerHTML = UNPIN_SVG;
+        off.title = "取消置顶"; off.setAttribute("aria-label", "取消置顶");
+        off.addEventListener("click", function (e) { e.stopPropagation(); unpinSession(row.key); });
+        item.appendChild(dot); item.appendChild(label); item.appendChild(off);
+        item.addEventListener("click", function () { openSessionRow(row.key); });
+        item.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSessionRow(row.key); } });
+        list.appendChild(item);
+      }
+      if (!rows.length) {
+        list.setAttribute("data-empty", "1");
+      }
+      if (count) count.textContent = rows.length ? String(rows.length) : "";
+      el.setAttribute("data-empty", rows.length ? "0" : "1");
+    }
+    function syncPinsHideInline() {
+      const body = document.body;
+      if (!body) return;
+      const enabled = body.getAttribute("data-cherry-pins") !== "off";
+      const hide = enabled && pinnedRows().length > 0;
+      if (hide) body.setAttribute("data-cherry-hide-inline", "on");
+      else body.removeAttribute("data-cherry-hide-inline");
+    }
+    function mountPins(ctx) {
+      __pinsCtx = ctx || null;
+      const tick = function () {
+        try {
+          ensurePinsSubscribed();
+          const body = document.body;
+          if (!body) return;
+          if (body.getAttribute("data-cherry-pins") === "off") {
+            const cur = document.getElementById("cherry-pins");
+            if (cur && cur.parentNode) cur.parentNode.removeChild(cur);
+            body.removeAttribute("data-cherry-hide-inline");
+            return;
+          }
+          const region = document.querySelector('[class*="sidebarCol"] [class*="regionArea"]') || document.querySelector('[class*="regionArea"]');
+          if (!region) {
+            const cur = document.getElementById("cherry-pins");
+            if (cur && cur.parentNode) cur.parentNode.removeChild(cur);
+            return;
+          }
+          let el = document.getElementById("cherry-pins");
+          if (!el) el = buildPinsEl();
+          if (region.firstElementChild !== el) region.insertBefore(el, region.firstElementChild);
+          renderPins(el);
+          el.style.display = "";
+          syncPinsHideInline();
+        } catch (e) { /* ignore */ }
+      };
+      tick();
+      __pinsTickOff = addTick(tick, 2);
+    }
+    function unmountPins() {
+      teardownPinsSubs();
+      __pinsCtx = null;
+      if (__pinsTickOff) { try { __pinsTickOff(); } catch (e) { /* ignore */ } __pinsTickOff = null; }
+      try { document.body.removeAttribute("data-cherry-hide-inline"); } catch (e) { /* ignore */ }
+      const el = document.getElementById("cherry-pins");
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+    }
+    const ZH_SHIM = {
+      "Message or run a task, / commands, @ files or sessions": "输入消息或任务，/ 命令，@ 文件或会话",
+      "Describe what you want to build, / commands, @ files or sessions": "描述你想构建的内容，/ 命令，@ 文件或会话",
+      "Workspace Write": "工作区写入",
+      "Full access": "完全访问",
+      "Standard mode": "标准模式",
+      "Environment": "环境"
+    };
+    let zhTickOff = null;
+    function zhShimRoot(root) {
+      try {
+        const attrs = root.querySelectorAll ? root.querySelectorAll("[data-placeholder]") : [];
+        for (let i = 0; i < attrs.length; i++) {
+          const v = attrs[i].getAttribute("data-placeholder");
+          if (v && ZH_SHIM[v]) attrs[i].setAttribute("data-placeholder", ZH_SHIM[v]);
+        }
+        if (typeof document.createTreeWalker !== "function") return;
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+        let node;
+        while ((node = walker.nextNode())) {
+          const t = node.nodeValue;
+          if (t && ZH_SHIM[t]) node.nodeValue = ZH_SHIM[t];
+        }
+      } catch (e) { /* ignore */ }
+    }
+    function zhShim() {
+      try {
+        const roots = document.querySelectorAll('[data-composer-card], header[data-window-drag], [class*="environment" i]');
+        for (let i = 0; i < roots.length; i++) zhShimRoot(roots[i]);
+      } catch (e) { /* ignore */ }
+    }
+    function mountZhShim() { try { zhShim(); } catch (e) { /* ignore */ } zhTickOff = addTick(zhShim, 2); }
+    function unmountZhShim() { if (zhTickOff) { try { zhTickOff(); } catch (e) { /* ignore */ } zhTickOff = null; } }
+
     function apply(ctx) {
       const svc = ctx || {};
       const slots = svc.slots || (svc.services && svc.services.slots) || null;
@@ -1973,6 +2614,8 @@ body[data-cherry-skin] ._4if9eW_preview {
       eff(function () { mountTabBar(); return function () { unmountTabBar(); }; });
       eff(function () { mountContentHooks(); return function () { unmountContentHooks(); }; });
       eff(function () { mountResizer(); return function () { unmountResizer(); }; });
+      eff(function () { mountPins(svc); return function () { unmountPins(); }; });
+      eff(function () { mountZhShim(); return function () { unmountZhShim(); }; });
       eff(function () { mountSystemTheme(); return function () { unmountSystemTheme(); }; });
       eff(function () { mountAutoRight(); return function () { unmountAutoRight(); }; });
       eff(function () { mountMemBadge(); return function () { unmountMemBadge(); }; });
@@ -2003,6 +2646,16 @@ body[data-cherry-skin] ._4if9eW_preview {
     }
 
 
-    return { inject: ["slots", "locale"], apply };
+    return {
+      inject: ["slots", "locale", "uiConversation", "sessions"],
+      apply,
+      __test__: {
+        storePinnedRows: storePinnedRows,
+        pinnedRows: pinnedRows,
+        domPinnedRows: domPinnedRows,
+        rowId: rowId,
+        setPinsCtx: function (c) { __pinsCtx = c || null; }
+      }
+    };
   }
 });
