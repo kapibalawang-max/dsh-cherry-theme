@@ -118,7 +118,7 @@ body[data-cherry-skin] div:has(> [data-rightbar-col]) {
   gap: 0 !important;
   background: var(--cherry-chrome) !important;
   overflow: hidden !important;
-  grid-template-columns: var(--cherry-sidebar-w, 240px) minmax(0px, 1fr) minmax(0px, var(--cherry-rb-w, 0px)) !important;
+  grid-template-columns: var(--cherry-sidebar-w, 240px) minmax(0px, 1fr) 0px !important;
 }
 
 /* ================= 1b. 顶部浏览器式标签栏（外壳） ================= */
@@ -237,13 +237,13 @@ body[data-cherry-skin] div:has(> [data-rightbar-col]) {
 body[data-cherry-railmenu] [role="menu"], body[data-cherry-railmenu] [role="listbox"], body[data-cherry-railmenu] [data-radix-popper-content-wrapper] { visibility: hidden !important; opacity: 0 !important; }
 /* 折叠左侧会话列表 + 手动拖宽手柄 */
 body[data-cherry-collapsed] div:has(> [data-rightbar-col]) {
-  grid-template-columns: 0px minmax(0px, 1fr) minmax(0px, var(--cherry-rb-w, 0px)) !important;
+  grid-template-columns: 0px minmax(0px, 1fr) 0px !important;
 }
 body[data-cherry-collapsed] [class*="sidebarCol"] { overflow: hidden !important; }
 body[data-cherry-collapsed] .cherry-resizer { display: none !important; }
 /* 窄屏自动收起：宿主把侧栏移出屏外时，栅格首列同步收为 0，避免左边留出 240px 死空档 */
 body[data-cherry-auto-collapsed] div:has(> [data-rightbar-col]) {
-  grid-template-columns: 0px minmax(0px, 1fr) minmax(0px, var(--cherry-rb-w, 0px)) !important;
+  grid-template-columns: 0px minmax(0px, 1fr) 0px !important;
 }
 body[data-cherry-auto-collapsed] [class*="sidebarCol"] { overflow: hidden !important; }
 body[data-cherry-auto-collapsed] .cherry-resizer { display: none !important; }
@@ -284,22 +284,29 @@ body[data-cherry-skin] [class*="centerCol"] {
   --dsw-radius-panel: 10px;
 }
 body[data-cherry-skin] [data-rightbar-col] {
-  margin: 0 !important;
-  background: var(--cherry-content) !important;
-  border: 0 !important; /* 右侧栏收起(宽0)时不画边框，避免右边多出一条竖线 */
-  border-radius: 0 var(--cherry-radius) var(--cherry-radius) 0 !important;
+  position: static !important;
+  width: 0 !important;
+  overflow: visible !important;
+  background: transparent !important;
+  border: 0 !important;
   box-shadow: none !important;
-  overflow: hidden !important;
   --dsw-alias-bg-base: var(--cherry-content);
 }
-/* 右侧栏展开时才给右栏画外框（左为内部隔线、右/上/下为外框） */
-body[data-cherry-skin][data-cherry-rb-open] [data-rightbar-col] {
-  border: 0.5px solid var(--cherry-divider) !important;
+/* 浮层右侧栏整体下移，避开自建顶栏，露出自身的「分屏 / 全屏 / 收起」按钮；
+   全屏态保持宿主原始的整窗铺满 */
+body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) {
+  top: calc(var(--cherry-tab-h) + var(--cherry-gap)) !important;
+  bottom: var(--cherry-gap) !important;
+  right: var(--cherry-gap) !important;
+  left: auto !important;
 }
-/* 右侧栏展开（列表未折叠）时：会话面板右侧改直角，与外框右侧圆角拼接 */
-body[data-cherry-skin][data-cherry-rb-open]:not([data-cherry-collapsed]) [class*="centerCol"] {
-  border-radius: 0 !important;
-  border-right: 0 !important;
+/* 右侧栏展开＝浮在所有内容之上：不挤占中间会话宽度；宽度拖拽/全屏仍走宿主原生 */
+body[data-cherry-skin] [data-rightbar-col] [data-dockkit-host="dock"],
+body[data-cherry-skin] [data-rightbar-col] [data-dockkit-host="float"] {
+  background: var(--cherry-content) !important;
+  border: 0.5px solid var(--cherry-divider) !important;
+  border-radius: var(--cherry-radius) !important;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25), 0 2px 8px rgba(0,0,0,0.14) !important;
 }
 /* 右侧栏内部的面板/分栏随外框裁成圆角 */
 body[data-cherry-skin] [data-rightbar-col] [data-dockkit-pane],
@@ -307,6 +314,68 @@ body[data-cherry-skin] [data-rightbar-col] [data-dockkit-column],
 body[data-cherry-skin] [data-dockkit-host="dock"] {
   border-radius: 8px !important;
   overflow: hidden !important;
+}
+/* 会话区滚动条隐藏（滚动能力保留；不影响右侧栏/左侧栏） */
+body[data-cherry-skin] [class*="scrollBody"] {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+body[data-cherry-skin] [class*="scrollBody"]::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+}
+/* 「深度求索中…」思考提示行：鲸鱼尾巴图标 + 文字统一改皮肤强调色 */
+body[data-cherry-skin] [data-chat-running] {
+  --dsw-alias-label-deep-diving: var(--cherry-accent) !important;
+  --dsw-alias-label-deep-diving-shimmer: color-mix(in srgb, var(--cherry-accent) 45%, transparent) !important;
+  color: var(--cherry-accent) !important;
+}
+body[data-cherry-skin] [data-chat-running] svg,
+body[data-cherry-skin] [data-chat-running] svg path {
+  fill: var(--cherry-accent) !important;
+  color: var(--cherry-accent) !important;
+}
+/* 把「深度求索中…」前的鲸鱼尾巴图标换成 🍑 桃子 */
+body[data-cherry-skin] [data-chat-running] [class*="runningIcon"] {
+  display: none !important;
+}
+body[data-cherry-skin] [data-chat-running] [class*="runningContent"]::before {
+  content: var(--cherry-run-icon, "🍑");
+  font-size: 13px;
+  line-height: 1;
+  margin-right: 6px;
+  flex: none;
+}
+.cherry-set__input {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: 0.5px solid var(--dsw-alias-border-l2, rgba(0,0,0,0.12));
+  border-radius: 6px;
+  background: var(--cherry-input, #f6f6f6);
+  color: inherit;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+.cherry-set__input:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--cherry-accent) 55%, transparent);
+  outline-offset: 1px;
+}
+.cherry-set__pair {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-end;
+}
+.cherry-set__input--icon {
+  flex: 0 0 44px;
+  width: 44px;
+  text-align: center;
+  padding: 0 4px;
 }
 /* 折叠左列表后，会话面板成为最左块：补左上/左下圆角（右侧栏开着时右边保持直角拼接） */
 body[data-cherry-collapsed] [class*="centerCol"] {
@@ -600,7 +669,7 @@ body[data-cherry-skin] [data-composer-seat] {
   --dsw-alias-state-business-primary: var(--cherry-accent);
 }
 
-/* 输入框：柔和浅阴影浮起 + 清晰可见的描边（颜色随主题走，深色也看得见）；聚焦时描边变强调色并带一圈很淡的光晕 */
+/* 输入框：柔和浅阴影浮起 + 清晰可见的描边（颜色随主题走，深色也看得见）；聚焦时描边变 1px 强调色（不使用光晕） */
 body[data-cherry-skin] [data-composer-card] {
   background: var(--cherry-content) !important;
   border: 1px solid color-mix(in srgb, var(--cherry-icon) 72%, transparent) !important;
@@ -609,15 +678,14 @@ body[data-cherry-skin] [data-composer-card] {
 }
 body[data-cherry-skin] [data-composer-card]:focus-within {
   border-color: var(--cherry-accent) !important;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cherry-accent) 14%, transparent),
-    0 2px 4px rgba(16, 20, 28, 0.06), 0 8px 20px rgba(16, 20, 28, 0.10) !important;
+  box-shadow: 0 1px 2px rgba(16, 20, 28, 0.05), 0 6px 16px rgba(16, 20, 28, 0.08) !important;
 }
 body[data-cherry-skin][data-ds-dark-theme] [data-composer-card] {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 22px rgba(0, 0, 0, 0.45) !important;
 }
 body[data-cherry-skin][data-ds-dark-theme] [data-composer-card]:focus-within {
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cherry-accent) 20%, transparent),
-    0 2px 6px rgba(0, 0, 0, 0.4), 0 10px 26px rgba(0, 0, 0, 0.5) !important;
+  border-color: var(--cherry-accent) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 22px rgba(0, 0, 0, 0.45) !important;
 }
 
 /* ================= 7. 用户气泡：中性灰圆泡 ================= */
@@ -805,18 +873,31 @@ body[data-cherry-skin][data-cherry-conv-width="full"] [class*="scroll"]:not([cla
   padding-left: 40px !important;
   padding-right: 40px !important;
 }
+/* 输入框上方的消息等待区（会话滚动体）在右侧栏收起时也铺满整宽、与输入框同宽；右侧栏展开时保留宿主预留空间避免压字 */
+body[data-cherry-skin][data-cherry-conv-width="full"]:not([data-cherry-rb-open]) [class*="scrollBody"]:has([class*="composerStack"]:not([class*="Hero"])) {
+  padding-right: 0 !important;
+}
 /* 标题行内容左边距对齐到 40px（titleCluster 原有 margin-left:-4，这里补到 36 → 净 40） */
 body[data-cherry-skin][data-cherry-conv-width="full"] [class*="titleCluster"] {
   margin-left: 16px !important;
 }
-/* 输入框卡片跟随 40px 边距 */
-body[data-cherry-skin][data-cherry-conv-width="full"] [class*="composerStack"] [class*="_root"] {
+/* 输入框卡片跟随 40px 边距（仅会话内输入框；新会话首屏 composerHero 保持原生居中布局，避免目录/模式行被拉散） */
+body[data-cherry-skin][data-cherry-conv-width="full"] [class*="composerStack"]:not([class*="Hero"]) [class*="_root"] {
   padding-left: 40px !important;
   padding-right: 40px !important;
 }
-body[data-cherry-skin][data-cherry-conv-width="full"] [data-composer-card] {
+body[data-cherry-skin][data-cherry-conv-width="full"] [class*="composerStack"]:not([class*="Hero"]) [data-composer-card] {
   max-width: none !important;
   width: 100% !important;
+}
+/* 消息排队区（QueueDock）在会话内全屏时与输入框卡片同宽（官方模式保持宿主默认的内收附着样式） */
+body[data-cherry-skin][data-cherry-conv-width="full"] [class*="composerStack"]:not([class*="Hero"]) [data-queue-dock] {
+  width: calc(100% - 120px) !important;
+  max-width: none !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
 }
 /* 插件更新提示条：不强制刷新，用户点了才重新加载 */
 .cherry-update-toast {
@@ -833,7 +914,7 @@ body[data-cherry-skin] ::-moz-selection { background: color-mix(in srgb, var(--c
 
 /* 手动把窄屏被移出屏幕的会话列表拉回来（覆盖宿主 transform，恢复正常栅格首列） */
 body[data-cherry-skin][data-cherry-forced-open] div:has(> [data-rightbar-col]) {
-  grid-template-columns: var(--cherry-forced-w, 280px) minmax(0px, 1fr) minmax(0px, var(--cherry-rb-w, 0px)) !important;
+  grid-template-columns: var(--cherry-forced-w, 280px) minmax(0px, 1fr) 0px !important;
 }
 body[data-cherry-skin][data-cherry-forced-open] [class*="sidebarCol"] {
   transform: translateX(var(--cherry-rail, 48px)) !important;
@@ -939,7 +1020,7 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
       };
     }
     function loadCherrySettings() {
-      const def = { radius: "md", accent: "cherry", tabs: true, actions: true, tick: true, meAvatar: true, pins: true, convWidth: "official" };
+      const def = { radius: "md", accent: "cherry", tabs: true, actions: true, tick: true, meAvatar: true, pins: true, convWidth: "official", runIcon: "🍑", runText: "深度求索中" };
       try {
         const raw = localStorage.getItem(CHERRY_SETTINGS_KEY);
         if (!raw) return def;
@@ -952,7 +1033,9 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
           tick: o.tick !== false,
           meAvatar: o.meAvatar !== false,
           pins: o.pins !== false,
-          convWidth: o.convWidth === "full" ? "full" : "official"
+          convWidth: o.convWidth === "full" ? "full" : "official",
+          runIcon: (typeof o.runIcon === "string" && o.runIcon.trim()) ? o.runIcon : def.runIcon,
+          runText: (typeof o.runText === "string" && o.runText.trim()) ? o.runText : def.runText
         };
       } catch (e) { return def; }
     }
@@ -969,6 +1052,9 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
         b.setAttribute("data-cherry-conv-width", s.convWidth === "full" ? "full" : "official");
         b.style.setProperty("--cherry-radius", CHERRY_RADIUS[s.radius] || CHERRY_RADIUS.md);
         b.style.setProperty("--cherry-accent", CHERRY_ACCENTS[s.accent] || CHERRY_ACCENTS.cherry);
+        const runIcon = String(s.runIcon == null ? "" : s.runIcon).replace(/["\\]/g, "").trim() || "🍑";
+        b.style.setProperty("--cherry-run-icon", JSON.stringify(runIcon));
+        setRunText(s.runText);
         updateConvWidth();
       } catch (e) { /* ignore */ }
     }
@@ -978,6 +1064,44 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
     //   消息列 max-width:none + 滚动容器左右 padding:20px，切会话/拉窗口都即时生效、不闪跳。
     // updateConvWidth 仅保留空实现，用于兼容旧的调用点与冒烟检查。
     function updateConvWidth() { /* CSS 驱动，无需逐帧计算 */ }
+
+    // 「深度求索中…」文案自定义：把宿主文案里的固定前缀「深度求索中」替换成用户文案（时长后缀保留）。
+    const RUN_TEXT_BASE = "深度求索中";
+    let __runTextCustom = RUN_TEXT_BASE;
+    let __runTextApplied = null;
+    let __runTextObs = null;
+    let __runTextRaf = 0;
+    function applyRunTextNow() {
+      try {
+        const desired = __runTextCustom || RUN_TEXT_BASE;
+        const els = document.querySelectorAll('[data-chat-running] [class*="runningText"]');
+        for (let i = 0; i < els.length; i++) {
+          const walker = document.createTreeWalker(els[i], NodeFilter.SHOW_TEXT, null);
+          let n;
+          while ((n = walker.nextNode())) {
+            const v = n.nodeValue;
+            if (!v) continue;
+            if (desired !== RUN_TEXT_BASE) {
+              if (v.indexOf(RUN_TEXT_BASE) >= 0) n.nodeValue = v.split(RUN_TEXT_BASE).join(desired);
+            } else if (__runTextApplied && __runTextApplied !== RUN_TEXT_BASE && v.indexOf(__runTextApplied) >= 0) {
+              n.nodeValue = v.split(__runTextApplied).join(RUN_TEXT_BASE);
+            }
+          }
+        }
+        __runTextApplied = desired !== RUN_TEXT_BASE ? desired : null;
+      } catch (e) { /* ignore */ }
+    }
+    function scheduleRunText() {
+      if (__runTextRaf) return;
+      __runTextRaf = requestAnimationFrame(function () { __runTextRaf = 0; applyRunTextNow(); });
+    }
+    function setRunText(text) {
+      __runTextCustom = (typeof text === "string" && text.trim()) ? text.trim() : RUN_TEXT_BASE;
+      // 注意：不对 document.body 做全局 MutationObserver —— 思考/流式输出期间整页 mutation 频繁，
+      // 全局监听会让界面反复重渲染、看起来像在自动切换。改由 contentObserver（只监听会话内容区）
+      // 在内容变化时按需触发 applyRunTextNow。
+      scheduleRunText();
+    }
 
     function SkinSection(props) {
       const t = props.t;
@@ -1015,6 +1139,36 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
           }, React.createElement("span", { className: "cherry-set__knob" }))
         );
       };
+      const txt = function (label, field, placeholder) {
+        return React.createElement("div", { className: "cherry-set__row" },
+          React.createElement("span", { className: "cherry-set__label" }, label),
+          React.createElement("input", {
+            className: "cherry-set__input", type: "text",
+            value: s[field] == null ? "" : s[field],
+            placeholder: placeholder || "",
+            onChange: function (e) { const p = {}; p[field] = e.target.value; update(p); }
+          })
+        );
+      };
+      const txtPair = function (label, iconField, iconPh, textField, textPh) {
+        return React.createElement("div", { className: "cherry-set__row" },
+          React.createElement("span", { className: "cherry-set__label" }, label),
+          React.createElement("div", { className: "cherry-set__pair" },
+            React.createElement("input", {
+              className: "cherry-set__input cherry-set__input--icon", type: "text",
+              value: s[iconField] == null ? "" : s[iconField],
+              placeholder: iconPh || "", title: "图标", "aria-label": "思考图标",
+              onChange: function (e) { const p = {}; p[iconField] = e.target.value; update(p); }
+            }),
+            React.createElement("input", {
+              className: "cherry-set__input", type: "text",
+              value: s[textField] == null ? "" : s[textField],
+              placeholder: textPh || "", title: "文案", "aria-label": "思考文案",
+              onChange: function (e) { const p = {}; p[textField] = e.target.value; update(p); }
+            })
+          )
+        );
+      };
       return React.createElement("div", { className: "cherry-sec" },
         React.createElement("div", { className: "cherry-sec__head" },
           React.createElement("h2", { className: "cherry-sec__title" }, t("title")),
@@ -1024,6 +1178,7 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
           seg("圆角", "radius", ["sm", "md", "lg"], function (o) { return CHERRY_RADIUS_LABEL[o]; }),
           seg("强调色", "accent", ["cherry", "coral", "rose", "indigo"], function (o) { return CHERRY_ACCENT_LABEL[o]; }),
           seg("会话区宽度", "convWidth", ["official", "full"], function (o) { return o === "full" ? "全屏" : "官方"; }),
+          txtPair("思考提示", "runIcon", "🍑", "runText", "深度求索中"),
           sw("顶栏视图标签", "tabs"),
           sw("消息操作按钮", "actions"),
           sw("我的头像", "meAvatar"),
@@ -2036,7 +2191,7 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
       const scroll = document.querySelector("[data-conversation-scroll]");
       if (content && typeof MutationObserver !== "undefined" && !contentObserver) {
         try {
-          contentObserver = new MutationObserver(function () { decorateContent(); });
+          contentObserver = new MutationObserver(function () { decorateContent(); scheduleRunText(); });
           contentObserver.observe(content, { childList: true, subtree: true, characterData: true });
         } catch (e) { /* ignore */ }
       }
@@ -2275,19 +2430,9 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
     }
     function mountAutoRight() {
       if (typeof window === "undefined") return;
-      /* 按用户要求：去掉「窗口宽度变化自动展开/折叠右侧栏」的行为，不再监听 resize 自动开合 */
+      /* 按用户要求：不再强制右侧栏宽度（展开后恢复宿主默认），也不再监听窗口宽度自动开合；
+         只保留「用户手动拖过」标记探针。 */
       try { document.addEventListener("pointerdown", onRbHandlePointerDown, true); } catch (e) { /* ignore */ }
-      try {
-        const mo = new MutationObserver(function () {
-          if (document.body.hasAttribute("data-cherry-rb-open")) {
-            setTimeout(applyDefaultRightWidth, 80);
-          }
-        });
-        mo.observe(document.body, { attributes: true, attributeFilter: ["data-cherry-rb-open"] });
-        if (document.body.hasAttribute("data-cherry-rb-open")) setTimeout(applyDefaultRightWidth, 400);
-        rbOpenObserver = mo;
-      } catch (e) { /* ignore */ }
-
     }
     function unmountAutoRight() {
       try { document.removeEventListener("pointerdown", onRbHandlePointerDown, true); } catch (e) { /* ignore */ }
@@ -2656,7 +2801,12 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
         applyCherrySettings(loadCherrySettings());
         // 全屏宽度改由 CSS 驱动（属性 data-cherry-conv-width 一设即生效，切会话/缩放无需脚本补拍）。
         const offConv = addTick(updateConvWidth, 2);
-        return function () { try { if (offConv) offConv(); } catch (e) { /* ignore */ } };
+        // 思考文案自定义：低频兜底重贴（仅在设置了自定义文案时才有实际改动），不做全局 body 监听。
+        const offRun = addTick(applyRunTextNow, 1);
+        return function () {
+          try { if (offConv) offConv(); } catch (e) { /* ignore */ }
+          try { if (offRun) offRun(); } catch (e) { /* ignore */ }
+        };
       });
 
       eff(function () { mountRail(); return function () { unmountRail(); }; });
