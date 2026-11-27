@@ -582,7 +582,7 @@ body[data-cherry-skin] [class*="crumbCurrent"] {
   max-width: 62vw;
 }
 body[data-cherry-skin] [class*="titleCluster"]::before {
-  content: "🍑";
+  content: var(--cherry-role-icon, "🍑");
   font-size: 15px !important;
   line-height: 1 !important;
 }
@@ -701,7 +701,7 @@ body[data-cherry-skin] [class*="actions"][data-clock] { color: var(--dsw-alias-l
 
 /* ================= 7b. 助手消息：头像 + 名字 ================= */
 body[data-cherry-skin] [data-chat-flow-kind="assistant-step"][data-cherry-head]::before {
-  content: "🍑   小桃子";
+  content: var(--cherry-role-icon, "🍑") "   小桃子";
   display: block;
   margin: 8px 0 8px;
   font-size: 13px;
@@ -784,7 +784,10 @@ body[data-cherry-skin] [class*="actions"][data-clock] > button[class*="_action"]
 }
 .cherry-pin:hover { background: var(--dsw-alias-interactive-bg-hover); }
 .cherry-pin:focus-visible { background: var(--dsw-alias-interactive-bg-hover); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cherry-accent) 60%, transparent); }
-.cherry-pin__dot { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); width: 5px; height: 5px; border-radius: 50%; background: var(--cherry-accent); flex: 0 0 auto; }
+.cherry-pin__dot { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); width: 6px; height: 6px; border-radius: 50%; background: var(--cherry-accent); flex: 0 0 auto; }
+@keyframes cherry-pin-orbit { to { transform: rotate(360deg); } }
+.cherry-pin.is-running .cherry-pin__dot::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 70%, color-mix(in srgb, var(--cherry-accent) 30%, transparent) 86%, var(--cherry-accent) 100%); -webkit-mask: radial-gradient(circle closest-side, transparent calc(100% - 1.2px), #000 calc(100% - 1.2px)); mask: radial-gradient(circle closest-side, transparent calc(100% - 1.2px), #000 calc(100% - 1.2px)); animation: cherry-pin-orbit 1.4s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .cherry-pin.is-running .cherry-pin__dot::before { animation: none; } }
 .cherry-pin__label { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cherry-pin__off {
   flex: 0 0 auto; display: none; align-items: center; justify-content: center;
@@ -898,6 +901,14 @@ body[data-cherry-skin][data-cherry-conv-width="full"] [class*="composerStack"]:n
   padding-right: 0 !important;
   margin-left: auto !important;
   margin-right: auto !important;
+}
+/* 全屏时「我发的消息」气泡不再受宿主 70% 内容宽上限，按满列宽显示 */
+body[data-cherry-skin][data-cherry-conv-width="full"] [class*="userStack"] {
+  max-width: 100% !important;
+}
+/* 全屏时内容已铺满，隐藏宿主原生的左右宽度拖拽把手（否则中间会多出可拖的「调节」竖条） */
+body[data-cherry-skin][data-cherry-conv-width="full"] [class*="widthHandle"] {
+  display: none !important;
 }
 /* 插件更新提示条：不强制刷新，用户点了才重新加载 */
 .cherry-update-toast {
@@ -1054,6 +1065,7 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
         b.style.setProperty("--cherry-accent", CHERRY_ACCENTS[s.accent] || CHERRY_ACCENTS.cherry);
         const runIcon = String(s.runIcon == null ? "" : s.runIcon).replace(/["\\]/g, "").trim() || "🍑";
         b.style.setProperty("--cherry-run-icon", JSON.stringify(runIcon));
+        b.style.setProperty("--cherry-role-icon", JSON.stringify(runIcon));
         setRunText(s.runText);
         updateConvWidth();
       } catch (e) { /* ignore */ }
@@ -1074,18 +1086,32 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
     function applyRunTextNow() {
       try {
         const desired = __runTextCustom || RUN_TEXT_BASE;
-        const els = document.querySelectorAll('[data-chat-running] [class*="runningText"]');
-        for (let i = 0; i < els.length; i++) {
-          const walker = document.createTreeWalker(els[i], NodeFilter.SHOW_TEXT, null);
+        const swap = function (v) {
+          if (!v) return v;
+          if (desired !== RUN_TEXT_BASE) {
+            return v.indexOf(RUN_TEXT_BASE) >= 0 ? v.split(RUN_TEXT_BASE).join(desired) : v;
+          }
+          if (__runTextApplied && __runTextApplied !== RUN_TEXT_BASE && v.indexOf(__runTextApplied) >= 0) {
+            return v.split(__runTextApplied).join(RUN_TEXT_BASE);
+          }
+          return v;
+        };
+        const roots = document.querySelectorAll("[data-chat-running]");
+        for (let i = 0; i < roots.length; i++) {
+          const root = roots[i];
+          // 1) 普通文本节点（含视觉隐藏的 aria-live 文案）
+          const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
           let n;
           while ((n = walker.nextNode())) {
-            const v = n.nodeValue;
-            if (!v) continue;
-            if (desired !== RUN_TEXT_BASE) {
-              if (v.indexOf(RUN_TEXT_BASE) >= 0) n.nodeValue = v.split(RUN_TEXT_BASE).join(desired);
-            } else if (__runTextApplied && __runTextApplied !== RUN_TEXT_BASE && v.indexOf(__runTextApplied) >= 0) {
-              n.nodeValue = v.split(__runTextApplied).join(RUN_TEXT_BASE);
-            }
+            const nv = swap(n.nodeValue);
+            if (nv !== n.nodeValue) n.nodeValue = nv;
+          }
+          // 2) data-shimmer-text 属性：宿主 TextShimmer 的可视文字和涟漪层都靠 content:attr(data-shimmer-text) 渲染，不是文本节点
+          const shim = root.querySelectorAll("[data-shimmer-text]");
+          for (let k = 0; k < shim.length; k++) {
+            const ov = shim[k].getAttribute("data-shimmer-text");
+            const sv = swap(ov);
+            if (sv !== ov) shim[k].setAttribute("data-shimmer-text", sv);
           }
         }
         __runTextApplied = desired !== RUN_TEXT_BASE ? desired : null;
@@ -1157,7 +1183,7 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
             React.createElement("input", {
               className: "cherry-set__input cherry-set__input--icon", type: "text",
               value: s[iconField] == null ? "" : s[iconField],
-              placeholder: iconPh || "", title: "图标", "aria-label": "思考图标",
+              placeholder: iconPh || "", title: "角色图标（会话标题、思考提示、小桃子共用）", "aria-label": "角色图标",
               onChange: function (e) { const p = {}; p[iconField] = e.target.value; update(p); }
             }),
             React.createElement("input", {
@@ -1178,7 +1204,7 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
           seg("圆角", "radius", ["sm", "md", "lg"], function (o) { return CHERRY_RADIUS_LABEL[o]; }),
           seg("强调色", "accent", ["cherry", "coral", "rose", "indigo"], function (o) { return CHERRY_ACCENT_LABEL[o]; }),
           seg("会话区宽度", "convWidth", ["official", "full"], function (o) { return o === "full" ? "全屏" : "官方"; }),
-          txtPair("思考提示", "runIcon", "🍑", "runText", "深度求索中"),
+          txtPair("角色", "runIcon", "🍑", "runText", "深度求索中"),
           sw("顶栏视图标签", "tabs"),
           sw("消息操作按钮", "actions"),
           sw("我的头像", "meAvatar"),
@@ -2633,7 +2659,10 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
       const ws = svcOf("workspaces");
       const se = svcOf("sessions");
       if (!ws || !se) return;
-      const targets = [ws, se, ws.list, se.list];
+      const ui = svcOf("uiSession");
+      let status = null;
+      try { status = (ui && ui.sessionStatus) || svcOf("uiSession.sessionStatus"); } catch (e) { status = null; }
+      const targets = [ws, se, ws.list, se.list, status];
       for (let i = 0; i < targets.length; i++) {
         const st = targets[i];
         if (st && typeof st.subscribe === "function") {
@@ -2666,35 +2695,93 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
       el.appendChild(head); el.appendChild(list);
       return el;
     }
+    // 运行状态：从 uiSession.sessionStatus 的 snapshot（Map<id,{running}>) 读取；缺失时退回原生行 DOM 的 ongoing 指示。
+    function sessionStatusSnapshot() {
+      try {
+        const ui = svcOf("uiSession");
+        const st = (ui && ui.sessionStatus) || svcOf("uiSession.sessionStatus");
+        if (st && typeof st.getSnapshot === "function") return st.getSnapshot();
+      } catch (e) { /* ignore */ }
+      return null;
+    }
+    function isSessionRunning(id) {
+      if (!id) return false;
+      const m = sessionStatusSnapshot();
+      if (m && typeof m.get === "function") {
+        const s = m.get(id);
+        if (s) return s.running === true;
+      }
+      try {
+        const row = document.querySelector('[role="treeitem"][data-row-key="session:' + id + '"]');
+        if (row) return !!row.querySelector('[data-state="ongoing"], [class*="spinner"], [class*="ongoing"]');
+      } catch (e) { /* ignore */ }
+      return false;
+    }
     function renderPins(el) {
       const list = el.querySelector(".cherry-pins__list");
       const count = el.querySelector(".cherry-pins__count");
       if (!list) return;
       const rows = pinnedRows();
-      list.textContent = "";
+      const metas = [];
+      const sigParts = [];
       for (let i = 0; i < rows.length; i++) {
-        const row = rows[i];
-        const item = document.createElement("div");
-        item.className = "cherry-pin";
-        item.setAttribute("role", "button");
-        item.setAttribute("tabindex", "0");
-        item.title = row.title;
-        const dot = document.createElement("span"); dot.className = "cherry-pin__dot";
-        const label = document.createElement("span"); label.className = "cherry-pin__label"; label.textContent = row.title;
-        const off = document.createElement("button");
-        off.type = "button"; off.className = "cherry-pin__off"; off.innerHTML = UNPIN_SVG;
-        off.title = "取消置顶"; off.setAttribute("aria-label", "取消置顶");
-        off.addEventListener("click", function (e) { e.stopPropagation(); unpinSession(row.key); });
-        item.appendChild(dot); item.appendChild(label); item.appendChild(off);
-        item.addEventListener("click", function () { openSessionRow(row.key); });
-        item.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSessionRow(row.key); } });
-        list.appendChild(item);
+        const running = isSessionRunning(rowId(rows[i].key));
+        metas.push({ row: rows[i], running: running });
+        sigParts.push(rows[i].key + "|" + (running ? "1" : "0") + "|" + rows[i].title);
       }
-      if (!rows.length) {
-        list.setAttribute("data-empty", "1");
+      const sig = sigParts.join("\u0001");
+      const kids = Array.prototype.slice.call(list.children);
+      const sameOrder = kids.length === metas.length && metas.every(function (m, i) {
+        return kids[i] && kids[i].getAttribute("data-key") === m.row.key;
+      });
+      if (list.getAttribute("data-sig") === sig && sameOrder) {
+        if (count) count.textContent = metas.length ? String(metas.length) : "";
+        return;
       }
-      if (count) count.textContent = rows.length ? String(rows.length) : "";
-      el.setAttribute("data-empty", rows.length ? "0" : "1");
+      const existing = new Map();
+      for (let i = 0; i < kids.length; i++) {
+        const k = kids[i].getAttribute("data-key");
+        if (k) existing.set(k, kids[i]);
+      }
+      for (let i = 0; i < metas.length; i++) {
+        const meta = metas[i];
+        const row = meta.row;
+        let item = existing.get(row.key);
+        if (!item) {
+          item = document.createElement("div");
+          item.setAttribute("data-key", row.key);
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+          const dot = document.createElement("span"); dot.className = "cherry-pin__dot";
+          const label = document.createElement("span"); label.className = "cherry-pin__label";
+          const off = document.createElement("button");
+          off.type = "button"; off.className = "cherry-pin__off"; off.innerHTML = UNPIN_SVG;
+          off.title = "取消置顶"; off.setAttribute("aria-label", "取消置顶");
+          off.addEventListener("click", function (e) { e.stopPropagation(); unpinSession(row.key); });
+          item.appendChild(dot); item.appendChild(label); item.appendChild(off);
+          item.addEventListener("click", function () { openSessionRow(row.key); });
+          item.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSessionRow(row.key); } });
+        }
+        const cls = meta.running ? "cherry-pin is-running" : "cherry-pin";
+        if (item.className !== cls) item.className = cls;
+        if (meta.running) item.setAttribute("data-running", "1");
+        else item.removeAttribute("data-running");
+        if (item.title !== row.title) item.title = row.title;
+        const labelEl = item.querySelector(".cherry-pin__label");
+        if (labelEl && labelEl.textContent !== row.title) labelEl.textContent = row.title;
+        if (!sameOrder && list.children[i] !== item) list.insertBefore(item, list.children[i] || null);
+      }
+      for (let i = 0; i < kids.length; i++) {
+        const k = kids[i].getAttribute("data-key");
+        if (!k || !metas.some(function (m) { return m.row.key === k; })) {
+          if (kids[i].parentNode === list) list.removeChild(kids[i]);
+        }
+      }
+      if (metas.length) list.removeAttribute("data-empty");
+      else list.setAttribute("data-empty", "1");
+      list.setAttribute("data-sig", sig);
+      if (count) count.textContent = metas.length ? String(metas.length) : "";
+      el.setAttribute("data-empty", metas.length ? "0" : "1");
     }
     function syncPinsHideInline() {
       const body = document.body;
@@ -2846,13 +2933,14 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
 
 
     return {
-      inject: ["slots", "locale", "uiConversation", "sessions"],
+      inject: ["slots", "locale", "uiConversation", "sessions", "uiSession", "uiSession.sessionStatus"],
       apply,
       __test__: {
         storePinnedRows: storePinnedRows,
         pinnedRows: pinnedRows,
         domPinnedRows: domPinnedRows,
         rowId: rowId,
+        isSessionRunning: isSessionRunning,
         setPinsCtx: function (c) { __pinsCtx = c || null; }
       }
     };

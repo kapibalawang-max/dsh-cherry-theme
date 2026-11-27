@@ -83,6 +83,14 @@ eq(T.storePinnedRows(), [{ key: "session:z", title: "Z" }], "pinnedSessionIds �
 eq(T.rowId("session:abc"), "abc", "rowId 去掉 session: 前缀");
 eq(T.rowId("abc"), "abc", "rowId 对非前缀原样返回");
 
+// --- 用例7：运行状态 isSessionRunning（来自 uiSession.sessionStatus 快照 Map<id,{running}>）
+T.setPinsCtx(makeCtx({
+  uiSession: { sessionStatus: { getSnapshot: () => new Map([["r1", { running: true }], ["r2", { running: false }]]) } },
+}));
+eq(T.isSessionRunning("r1"), true, "isSessionRunning：running=true 返回 true");
+eq(T.isSessionRunning("r2"), false, "isSessionRunning：running=false 返回 false");
+eq(T.isSessionRunning("nope"), false, "isSessionRunning：未知 id 返回 false");
+
 T.setPinsCtx(null);
 
 console.log(`\n置顶区单元测试：${pass} 通过 / ${fail} 失败`);

@@ -143,6 +143,26 @@ must(/"会话区宽度"/.test(src), "设置页含「会话区宽度」分段");
 must(/function\s+updateConvWidth\s*\(/.test(src), "含 updateConvWidth()");
 must(src.includes("addTick(updateConvWidth"), "updateConvWidth 注册到 tick");
 
+// 18. 置顶区运行态：运行中的置顶会话圆点用脉冲呼吸效果
+must(src.includes("cherry-pin-orbit"), "含 cherry-pin-orbit 环绕弧线动画");
+must(src.includes("is-running"), "含置顶项运行态类 is-running");
+must(/function\s+isSessionRunning\s*\(/.test(src), "含 isSessionRunning()");
+must(src.includes("sessionStatus"), "读取 uiSession.sessionStatus 运行状态");
+must(/isSessionRunning:\s*isSessionRunning/.test(src), "__test__ 暴露 isSessionRunning");
+
+// 19. 置顶列表渲染复用节点（不重建，避免运行弧线动画每次重启）
+must(!src.includes('list.textContent = ""'), "renderPins 不整表清空（避免动画重启）");
+must(src.includes('data-sig'), "renderPins 用 data-sig 跳过无变化重渲染");
+must(src.includes('existing.get(row.key)'), "renderPins 按 data-key 复用节点");
+must(/list\.insertBefore\(item, list\.children\[i\]/.test(src), "只在顺序变化时重排");
+
+// 20. 角色图标统一：会话标题 / 助手消息头 / 思考提示共用一个自定义图标
+must(!src.includes('content: "🍑";'), "会话标题图标不再写死 🍑");
+must(src.includes('content: var(--cherry-role-icon, "🍑")'), "会话标题用 --cherry-role-icon");
+must(src.includes('var(--cherry-role-icon, "🍑") "   小桃子"'), "助手消息头图标跟随角色图标");
+must(src.includes('setProperty("--cherry-role-icon"'), "applyCherrySettings 写入 --cherry-role-icon");
+must(src.includes('txtPair("角色"'), "设置页合并为「角色」一行");
+
 // 输出
 let failed = 0;
 for (const c of checks) {
