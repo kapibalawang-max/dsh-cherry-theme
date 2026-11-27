@@ -571,12 +571,14 @@ body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) {
   align-items: center !important;
   align-content: center !important;
   border-bottom: none !important;
+  background: var(--cherry-content) !important;
   position: relative !important;
   z-index: 6 !important;
   box-shadow: 0 5px 10px -10px rgba(20, 20, 25, 0.16) !important;
 }
 body[data-cherry-skin][data-ds-dark-theme] header[data-window-drag]:has([class*="titleCluster"]) {
-  box-shadow: 0 5px 12px -10px rgba(0, 0, 0, 0.38) !important;
+  border-bottom: 0.5px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 7px 18px -6px rgba(0, 0, 0, 0.7) !important;
 }
 body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="titleRow"] {
   min-height: 0 !important;
@@ -598,15 +600,15 @@ body[data-cherry-skin] [data-composer-seat] {
   --dsw-alias-state-business-primary: var(--cherry-accent);
 }
 
-/* 输入框：去掉描边，改为柔和浅阴影浮起；聚焦时阴影略深并带一圈很淡的强调色光晕 */
+/* 输入框：柔和浅阴影浮起 + 清晰可见的描边（颜色随主题走，深色也看得见）；聚焦时描边变强调色并带一圈很淡的光晕 */
 body[data-cherry-skin] [data-composer-card] {
   background: var(--cherry-content) !important;
-  border: 1px solid transparent !important;
+  border: 1px solid color-mix(in srgb, var(--cherry-icon) 72%, transparent) !important;
   box-shadow: 0 1px 2px rgba(16, 20, 28, 0.05), 0 6px 16px rgba(16, 20, 28, 0.08) !important;
   transition: box-shadow 160ms ease-out, border-color 160ms ease-out !important;
 }
 body[data-cherry-skin] [data-composer-card]:focus-within {
-  border-color: transparent !important;
+  border-color: var(--cherry-accent) !important;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--cherry-accent) 14%, transparent),
     0 2px 4px rgba(16, 20, 28, 0.06), 0 8px 20px rgba(16, 20, 28, 0.10) !important;
 }
@@ -794,6 +796,13 @@ body[data-cherry-skin] ._4if9eW_preview {
   .cherry-tabbar__btn, .cherry-tab__add, .cherry-rail__btn, .cherry-rail__avatar { transition: none; }
   .cherry-tabbar__btn:active, .cherry-tab__add:active, .cherry-rail__btn:active { transform: none; }
 }
+/* 全屏会话宽度：拉宽窗口时内容列宽度平滑过渡，跟手不突兀 */
+body[data-cherry-skin][data-cherry-conv-width="full"] [class*="scrollBody"] [class*="column"] {
+  transition: max-width 0.18s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-cherry-skin][data-cherry-conv-width="full"] [class*="scrollBody"] [class*="column"] { transition: none; }
+}
 /* 插件更新提示条：不强制刷新，用户点了才重新加载 */
 .cherry-update-toast {
   position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
@@ -969,8 +978,8 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
         if (!full) {
           if (__convWidthEl) {
             try {
-              if (__convWidthPrev) __convWidthEl.style.setProperty("--dsh-chat-user-width", __convWidthPrev);
-              else __convWidthEl.style.removeProperty("--dsh-chat-user-width");
+              if (__convWidthPrev) __convWidthEl.style.setProperty("--dsh-chat-content-width", __convWidthPrev);
+              else __convWidthEl.style.removeProperty("--dsh-chat-content-width");
             } catch (e) { /* ignore */ }
             __convWidthEl = null; __convWidthPrev = "";
           }
@@ -982,15 +991,16 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
           // 目标元素变了：先还原旧元素
           if (__convWidthEl) {
             try {
-              if (__convWidthPrev) __convWidthEl.style.setProperty("--dsh-chat-user-width", __convWidthPrev);
-              else __convWidthEl.style.removeProperty("--dsh-chat-user-width");
+              if (__convWidthPrev) __convWidthEl.style.setProperty("--dsh-chat-content-width", __convWidthPrev);
+              else __convWidthEl.style.removeProperty("--dsh-chat-content-width");
             } catch (e) { /* ignore */ }
           }
           __convWidthEl = el;
-          __convWidthPrev = el.style.getPropertyValue("--dsh-chat-user-width");
+          __convWidthPrev = el.style.getPropertyValue("--dsh-chat-content-width");
         }
         const w = el.clientWidth - 40;
-        if (w > 200) el.style.setProperty("--dsh-chat-user-width", w + "px");
+        // 直接覆盖 --dsh-chat-content-width（宿主 resize 不会写这个变量，避免被清掉导致回落）
+        if (w > 200) el.style.setProperty("--dsh-chat-content-width", w + "px");
       } catch (e) { /* ignore */ }
     }
 
@@ -2663,7 +2673,18 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
       eff(function () {
         applyCherrySettings(loadCherrySettings());
         const offConv = addTick(updateConvWidth, 2);
-        return function () { try { if (offConv) offConv(); } catch (e) { /* ignore */ } };
+        let convRaf = 0;
+        const onConvResize = function () {
+          if (convRaf) return;
+          try { convRaf = requestAnimationFrame(function () { convRaf = 0; updateConvWidth(); }); }
+          catch (e) { updateConvWidth(); }
+        };
+        try { window.addEventListener("resize", onConvResize, { passive: true }); } catch (e) { /* ignore */ }
+        return function () {
+          try { if (offConv) offConv(); } catch (e) { /* ignore */ }
+          try { window.removeEventListener("resize", onConvResize); } catch (e) { /* ignore */ }
+          try { if (convRaf) cancelAnimationFrame(convRaf); } catch (e) { /* ignore */ }
+        };
       });
 
       eff(function () { mountRail(); return function () { unmountRail(); }; });
