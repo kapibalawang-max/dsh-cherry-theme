@@ -130,7 +130,9 @@ must(src.includes("cherry-rail-tip"), "含 .cherry-rail-tip 悬停提示样式")
 must(!/b\.title\s*=\s*label/.test(src), "不再用原生 title（避免双提示，改用自建 tooltip）");
 must(src.includes('addEventListener("mouseenter"'), "图标绑定 mouseenter 显示名称");
 must(/function\s+hideRailPanel\s*\(/.test(src) && /function\s+canHidePanel\s*\(/.test(src), "含 hideRailPanel()/canHidePanel()（隐藏图标）");
-must(src.includes('panelUnpin'), "隐藏图标复用宿主 panelUnpin 按钮");
+must(src.includes('cherryRailHidden'), "隐藏图标持久化到 localStorage cherryRailHidden");
+must(/function\s+restoreHiddenPanels\s*\(/.test(src), "含 restoreHiddenPanels()（恢复隐藏图标）");
+must(src.includes('恢复隐藏的图标'), "右键菜单含「恢复隐藏的图标」项");
 must(src.includes('"隐藏图标"'), "右键菜单含「隐藏图标」项");
 
 // 17. 会话区标题左边距 20px + 会话区宽度预设（官方/全屏）

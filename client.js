@@ -796,12 +796,27 @@ body[data-cherry-skin] ._4if9eW_preview {
   .cherry-tabbar__btn, .cherry-tab__add, .cherry-rail__btn, .cherry-rail__avatar { transition: none; }
   .cherry-tabbar__btn:active, .cherry-tab__add:active, .cherry-rail__btn:active { transform: none; }
 }
-/* 全屏会话宽度：拉宽窗口时内容列宽度平滑过渡，跟手不突兀 */
-body[data-cherry-skin][data-cherry-conv-width="full"] [class*="scrollBody"] [class*="column"] {
-  transition: max-width 0.18s ease-out;
+/* 全屏会话宽度：纯 CSS 实现——切会话、拉窗口都即时生效，无闪跳、无逐帧脚本开销。
+   全屏时消息区、标题行内容、输入框统一左右各留 40px。 */
+body[data-cherry-skin][data-cherry-conv-width="full"] [class*="scrollBody"] [class*="column"]:has([data-chat-flow-kind]) {
+  max-width: none !important;
 }
-@media (prefers-reduced-motion: reduce) {
-  body[data-cherry-skin][data-cherry-conv-width="full"] [class*="scrollBody"] [class*="column"] { transition: none; }
+body[data-cherry-skin][data-cherry-conv-width="full"] [class*="scroll"]:not([class*="scrollBody"]):has([data-chat-flow-kind]) {
+  padding-left: 40px !important;
+  padding-right: 40px !important;
+}
+/* 标题行内容左边距对齐到 40px（titleCluster 原有 margin-left:-4，这里补到 36 → 净 40） */
+body[data-cherry-skin][data-cherry-conv-width="full"] [class*="titleCluster"] {
+  margin-left: 16px !important;
+}
+/* 输入框卡片跟随 40px 边距 */
+body[data-cherry-skin][data-cherry-conv-width="full"] [class*="composerStack"] [class*="_root"] {
+  padding-left: 40px !important;
+  padding-right: 40px !important;
+}
+body[data-cherry-skin][data-cherry-conv-width="full"] [data-composer-card] {
+  max-width: none !important;
+  width: 100% !important;
 }
 /* 插件更新提示条：不强制刷新，用户点了才重新加载 */
 .cherry-update-toast {
@@ -958,51 +973,11 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
       } catch (e) { /* ignore */ }
     }
 
-    // 会话区宽度预设：official=宿主默认；full=左右各留 20px 铺满
-    let __convWidthEl = null;
-    let __convWidthPrev = "";
-    function convBodyEl() {
-      try {
-        let el = document.querySelector('[class*="scrollBody"]');
-        if (!el) return null;
-        // 向上爬到定义 --dsh-chat-content-width 的最高祖先（即会话 body）
-        while (el.parentElement && getComputedStyle(el.parentElement).getPropertyValue("--dsh-chat-content-width").trim()) {
-          el = el.parentElement;
-        }
-        return el;
-      } catch (e) { return null; }
-    }
-    function updateConvWidth() {
-      try {
-        const full = document.body && document.body.getAttribute("data-cherry-conv-width") === "full";
-        if (!full) {
-          if (__convWidthEl) {
-            try {
-              if (__convWidthPrev) __convWidthEl.style.setProperty("--dsh-chat-content-width", __convWidthPrev);
-              else __convWidthEl.style.removeProperty("--dsh-chat-content-width");
-            } catch (e) { /* ignore */ }
-            __convWidthEl = null; __convWidthPrev = "";
-          }
-          return;
-        }
-        const el = convBodyEl();
-        if (!el) return;
-        if (el !== __convWidthEl) {
-          // 目标元素变了：先还原旧元素
-          if (__convWidthEl) {
-            try {
-              if (__convWidthPrev) __convWidthEl.style.setProperty("--dsh-chat-content-width", __convWidthPrev);
-              else __convWidthEl.style.removeProperty("--dsh-chat-content-width");
-            } catch (e) { /* ignore */ }
-          }
-          __convWidthEl = el;
-          __convWidthPrev = el.style.getPropertyValue("--dsh-chat-content-width");
-        }
-        const w = el.clientWidth - 40;
-        // 直接覆盖 --dsh-chat-content-width（宿主 resize 不会写这个变量，避免被清掉导致回落）
-        if (w > 200) el.style.setProperty("--dsh-chat-content-width", w + "px");
-      } catch (e) { /* ignore */ }
-    }
+    // 会话区宽度预设：official=宿主默认；full=内容列铺满、左右各留 20px。
+    // 全屏宽度已改为纯 CSS 驱动（见样式表里 body[data-cherry-conv-width="full"] 的两条规则）：
+    //   消息列 max-width:none + 滚动容器左右 padding:20px，切会话/拉窗口都即时生效、不闪跳。
+    // updateConvWidth 仅保留空实现，用于兼容旧的调用点与冒烟检查。
+    function updateConvWidth() { /* CSS 驱动，无需逐帧计算 */ }
 
     function SkinSection(props) {
       const t = props.t;
@@ -1085,7 +1060,8 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
 
     // 宿主面板列表的"指纹"（顺序 + 文案），用于检测宿主增删/重排后重建图标栏
     function railEntrySig() {
-      return panelEntries().map(panelLabel).join("\u0001");
+      const vis = panelEntries().filter(function (e) { return !isRailHidden(panelLabel(e)); });
+      return vis.map(panelLabel).join("\u0001");
     }
 
     function panelActive(entry) {
@@ -1112,6 +1088,15 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
 
     // ---- 图标栏「移动排序」：拖动 + 右键菜单，顺序存 localStorage ----
     const RAIL_ORDER_KEY = "cherryRailOrder";
+    // 隐藏的图标持久化到 localStorage（宿主重启后仍生效）
+    const RAIL_HIDDEN_KEY = "cherryRailHidden";
+    function readHidden() {
+      try { const v = JSON.parse(localStorage.getItem(RAIL_HIDDEN_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+    }
+    function writeHidden(arr) {
+      try { localStorage.setItem(RAIL_HIDDEN_KEY, JSON.stringify(arr || [])); } catch (e) { /* ignore */ }
+    }
+    function isRailHidden(label) { return readHidden().indexOf(label) !== -1; }
     function readRailOrder() {
       try {
         const v = JSON.parse(localStorage.getItem(RAIL_ORDER_KEY) || "[]");
@@ -1119,7 +1104,7 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
       } catch (e) { return []; }
     }
     function orderedEntries() {
-      const entries = panelEntries();
+      const entries = panelEntries().filter(function (e) { return !isRailHidden(panelLabel(e)); });
       const order = readRailOrder();
       if (!order.length) return entries;
       const pos = {};
@@ -1195,26 +1180,20 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
       tip.style.left = Math.max(8, Math.round(left)) + "px";
       tip.style.top = Math.round(r.top + r.height / 2) + "px";
     }
-    // 隐藏图标：点宿主面板行自带的「取消固定」按钮，把它收进「更多」菜单（与宿主一致）
+    // 隐藏图标：记到 localStorage 并重建图标栏（不依赖宿主，重启后仍生效；可随时恢复）
     function canHidePanel(label) {
-      const entries = panelEntries();
-      for (let i = 0; i < entries.length; i++) {
-        if (panelLabel(entries[i]) === label) {
-          return !!entries[i].querySelector('button[class*="panelUnpin"]');
-        }
-      }
-      return false;
+      return !!label;
     }
     function hideRailPanel(label) {
-      const entries = panelEntries();
-      for (let i = 0; i < entries.length; i++) {
-        if (panelLabel(entries[i]) === label) {
-          const unpin = entries[i].querySelector('button[class*="panelUnpin"]');
-          if (unpin && typeof unpin.click === "function") { try { unpin.click(); } catch (e) { /* ignore */ } return true; }
-          return false;
-        }
-      }
-      return false;
+      if (!label) return false;
+      const h = readHidden();
+      if (h.indexOf(label) === -1) { h.push(label); writeHidden(h); }
+      try { buildRail(); syncRailActive(); } catch (e) { /* ignore */ }
+      return true;
+    }
+    function restoreHiddenPanels() {
+      writeHidden([]);
+      try { buildRail(); syncRailActive(); } catch (e) { /* ignore */ }
     }
     function closeRailMenu() {
       if (railMenuEl && railMenuEl.parentNode) { try { railMenuEl.parentNode.removeChild(railMenuEl); } catch (e) { /* ignore */ } }
@@ -1234,11 +1213,13 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
         { t: "下移", mode: "down" },
         { t: "移到最下", mode: "bottom" }
       ];
-      if (canHidePanel(label)) items.push({ t: "隐藏图标", hide: true });
+      const hiddenCount = readHidden().length;
+      if (canHidePanel(label)) items.push({ t: "隐藏图标", hide: true, sep: true });
+      if (hiddenCount > 0) items.push({ t: "恢复隐藏的图标(" + hiddenCount + ")", restore: true, sep: !canHidePanel(label) });
       for (let k = 0; k < items.length; k++) {
         const it = items[k];
         let row;
-        if (it.hide) {
+        if (it.sep) {
           const sep = document.createElement("div");
           sep.className = "cherry-rail-menu__sep";
           sep.setAttribute("role", "separator");
@@ -1253,6 +1234,7 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
           e.preventDefault(); e.stopPropagation();
           closeRailMenu();
           if (it.hide) { hideRailPanel(label); return; }
+          if (it.restore) { restoreHiddenPanels(); return; }
           moveRail(label, { mode: it.mode });
         });
         menu.appendChild(row);
@@ -2672,19 +2654,9 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
       });
       eff(function () {
         applyCherrySettings(loadCherrySettings());
+        // 全屏宽度改由 CSS 驱动（属性 data-cherry-conv-width 一设即生效，切会话/缩放无需脚本补拍）。
         const offConv = addTick(updateConvWidth, 2);
-        let convRaf = 0;
-        const onConvResize = function () {
-          if (convRaf) return;
-          try { convRaf = requestAnimationFrame(function () { convRaf = 0; updateConvWidth(); }); }
-          catch (e) { updateConvWidth(); }
-        };
-        try { window.addEventListener("resize", onConvResize, { passive: true }); } catch (e) { /* ignore */ }
-        return function () {
-          try { if (offConv) offConv(); } catch (e) { /* ignore */ }
-          try { window.removeEventListener("resize", onConvResize); } catch (e) { /* ignore */ }
-          try { if (convRaf) cancelAnimationFrame(convRaf); } catch (e) { /* ignore */ }
-        };
+        return function () { try { if (offConv) offConv(); } catch (e) { /* ignore */ } };
       });
 
       eff(function () { mountRail(); return function () { unmountRail(); }; });
