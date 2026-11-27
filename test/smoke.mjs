@@ -133,6 +133,14 @@ must(/function\s+hideRailPanel\s*\(/.test(src) && /function\s+canHidePanel\s*\(/
 must(src.includes('panelUnpin'), "隐藏图标复用宿主 panelUnpin 按钮");
 must(src.includes('"隐藏图标"'), "右键菜单含「隐藏图标」项");
 
+// 17. 会话区标题左边距 20px + 会话区宽度预设（官方/全屏）
+must(/\[class\*="titleRow"\]\s*\{[^}]*padding-inline-start:\s*0[^}]*padding-left:\s*0/.test(src), "titleRow 去掉额外左内边距（标题左边距 20px）");
+must(src.includes("data-cherry-conv-width"), "含 data-cherry-conv-width 属性");
+must(/convWidth:\s*o\.convWidth === "full" \? "full" : "official"/.test(src), "loadCherrySettings 规整 convWidth");
+must(/"会话区宽度"/.test(src), "设置页含「会话区宽度」分段");
+must(/function\s+updateConvWidth\s*\(/.test(src), "含 updateConvWidth()");
+must(src.includes("addTick(updateConvWidth"), "updateConvWidth 注册到 tick");
+
 // 输出
 let failed = 0;
 for (const c of checks) {

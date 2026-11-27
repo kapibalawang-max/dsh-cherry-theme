@@ -582,6 +582,8 @@ body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [cl
   min-height: 0 !important;
   height: 100% !important;
   margin: 0 !important;
+  padding-inline-start: 0 !important;
+  padding-left: 0 !important;
   display: flex !important;
   align-items: center !important;
 }
@@ -913,7 +915,7 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
       };
     }
     function loadCherrySettings() {
-      const def = { radius: "md", accent: "cherry", tabs: true, actions: true, tick: true, meAvatar: true, pins: true };
+      const def = { radius: "md", accent: "cherry", tabs: true, actions: true, tick: true, meAvatar: true, pins: true, convWidth: "official" };
       try {
         const raw = localStorage.getItem(CHERRY_SETTINGS_KEY);
         if (!raw) return def;
@@ -925,7 +927,8 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
           actions: o.actions !== false,
           tick: o.tick !== false,
           meAvatar: o.meAvatar !== false,
-          pins: o.pins !== false
+          pins: o.pins !== false,
+          convWidth: o.convWidth === "full" ? "full" : "official"
         };
       } catch (e) { return def; }
     }
@@ -939,10 +942,58 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
         b.setAttribute("data-cherry-tick", s.tick ? "on" : "off");
         b.setAttribute("data-cherry-me", s.meAvatar ? "on" : "off");
         b.setAttribute("data-cherry-pins", s.pins ? "on" : "off");
+        b.setAttribute("data-cherry-conv-width", s.convWidth === "full" ? "full" : "official");
         b.style.setProperty("--cherry-radius", CHERRY_RADIUS[s.radius] || CHERRY_RADIUS.md);
         b.style.setProperty("--cherry-accent", CHERRY_ACCENTS[s.accent] || CHERRY_ACCENTS.cherry);
+        updateConvWidth();
       } catch (e) { /* ignore */ }
     }
+
+    // 会话区宽度预设：official=宿主默认；full=左右各留 20px 铺满
+    let __convWidthEl = null;
+    let __convWidthPrev = "";
+    function convBodyEl() {
+      try {
+        let el = document.querySelector('[class*="scrollBody"]');
+        if (!el) return null;
+        // 向上爬到定义 --dsh-chat-content-width 的最高祖先（即会话 body）
+        while (el.parentElement && getComputedStyle(el.parentElement).getPropertyValue("--dsh-chat-content-width").trim()) {
+          el = el.parentElement;
+        }
+        return el;
+      } catch (e) { return null; }
+    }
+    function updateConvWidth() {
+      try {
+        const full = document.body && document.body.getAttribute("data-cherry-conv-width") === "full";
+        if (!full) {
+          if (__convWidthEl) {
+            try {
+              if (__convWidthPrev) __convWidthEl.style.setProperty("--dsh-chat-user-width", __convWidthPrev);
+              else __convWidthEl.style.removeProperty("--dsh-chat-user-width");
+            } catch (e) { /* ignore */ }
+            __convWidthEl = null; __convWidthPrev = "";
+          }
+          return;
+        }
+        const el = convBodyEl();
+        if (!el) return;
+        if (el !== __convWidthEl) {
+          // 目标元素变了：先还原旧元素
+          if (__convWidthEl) {
+            try {
+              if (__convWidthPrev) __convWidthEl.style.setProperty("--dsh-chat-user-width", __convWidthPrev);
+              else __convWidthEl.style.removeProperty("--dsh-chat-user-width");
+            } catch (e) { /* ignore */ }
+          }
+          __convWidthEl = el;
+          __convWidthPrev = el.style.getPropertyValue("--dsh-chat-user-width");
+        }
+        const w = el.clientWidth - 40;
+        if (w > 200) el.style.setProperty("--dsh-chat-user-width", w + "px");
+      } catch (e) { /* ignore */ }
+    }
+
     function SkinSection(props) {
       const t = props.t;
       const [s, setS] = React.useState(loadCherrySettings());
@@ -987,6 +1038,7 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
         React.createElement("div", { className: "cherry-set" },
           seg("圆角", "radius", ["sm", "md", "lg"], function (o) { return CHERRY_RADIUS_LABEL[o]; }),
           seg("强调色", "accent", ["cherry", "coral", "rose", "indigo"], function (o) { return CHERRY_ACCENT_LABEL[o]; }),
+          seg("会话区宽度", "convWidth", ["official", "full"], function (o) { return o === "full" ? "全屏" : "官方"; }),
           sw("顶栏视图标签", "tabs"),
           sw("消息操作按钮", "actions"),
           sw("我的头像", "meAvatar"),
@@ -2608,7 +2660,11 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
         document.body.setAttribute(SKIN_ATTR, "");
         return function () { clearPaint(); };
       });
-      eff(function () { applyCherrySettings(loadCherrySettings()); return function () {}; });
+      eff(function () {
+        applyCherrySettings(loadCherrySettings());
+        const offConv = addTick(updateConvWidth, 2);
+        return function () { try { if (offConv) offConv(); } catch (e) { /* ignore */ } };
+      });
 
       eff(function () { mountRail(); return function () { unmountRail(); }; });
       eff(function () { mountTabBar(); return function () { unmountTabBar(); }; });
