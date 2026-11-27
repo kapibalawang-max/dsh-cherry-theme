@@ -152,12 +152,18 @@ body[data-cherry-skin] div:has(> [data-rightbar-col]) {
   display: flex; align-items: center; gap: 8px;
   min-width: 0; height: 100%;
   flex: 1 1 auto;
-  -webkit-app-region: no-drag;
+  -webkit-app-region: drag;
 }
 .cherry-tabbar__drag {
   flex: 1 1 auto;
   height: 100%;
   -webkit-app-region: drag;
+}
+/* 顶栏内只有真正的按钮/标签不可拖，其余整条都可拖动窗口 */
+.cherry-tabbar .cherry-tabbar__btn,
+.cherry-tabbar .cherry-viewtab,
+.cherry-tabbar .cherry-viewtab * {
+  -webkit-app-region: no-drag;
 }
 .cherry-tab {
   display: flex; align-items: center; gap: 5px;
@@ -167,15 +173,16 @@ body[data-cherry-skin] div:has(> [data-rightbar-col]) {
   background: transparent;
   color: var(--dsw-alias-label-secondary);
   font-size: 12px;
+  -webkit-app-region: drag;
 }
 .cherry-tab--active {
   background: var(--cherry-tab-active);
   color: var(--dsw-alias-label-primary);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
 }
-.cherry-tab__emoji { font-size: 15px; line-height: 1; flex: 0 0 auto; display: flex; align-items: center; color: var(--cherry-icon); }
-.cherry-tab__emoji svg { display: block; }
-.cherry-tab__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cherry-tab__emoji { font-size: 15px; line-height: 1; flex: 0 0 auto; display: flex; align-items: center; color: var(--cherry-icon); -webkit-app-region: drag; }
+.cherry-tab__emoji svg { display: block; -webkit-app-region: drag; }
+.cherry-tab__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -webkit-app-region: drag; }
 .cherry-tab__close {
   width: 16px; height: 16px; flex: 0 0 auto;
   display: grid; place-items: center;
