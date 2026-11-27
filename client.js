@@ -580,6 +580,9 @@ body[data-cherry-skin] .cherry-act.is-on { color: var(--cherry-accent); }
 body[data-cherry-skin] [class*="actions"][data-clock] > button[class*="_action"] { display: none !important; }
 
 /* ================= 8. 设置面板介绍卡 ================= */
+/* 会话列表里的文件夹图标：展开的项目用强调色 */
+body[data-cherry-skin] [class*="folderActive"],
+body[data-cherry-skin] [role="treeitem"][aria-expanded="true"] [class*="folder"] { color: var(--cherry-accent) !important; }
 .cherry-sec { display: flex; flex-direction: column; gap: 14px; padding: 2px 0; }
 .cherry-sec__head { display: flex; flex-direction: column; gap: 6px; }
 .cherry-sec__title { margin: 0; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--dsw-alias-label-primary); }
@@ -595,6 +598,19 @@ body[data-cherry-skin] [class*="actions"][data-clock] > button[class*="_action"]
 .cherry-swatch--light .cherry-swatch__canvas { background: #e7e7e7; }
 .cherry-swatch--dark .cherry-swatch__rail { background: #373639; }
 .cherry-swatch--dark .cherry-swatch__surface { background: #171717; }
+.cherry-set { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.cherry-set__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 34px; }
+.cherry-set__label { font-size: 13px; color: var(--dsw-alias-label-primary, #111); }
+.cherry-set__seg { display: inline-flex; gap: 2px; background: rgba(120,120,128,0.14); border-radius: 8px; padding: 2px; }
+.cherry-set__opt { font-size: 12px; line-height: 24px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: var(--dsw-alias-label-secondary, #666); cursor: pointer; transition: background-color 160ms ease-out, color 160ms ease-out; }
+.cherry-set__opt.is-on { background: var(--dsw-alias-bg-base, #fff); color: var(--dsw-alias-label-primary, #111); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+.cherry-set__switch { position: relative; width: 40px; height: 22px; border-radius: 11px; border: 0; background: rgba(120,120,128,0.30); cursor: pointer; transition: background-color 160ms ease-out; padding: 0; flex: 0 0 auto; }
+.cherry-set__switch.is-on { background: var(--cherry-accent, #ee5a4d); }
+.cherry-set__knob { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 160ms ease-out; }
+.cherry-set__switch.is-on .cherry-set__knob { transform: translateX(18px); }
+body[data-cherry-skin][data-cherry-tabs="off"] .cherry-viewtabs { display: none !important; }
+body[data-cherry-skin][data-cherry-actions="off"] .cherry-act { display: none !important; }
+body[data-cherry-skin][data-cherry-tick="off"] [class*="_4if9eW_frame"] { display: none !important; }
 .cherry-swatch--dark .cherry-swatch__canvas { background: #101010; }
 .cherry-sec__foot { margin: 0; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-secondary); }
 
@@ -680,36 +696,85 @@ body[data-cherry-skin] ._4if9eW_preview {
       };
     }
 
+    const CHERRY_SETTINGS_KEY = "cherrySettings";
+    const CHERRY_RADIUS = { sm: "8px", md: "12px", lg: "16px" };
+    const CHERRY_RADIUS_LABEL = { sm: "小", md: "中", lg: "大" };
+    const CHERRY_ACCENTS = { cherry: "#ee5a4d", coral: "#ff7a59", rose: "#e0457b", indigo: "#4f7cff" };
+    const CHERRY_ACCENT_LABEL = { cherry: "樱桃红", coral: "珊瑚", rose: "玫红", indigo: "靛蓝" };
+    function loadCherrySettings() {
+      const def = { radius: "md", accent: "cherry", tabs: true, actions: true, tick: true };
+      try {
+        const raw = localStorage.getItem(CHERRY_SETTINGS_KEY);
+        if (!raw) return def;
+        const o = JSON.parse(raw) || {};
+        return {
+          radius: CHERRY_RADIUS[o.radius] ? o.radius : def.radius,
+          accent: CHERRY_ACCENTS[o.accent] ? o.accent : def.accent,
+          tabs: o.tabs !== false,
+          actions: o.actions !== false,
+          tick: o.tick !== false
+        };
+      } catch (e) { return def; }
+    }
+    function saveCherrySettings(s) { try { localStorage.setItem(CHERRY_SETTINGS_KEY, JSON.stringify(s)); } catch (e) { /* ignore */ } }
+    function applyCherrySettings(s) {
+      try {
+        const b = document.body;
+        if (!b) return;
+        b.setAttribute("data-cherry-tabs", s.tabs ? "on" : "off");
+        b.setAttribute("data-cherry-actions", s.actions ? "on" : "off");
+        b.setAttribute("data-cherry-tick", s.tick ? "on" : "off");
+        b.style.setProperty("--cherry-radius", CHERRY_RADIUS[s.radius] || CHERRY_RADIUS.md);
+        b.style.setProperty("--cherry-accent", CHERRY_ACCENTS[s.accent] || CHERRY_ACCENTS.cherry);
+      } catch (e) { /* ignore */ }
+    }
     function SkinSection(props) {
       const t = props.t;
-      return React.createElement(
-        "div",
-        { className: "cherry-sec" },
-        React.createElement(
-          "div",
-          { className: "cherry-sec__head" },
+      const [s, setS] = React.useState(loadCherrySettings());
+      const update = function (patch) {
+        setS(function (prev) {
+          const next = Object.assign({}, prev, patch);
+          saveCherrySettings(next);
+          applyCherrySettings(next);
+          return next;
+        });
+      };
+      const seg = function (label, field, options, fmt) {
+        return React.createElement("div", { className: "cherry-set__row" },
+          React.createElement("span", { className: "cherry-set__label" }, label),
+          React.createElement("div", { className: "cherry-set__seg" },
+            options.map(function (opt) {
+              const p = {}; p[field] = opt;
+              return React.createElement("button", {
+                key: opt,
+                className: "cherry-set__opt" + (s[field] === opt ? " is-on" : ""),
+                onClick: function () { update(p); }
+              }, fmt ? fmt(opt) : opt);
+            })
+          )
+        );
+      };
+      const sw = function (label, field) {
+        return React.createElement("div", { className: "cherry-set__row" },
+          React.createElement("span", { className: "cherry-set__label" }, label),
+          React.createElement("button", {
+            className: "cherry-set__switch" + (s[field] ? " is-on" : ""),
+            role: "switch", "aria-checked": s[field] ? "true" : "false",
+            onClick: function () { const p = {}; p[field] = !s[field]; update(p); }
+          }, React.createElement("span", { className: "cherry-set__knob" }))
+        );
+      };
+      return React.createElement("div", { className: "cherry-sec" },
+        React.createElement("div", { className: "cherry-sec__head" },
           React.createElement("h2", { className: "cherry-sec__title" }, t("title")),
           React.createElement("p", { className: "cherry-sec__desc" }, t("desc"))
         ),
-        React.createElement(
-          "div",
-          { className: "cherry-swatches" },
-          React.createElement(
-            "div",
-            { className: "cherry-swatch cherry-swatch--light" },
-            React.createElement("span", { className: "cherry-swatch__canvas" }),
-            React.createElement("span", { className: "cherry-swatch__rail" }),
-            React.createElement("span", { className: "cherry-swatch__surface" }),
-            React.createElement("span", { className: "cherry-swatch__label" }, t("light"))
-          ),
-          React.createElement(
-            "div",
-            { className: "cherry-swatch cherry-swatch--dark" },
-            React.createElement("span", { className: "cherry-swatch__canvas" }),
-            React.createElement("span", { className: "cherry-swatch__rail" }),
-            React.createElement("span", { className: "cherry-swatch__surface" }),
-            React.createElement("span", { className: "cherry-swatch__label" }, t("dark"))
-          )
+        React.createElement("div", { className: "cherry-set" },
+          seg("圆角", "radius", ["sm", "md", "lg"], function (o) { return CHERRY_RADIUS_LABEL[o]; }),
+          seg("强调色", "accent", ["cherry", "coral", "rose", "indigo"], function (o) { return CHERRY_ACCENT_LABEL[o]; }),
+          sw("顶栏视图标签", "tabs"),
+          sw("消息操作按钮", "actions"),
+          sw("会话导航条", "tick")
         ),
         React.createElement("p", { className: "cherry-sec__foot" }, t("footnote"))
       );
@@ -1375,7 +1440,7 @@ body[data-cherry-skin] ._4if9eW_preview {
       viewTabTimers.push(setTimeout(function () { viewsEnumerated = false; try { enumerateViews(); } catch (e) { /* ignore */ } }, 3200));
       viewTabTimers.push(setTimeout(function () { viewsEnumerated = false; try { enumerateViews(); } catch (e) { /* ignore */ } }, 5000));
       viewTabTimers.push(setTimeout(function () { viewsEnumerated = false; try { enumerateViews(); } catch (e) { /* ignore */ } }, 8000));
-      viewTabTimers.push(setTimeout(function () { allowRemoveViews = true; try { scheduleEnumerate(); } catch (e) { /* ignore */ } }, 20000));
+      viewTabTimers.push(setTimeout(function () { allowRemoveViews = true; try { scheduleEnumerate(); } catch (e) { /* ignore */ } }, 1500));
       enumFocusHandler = function () { scheduleEnumerate(); };
       enumVisHandler = function () { if (document.visibilityState === "visible") scheduleEnumerate(); };
       try { window.addEventListener("focus", enumFocusHandler); } catch (e) { /* ignore */ }
@@ -1383,7 +1448,17 @@ body[data-cherry-skin] ._4if9eW_preview {
       viewTabTimers.push(setTimeout(renderViewTabs, 120));
       viewTabTimers.push(setTimeout(renderViewTabs, 500));
       viewTabTimers.push(setTimeout(renderViewTabs, 1200));
-      viewTabPoll = setInterval(function () { try { renderViewTabs(); } catch (e) { /* ignore */ } }, 800);
+      let __enumTick = 0;
+      viewTabPoll = setInterval(function () {
+        try { renderViewTabs(); } catch (e) { /* ignore */ }
+        try {
+          __enumTick++;
+          if (__enumTick % 4 === 0 && document.visibilityState === "visible" && !viewsEnumerated) {
+            viewsEnumerated = false;
+            enumerateViews();
+          }
+        } catch (e) { /* ignore */ }
+      }, 800);
       const collapseBtn = bar.querySelector(".cherry-tabbar__collapse");
       if (collapseBtn) {
         collapseBtn.addEventListener("click", function (e) {
@@ -1794,6 +1869,83 @@ body[data-cherry-skin] ._4if9eW_preview {
       autoRbLastW = 0;
     }
 
+    let __cherryFetchPatched = false;
+    let __cherryOrigFetch = null;
+    let __cherryReloadTimer = null;
+    let __cherryHotPoll = null;
+    let __cherryHotInit = null;
+    let __cherryHotLastSig = null;
+    function cherryMaybeReloadFromUrl(u, init) {
+      try {
+        const url = String(u || "");
+        let method = (init && init.method) ? String(init.method).toUpperCase() : "GET";
+        let body = "";
+        try { body = (init && typeof init.body === "string") ? init.body : ""; } catch (e) { body = ""; }
+        const blob = (url + " " + body).toLowerCase();
+        const isPlugin = /plugin|bundle/.test(blob);
+        if (isPlugin && method !== "GET") {
+          if (__cherryReloadTimer) return;
+          __cherryReloadTimer = setTimeout(function () {
+            __cherryReloadTimer = null;
+            try { location.reload(); } catch (e) { /* ignore */ }
+          }, 800);
+        }
+      } catch (e) { /* ignore */ }
+    }
+    function pluginInventoryService(ctx) {
+      try {
+        var r = (ctx && ctx.remote) || (ctx && ctx.services && ctx.services.remote) || null;
+        if (!r && ctx && typeof ctx.get === "function") { try { r = ctx.get("remote"); } catch (e) { r = null; } }
+        if (r && r.pluginInventory && typeof r.pluginInventory.list === "function") return r.pluginInventory;
+      } catch (e) { /* ignore */ }
+      return null;
+    }
+    function pluginInvSig(list) {
+      try {
+        var arr = (list && (list.plugins || list.bundles || list.items)) || list || [];
+        if (!arr || typeof arr.length !== "number") return null;
+        var out = [];
+        for (var i = 0; i < arr.length; i++) {
+          var p = arr[i] || {};
+          var id = p.id || p.name || p.package || p.pkg || "";
+          var en = (p.enabled === false || p.active === false || p.state === "disabled") ? 0 : 1;
+          out.push(String(id) + ":" + en);
+        }
+        out.sort();
+        return out.join(",");
+      } catch (e) { return null; }
+    }
+    function mountPluginHotReload(ctx) {
+      try {
+        if (typeof window === "undefined") return;
+        var inv = pluginInventoryService(ctx);
+        if (!inv) return;
+        __cherryHotLastSig = null;
+        var tick = function () {
+          try {
+            Promise.resolve(inv.list()).then(function (list) {
+              var sig = pluginInvSig(list);
+              if (sig === null) return;
+              if (__cherryHotLastSig !== null && sig !== __cherryHotLastSig) {
+                try { location.reload(); } catch (e) { /* ignore */ }
+                return;
+              }
+              __cherryHotLastSig = sig;
+            }).catch(function () { /* ignore */ });
+          } catch (e) { /* ignore */ }
+        };
+        __cherryHotInit = setTimeout(tick, 1200);
+        __cherryHotPoll = setInterval(tick, 2500);
+      } catch (e) { /* ignore */ }
+    }
+    function unmountPluginHotReload() {
+      if (__cherryHotPoll) { try { clearInterval(__cherryHotPoll); } catch (e) { /* ignore */ } __cherryHotPoll = null; }
+      if (__cherryHotInit) { try { clearTimeout(__cherryHotInit); } catch (e) { /* ignore */ } __cherryHotInit = null; }
+      if (__cherryFetchPatched && __cherryOrigFetch) { try { window.fetch = __cherryOrigFetch; } catch (e) { /* ignore */ } }
+      __cherryFetchPatched = false;
+      __cherryOrigFetch = null;
+      if (__cherryReloadTimer) { try { clearTimeout(__cherryReloadTimer); } catch (e) { /* ignore */ } __cherryReloadTimer = null; }
+    }
     function apply(ctx) {
       const svc = ctx || {};
       const slots = svc.slots || (svc.services && svc.services.slots) || null;
@@ -1815,6 +1967,7 @@ body[data-cherry-skin] ._4if9eW_preview {
         document.body.setAttribute(SKIN_ATTR, "");
         return function () { clearPaint(); };
       });
+      eff(function () { applyCherrySettings(loadCherrySettings()); return function () {}; });
 
       eff(function () { mountRail(); return function () { unmountRail(); }; });
       eff(function () { mountTabBar(); return function () { unmountTabBar(); }; });
@@ -1823,6 +1976,7 @@ body[data-cherry-skin] ._4if9eW_preview {
       eff(function () { mountSystemTheme(); return function () { unmountSystemTheme(); }; });
       eff(function () { mountAutoRight(); return function () { unmountAutoRight(); }; });
       eff(function () { mountMemBadge(); return function () { unmountMemBadge(); }; });
+      eff(function () { mountPluginHotReload(ctx); return function () { unmountPluginHotReload(); }; });
 
 
       if (locale && typeof locale.register === "function") {
