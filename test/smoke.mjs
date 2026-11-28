@@ -59,7 +59,8 @@ must(/\[data-chat-flow-kind="user"\]\s*\{\s*padding-right:\s*48px/.test(src), "�
 must(src.includes('content: "工作区"'), "侧栏标题文案为「工作区」");
 must(/\[data-sidebar-workspace-header\] \[class\*="sectionLabel"\][^{]*\{[^}]*font-weight:\s*400/.test(src), "侧栏标题不加粗");
 must(!/\.cherry-pins__head\s*\{[^}]*background:/.test(src), "「会话置顶」标题头不再加背景");
-must(/\.cherry-pin\.is-current\s*\{[^}]*background:\s*var\(--dsw-alias-interactive-bg-hover\)/.test(src) === false, "已移除置顶行当前会话高亮样式");
+must(/\.cherry-pin\.is-active\s*\{[^}]*background:\s*var\(--dsw-alias-interactive-bg-hover\)/.test(src), "置顶行有当前会话高亮样式 .cherry-pin.is-active");
+must(src.includes('setAttribute("aria-current"'), "置顶行当前项带 aria-current");
 must(src.includes("currentSessionKey") === false, "已移除 currentSessionKey() 当前会话识别");
 must(src.includes("__pinsDocClick") === false, "已移除置顶区当前会话点击监听");
 
@@ -71,7 +72,7 @@ must(src.includes('"data-cherry-pins"'), "置顶区有开关属性（data-cherry
 // 11b. 已去掉置顶折叠；标题改「会话置顶」；会话行行高 24px
 must(!src.includes("cherry-pins__caret"), "已去掉置顶折叠箭头");
 must(!src.includes("is-collapsed"), "已去掉折叠状态逻辑");
-must(src.includes('textContent = "置顶区"'), "置顶区标题文案为「置顶区」");
+must(src.includes('titleSpan.textContent = tx("pinned")'), "置顶区标题走 i18n（tx(\"pinned\")）");
 must(/\.cherry-pins__title\s*\{[^}]*font-weight:\s*400/.test(src), "置顶区标题不加粗");
 must(/\.cherry-pin\s*\{[^}]*height:\s*32px/.test(src) && /\.cherry-pin\s*\{[^}]*line-height:\s*22px/.test(src), "置顶会话行与普通会话行同高（32px / 行高 22px）");
 
@@ -108,7 +109,9 @@ must(/getElementById\("cherryColToggle"\)/.test(src) && /function\s+buildColTogg
 must(src.includes('"data-cherry-forced-open"') && /function\s+toggleSidebar\s*\(/.test(src), "含窄窗会话列表开关 toggleSidebar()");
 must(/::selection\s*\{[^}]*--cherry-accent/.test(src), "含选中文字配色（::selection 用强调色）");
 must(/\[class\*="time"\]\s*\{[^}]*color:\s*#63676f/.test(src), "侧栏时间戳调深");
-must(/ZH_SHIM/.test(src) && /function\s+zhShim\s*\(/.test(src), "含中英文案替换 zhShim()");
+must(/ZH_SHIM/.test(src) === false && src.includes("function zhShim") === false, "已移除强制中文文案替换 zhShim()");
+must(/const\s+L10N\s*=/.test(src) && /function\s+tx\s*\(/.test(src), "含 L10N 词典与 tx() 取词");
+must(/function\s+langTag\s*\(/.test(src), "含 langTag() 读取宿主语言");
 
 // 14. 左窄边栏图标栏实时跟随宿主面板列表（增删/重排自动重建）
 must(/function\s+railEntrySig\s*\(/.test(src), "含 railEntrySig()（面板列表指纹）");
@@ -134,15 +137,16 @@ must(/function\s+hideRailPanel\s*\(/.test(src) && /function\s+canHidePanel\s*\(/
 must(src.includes('cherryRailHidden'), "隐藏图标持久化到 localStorage cherryRailHidden");
 must(/function\s+restoreHiddenPanels\s*\(/.test(src), "含 restoreHiddenPanels()（恢复隐藏图标）");
 must(src.includes('恢复隐藏的图标'), "右键菜单含「恢复隐藏的图标」项");
-must(src.includes('"隐藏图标"'), "右键菜单含「隐藏图标」项");
+must(src.includes('tx("hideIcon")'), "右键菜单含「隐藏图标」项（i18n）");
 
 // 17. 会话区标题左边距 20px + 会话区宽度预设（官方/全屏）
 must(/\[class\*="titleRow"\]\s*\{[^}]*padding-inline-start:\s*0[^}]*padding-left:\s*0/.test(src), "titleRow 去掉额外左内边距（标题左边距 20px）");
 must(src.includes("data-cherry-conv-width"), "含 data-cherry-conv-width 属性");
 must(/convWidth:\s*o\.convWidth === "full" \? "full" : "official"/.test(src), "loadCherrySettings 规整 convWidth");
-must(/"会话区宽度"/.test(src), "设置页含「会话区宽度」分段");
+must(src.includes('seg(tx("convWidth")'), "设置页含「会话区宽度」分段（i18n）");
 must(/function\s+updateConvWidth\s*\(/.test(src), "含 updateConvWidth()");
-must(src.includes("addTick(updateConvWidth"), "updateConvWidth 注册到 tick");
+must(src.includes("addTick(updateConvWidth") === false, "空的 updateConvWidth 不再注册到 tick");
+must(/addTick\([\s\S]{0,80}ensureContentHooks/.test(src), "ensureContentHooks 注册到 tick 以便会话节点替换后重绑");
 
 // 18. 置顶区运行态：运行中的置顶会话圆点用脉冲呼吸效果
 must(src.includes("cherry-pin-orbit"), "含 cherry-pin-orbit 环绕弧线动画");
@@ -161,9 +165,9 @@ must(/list\.insertBefore\(item, list\.children\[i\]/.test(src), "只在顺序变
 must(!src.includes('content: "🍑";'), "会话标题图标不再写死 🍑");
 must(src.includes('content: var(--cherry-role-icon, "🍑")'), "会话标题用 --cherry-role-icon");
 must(src.includes('var(--cherry-role-name, "小桃子")') && src.includes('"--cherry-role-name"'), "助手标识名称可自定义（--cherry-role-name）并跟随角色图标");
-must(src.includes('"角色名称"') && src.includes("roleName: \"小桃子\""), "设置页含「角色名称」项，默认小桃子");
+must(src.includes('txt(tx("roleName")') && src.includes("roleName: \"小桃子\""), "设置页含「角色名称」项（i18n），默认小桃子");
 must(src.includes('setProperty("--cherry-role-icon"'), "applyCherrySettings 写入 --cherry-role-icon");
-must(src.includes("角色 / 品牌图标"), "设置页「角色/品牌图标」合并为一行");
+must(src.includes('tx("roleBrandIcon")'), "设置页「角色/品牌图标」合并为一行（i18n）");
   must(!src.includes('"aria-label": "思考文案"'), "思考文案自定义已移除");
 
 // 21. 顶部目录标题 → 可自定义品牌名与品牌图标
@@ -171,7 +175,7 @@ must(src.includes("brandName"), "含品牌名称设置 brandName");
 must(src.includes("brandLogo"), "含品牌图标设置 brandLogo");
 must(/function\s+applyBrand\s*\(/.test(src), "含 applyBrand()");
 must(src.includes("cherry-tab--brand"), "含品牌态样式 cherry-tab--brand");
-must(src.includes('txt("品牌名称"'), "设置页含「品牌名称」");
+must(src.includes('txt(tx("brandName")'), "设置页含「品牌名称」（i18n）");
 must(src.includes("品牌图标"), "设置页含「品牌图标」");
 must(src.includes("iconBrandRow"), "含角色/品牌图标合并行（可上传图片）");
 must(src.includes("readAsDataURL"), "品牌图标支持上传图片");
