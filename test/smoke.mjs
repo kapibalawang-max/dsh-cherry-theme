@@ -182,6 +182,11 @@ must(src.includes("readAsDataURL"), "品牌图标支持上传图片");
 must(src.includes('accept: "image/*"'), "品牌图标上传接受图片");
 must(src.includes("跟随角色图标"), "品牌图标留空跟随角色图标");
 must(src.includes('"DeepSeek Harness"'), "品牌名默认 DeepSeek Harness");
+// 顶栏这个位置只放品牌图标 + 品牌标题，不显示会话标题（2026-11-28 用户两次纠正）
+must(!src.includes("cherry-tab__session"), "顶栏不含会话标题节点");
+must(!src.includes("cherry-tab__sep"), "顶栏不含标题分隔线");
+must(!src.includes("currentTitle"), "不再读取会话标题");
+must(src.includes("if (label.textContent !== brand) label.textContent = brand;"), "顶栏标题只写品牌名");
 
 // 输出
 let failed = 0;
