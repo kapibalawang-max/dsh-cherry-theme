@@ -75,6 +75,12 @@ DSH 桌面端的 bundle 插件。把本目录接进桌面端 profile：
 2. `bundles` 列表里加入 `"dsh-cherry-theme"`；
 3. 保存后刷新窗口（或重启桌面端）生效。
 
+其它机器可直接从 GitHub 安装（本机需能访问 GitHub）：
+
+```bash
+dsh plugin --profile desktop add github:kapibalawang-max/dsh-cherry-theme
+```
+
 ## 目录结构
 
 ```
@@ -91,7 +97,7 @@ assets/             README 截图
 
 ```bash
 node --check client.js      # 语法检查
-node test/smoke.mjs         # 冒烟测试（100 项）
+node test/smoke.mjs         # 冒烟测试（114 项）
 node test/pins.test.mjs     # 置顶区单元测试（10 项）
 ```
 
