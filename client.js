@@ -256,8 +256,19 @@ body[data-cherry-skin][data-cherry-anim] div:has(> [data-rightbar-col]) {
 }
 .cherry-tab__add:hover { background: color-mix(in srgb, var(--cherry-icon) 16%, transparent); color: var(--dsw-alias-label-primary); }
 .cherry-tab--brand { background: transparent !important; box-shadow: none !important; gap: 6px; color: var(--dsw-alias-label-primary); transform: translateY(1px); }
-.cherry-tab--brand .cherry-tab__label { font-weight: 700; font-size: 13px; }
+.cherry-tab--brand { max-width: min(620px, 52vw); }
+.cherry-tab--brand .cherry-tab__label { font-weight: 700; font-size: 13px; flex: 0 1 auto; min-width: 0; }
 .cherry-tab--brand .cherry-tab__emoji { font-size: 16px; }
+.cherry-tab__sep {
+  width: 1px; height: 12px; flex: 0 0 auto; border-radius: 1px;
+  background: currentColor; opacity: 0.18; -webkit-app-region: drag;
+}
+.cherry-tab__session {
+  flex: 0 1 auto; min-width: 0; max-width: min(380px, 34vw);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--dsw-alias-label-secondary); font-size: 12px; font-weight: 500;
+  -webkit-app-region: drag;
+}
 .cherry-tabbar__right { display: flex; align-items: center; gap: 2px; -webkit-app-region: no-drag; }
 .cherry-tabbar__btn {
   width: 28px; height: 28px;
@@ -2225,10 +2236,13 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       return "";
     }
 
-    function tabTitleText() {
+    function brandText() {
       const s = __cherrySettings || {};
-      const name = String(s.brandName == null ? "" : s.brandName).trim() || "DeepSeek Harness";
-      return currentTitle() || name;
+      return String(s.brandName == null ? "" : s.brandName).trim() || "DeepSeek Harness";
+    }
+
+    function sessionText() {
+      return currentTitle();
     }
 
     function mountTabBar() {
@@ -2240,6 +2254,8 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
           '<div class="cherry-tab cherry-tab--active">' +
             '<span class="cherry-tab__emoji" aria-hidden="true"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 4.3a1 1 0 0 1 1-1h3.05a1 1 0 0 1 .78.37l.72.9a1 1 0 0 0 .78.37h5.07a1 1 0 0 1 1 1v6.05a1 1 0 0 1-1 1H2.9a1 1 0 0 1-1-1z"/></svg></span>' +
             '<span class="cherry-tab__label"></span>' +
+            '<span class="cherry-tab__sep" aria-hidden="true"></span>' +
+            '<span class="cherry-tab__session"></span>' +
           '</div>' +
           '<div class="cherry-tabbar__drag"></div>' +
           '<div class="cherry-viewtabs"></div>' +
@@ -2247,35 +2263,53 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       document.body.appendChild(bar);
       tabEl = bar;
       const label = bar.querySelector(".cherry-tab__label");
+      const chip = bar.querySelector(".cherry-tab");
+      const sessEl = bar.querySelector(".cherry-tab__session");
+      const sepEl = bar.querySelector(".cherry-tab__sep");
       const setLabel = function () {
         if (!label) return;
-        const next = tabTitleText();
-        if (label.textContent !== next) label.textContent = next;
+        const brand = brandText();
+        if (label.textContent !== brand) label.textContent = brand;
+        if (sessEl) {
+          const sess = sessionText();
+          if (sessEl.textContent !== sess) sessEl.textContent = sess;
+          const show = !!sess;
+          sessEl.style.display = show ? "" : "none";
+          if (sepEl) sepEl.style.display = show ? "" : "none";
+          const tip = show ? brand + " " + sess : brand;
+          if (chip && chip.title !== tip) chip.title = tip;
+        }
         applyBrand();
       };
       setLabel();
       /* 标题改为事件驱动（crumbs 变更观察 + 点击），加低频兜底，不再 250ms 轮询 */
-      tabLabelTickOff = addTick(setLabel, 10);
       const fastLabel = function () {
         setLabel();
-        viewTabTimers.push(setTimeout(setLabel, 60));
-        viewTabTimers.push(setTimeout(setLabel, 180));
+        [60, 180, 420].forEach(function (d) { viewTabTimers.push(setTimeout(setLabel, d)); });
       };
       tabLabelClick = function (ev) {
         const t = ev.target;
         if (!t || !t.closest) return;
-        if (t.closest('[class*="sessionRow"], [class*="projectRow"], [data-row-key], [class*="groupSection"]')) fastLabel();
+        if (t.closest('[class*="sessionRow"], [class*="projectRow"], [data-row-key], [class*="groupSection"], .cherry-pin')) fastLabel();
       };
       try { document.addEventListener("click", tabLabelClick, true); } catch (e) { /* ignore */ }
-      try {
-        const crumbs = document.querySelector('[class*="crumbs"]');
-        if (crumbs && typeof MutationObserver !== "undefined") {
+      /* 面包屑节点会随页面/会话切换被整体替换，观察器必须按节点身份重绑（否则标题停在旧会话） */
+      let crumbsEl = null;
+      const ensureCrumbsObserver = function () {
+        if (typeof MutationObserver === "undefined") return;
+        let crumbs = null;
+        try { crumbs = document.querySelector('[class*="crumbs"]'); } catch (e) { /* ignore */ }
+        if (!crumbs || crumbs === crumbsEl) return;
+        try { if (tabObserver) tabObserver.disconnect(); } catch (e) { /* ignore */ }
+        try {
           tabObserver = new MutationObserver(setLabel);
           tabObserver.observe(crumbs, { childList: true, subtree: true, characterData: true });
-        }
-      } catch (error) {
-        /* 观察标题失败不影响标签栏 */
-      }
+          crumbsEl = crumbs;
+        } catch (e) { /* 观察标题失败不影响标签栏 */ }
+      };
+      ensureCrumbsObserver();
+      /* 兜底 tick 顺带补齐观察器绑定（节点被替换后用每 6s 的兜底重新绑上） */
+      tabLabelTickOff = addTick(function () { ensureCrumbsObserver(); setLabel(); }, 10);
 
       /* 视图标签：镜像会话头里原生 [data-conversation-tabs] 的可见标签到顶栏。
          原生那一行由 CSS 隐藏（保留 DOM 供读取/点击），点顶栏胶囊时转发给对应原生 tab，
