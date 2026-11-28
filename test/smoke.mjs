@@ -101,9 +101,10 @@ must(/function\s+cleanNativeLabel\s*\(/.test(src) && src.includes("rawText"), "�
 must(/cherry-badge/.test(src), "含 cherry-badge 角标");
 must(!src.includes("enumerateViews"), "已移除 enumerateViews 枚举菜单（无闪跳）");
 must(!src.includes("data-cherry-enum"), "已移除 data-cherry-enum 全局隐藏菜单");
-must(src.includes("cherry-tabbar__collapse") && /cherry-tabbar__collapse[\s\S]{0,400}toggleSidebar\(/.test(src), "顶部折叠按钮已恢复并接 toggleSidebar()");
+must(src.includes("cherry-rail__collapse") && /cherry-rail__collapse[\s\S]{0,600}toggleSidebar\(/.test(src), "折叠/展开按钮在窄边栏并接 toggleSidebar()");
+must(!src.includes("cherry-tabbar__collapse"), "顶部折叠按钮已移除（移植到窄边栏）");
 // 13. 本轮六项修复
-must(/querySelector\("\.cherry-tabbar__collapse"\)/.test(src), "折叠按钮有点击绑定");
+must(/getElementById\("cherryColToggle"\)/.test(src) && /function\s+buildColToggle\s*\(/.test(src), "窄边栏折叠按钮挂载并有点击绑定");
 must(src.includes('"data-cherry-forced-open"') && /function\s+toggleSidebar\s*\(/.test(src), "含窄窗会话列表开关 toggleSidebar()");
 must(/::selection\s*\{[^}]*--cherry-accent/.test(src), "含选中文字配色（::selection 用强调色）");
 must(/\[class\*="time"\]\s*\{[^}]*color:\s*#63676f/.test(src), "侧栏时间戳调深");
@@ -162,6 +163,19 @@ must(src.includes('content: var(--cherry-role-icon, "🍑")'), "会话标题用 
 must(src.includes('var(--cherry-role-icon, "🍑") "   小桃子"'), "助手消息头图标跟随角色图标");
 must(src.includes('setProperty("--cherry-role-icon"'), "applyCherrySettings 写入 --cherry-role-icon");
 must(src.includes('txtPair("角色"'), "设置页合并为「角色」一行");
+
+// 21. 顶部目录标题 → 可自定义品牌名与品牌图标
+must(src.includes("brandName"), "含品牌名称设置 brandName");
+must(src.includes("brandLogo"), "含品牌图标设置 brandLogo");
+must(/function\s+applyBrand\s*\(/.test(src), "含 applyBrand()");
+must(src.includes("cherry-tab--brand"), "含品牌态样式 cherry-tab--brand");
+must(src.includes('txt("品牌名称"'), "设置页含「品牌名称」");
+must(src.includes("品牌图标"), "设置页含「品牌图标」");
+must(src.includes("brandLogoRow"), "含品牌图标行（可上传图片）");
+must(src.includes("readAsDataURL"), "品牌图标支持上传图片");
+must(src.includes('accept: "image/*"'), "品牌图标上传接受图片");
+must(src.includes("跟随角色图标"), "品牌图标留空跟随角色图标");
+must(src.includes('"DeepSeek Harness"'), "品牌名默认 DeepSeek Harness");
 
 // 输出
 let failed = 0;

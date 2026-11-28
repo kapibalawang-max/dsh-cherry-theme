@@ -120,6 +120,13 @@ body[data-cherry-skin] div:has(> [data-rightbar-col]) {
   overflow: hidden !important;
   grid-template-columns: var(--cherry-sidebar-w, 240px) minmax(0px, 1fr) 0px !important;
 }
+/* 折叠/展开瞬态过渡：仅由用户点折叠按钮触发（窗口缩放/自动收起不加类，保持实时跟手） */
+body[data-cherry-skin][data-cherry-anim] div:has(> [data-rightbar-col]) {
+  transition: grid-template-columns 240ms cubic-bezier(.4, 0, .2, 1) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-cherry-skin][data-cherry-anim] div:has(> [data-rightbar-col]) { transition: none !important; }
+}
 
 /* ================= 1b. 顶部浏览器式标签栏（外壳） ================= */
 .cherry-tabbar {
@@ -127,7 +134,7 @@ body[data-cherry-skin] div:has(> [data-rightbar-col]) {
   left: var(--cherry-rail); right: 0; top: 0; height: var(--cherry-tab-h);
   z-index: 26;
   display: flex; align-items: center; justify-content: space-between;
-  padding: 0 12px 0 64px;
+  padding: 0 12px 0 38px;
   box-sizing: border-box;
   background: var(--cherry-chrome);
   -webkit-app-region: drag;
@@ -186,6 +193,9 @@ body[data-cherry-skin] div:has(> [data-rightbar-col]) {
   font-size: 15px; line-height: 1; cursor: pointer;
 }
 .cherry-tab__add:hover { background: color-mix(in srgb, var(--cherry-icon) 16%, transparent); color: var(--dsw-alias-label-primary); }
+.cherry-tab--brand { background: transparent !important; box-shadow: none !important; gap: 6px; color: var(--dsw-alias-label-primary); transform: translateY(1px); }
+.cherry-tab--brand .cherry-tab__label { font-weight: 700; font-size: 13px; }
+.cherry-tab--brand .cherry-tab__emoji { font-size: 16px; }
 .cherry-tabbar__right { display: flex; align-items: center; gap: 2px; -webkit-app-region: no-drag; }
 .cherry-tabbar__btn {
   width: 28px; height: 28px;
@@ -194,7 +204,6 @@ body[data-cherry-skin] div:has(> [data-rightbar-col]) {
   background: transparent; color: var(--cherry-icon); cursor: pointer;
 }
 .cherry-tabbar__btn:hover { background: color-mix(in srgb, var(--cherry-icon) 16%, transparent); color: var(--dsw-alias-label-primary); }
-.cherry-tabbar__collapse { margin-right: 4px; }
 /* 会话区原来的「对话/记忆/技能…」视图行，移植到顶栏：镜像按钮，点击转派到原生标签 */
 .cherry-viewtabs {
   display: flex; align-items: center; gap: 2px; justify-content: flex-end;
@@ -377,6 +386,24 @@ body[data-cherry-skin] [data-chat-running] [class*="runningContent"]::before {
   text-align: center;
   padding: 0 4px;
 }
+.cherry-set__logo-preview {
+  flex: 0 0 28px; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 6px; background: var(--cherry-input, #f6f6f6); overflow: hidden;
+}
+.cherry-set__logo-preview img { width: 24px; height: 24px; object-fit: contain; display: block; }
+.cherry-set__logo-emoji { font-size: 16px; line-height: 1; }
+.cherry-set__logo-btn {
+  flex: 0 0 auto; height: 28px; padding: 0 8px; border-radius: 6px; cursor: pointer;
+  border: 0.5px solid var(--dsw-alias-border-l2, rgba(0,0,0,0.12));
+  background: var(--cherry-input, #f6f6f6); color: inherit; font-size: 12px;
+}
+.cherry-set__logo-btn:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(0,0,0,0.06)); }
+.cherry-set__file { display: none !important; }
+.cherry-set-group { display: flex; flex-direction: column; gap: 8px; }
+.cherry-set-group__title { font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: var(--dsw-alias-label-secondary, #666); padding-left: 2px; }
+.cherry-set-group__body { display: flex; flex-direction: column; border: 0.5px solid var(--dsw-alias-border-l2, rgba(0,0,0,0.1)); border-radius: 10px; overflow: hidden; }
+.cherry-set-group__body > .cherry-set__row { padding: 9px 12px; min-height: 42px; }
+.cherry-set-group__body > .cherry-set__row + .cherry-set__row { border-top: 0.5px solid var(--dsw-alias-border-l2, rgba(0,0,0,0.07)); }
 /* 折叠左列表后，会话面板成为最左块：补左上/左下圆角（右侧栏开着时右边保持直角拼接） */
 body[data-cherry-collapsed] [class*="centerCol"] {
   border-radius: var(--cherry-radius) 0 0 var(--cherry-radius) !important;
@@ -1057,8 +1084,10 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         if (!__tickTasks.length) stopTick();
       };
     }
+    let __cherrySettings = null;
+    const FOLDER_TAB_SVG = '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 4.3a1 1 0 0 1 1-1h3.05a1 1 0 0 1 .78.37l.72.9a1 1 0 0 0 .78.37h5.07a1 1 0 0 1 1 1v6.05a1 1 0 0 1-1 1H2.9a1 1 0 0 1-1-1z"/></svg>';
     function loadCherrySettings() {
-      const def = { radius: "md", accent: "cherry", tabs: true, actions: true, tick: true, meAvatar: true, pins: true, convWidth: "official", runIcon: "🍑", runText: "深度求索中" };
+      const def = { radius: "md", accent: "cherry", tabs: true, actions: true, tick: true, meAvatar: true, pins: true, convWidth: "official", runIcon: "🍑", runText: "深度求索中", brandName: "DeepSeek Harness", brandLogo: "" };
       try {
         const raw = localStorage.getItem(CHERRY_SETTINGS_KEY);
         if (!raw) return def;
@@ -1073,13 +1102,16 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
           pins: o.pins !== false,
           convWidth: o.convWidth === "full" ? "full" : "official",
           runIcon: (typeof o.runIcon === "string" && o.runIcon.trim()) ? o.runIcon : def.runIcon,
-          runText: (typeof o.runText === "string" && o.runText.trim()) ? o.runText : def.runText
+          runText: (typeof o.runText === "string" && o.runText.trim()) ? o.runText : def.runText,
+          brandName: (typeof o.brandName === "string" && o.brandName.trim()) ? o.brandName : def.brandName,
+          brandLogo: (typeof o.brandLogo === "string") ? o.brandLogo : def.brandLogo
         };
       } catch (e) { return def; }
     }
     function saveCherrySettings(s) { try { localStorage.setItem(CHERRY_SETTINGS_KEY, JSON.stringify(s)); } catch (e) { /* ignore */ } }
     function applyCherrySettings(s) {
       try {
+        __cherrySettings = s || __cherrySettings;
         const b = document.body;
         if (!b) return;
         b.setAttribute("data-cherry-tabs", s.tabs ? "on" : "off");
@@ -1095,6 +1127,34 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         b.style.setProperty("--cherry-role-icon", JSON.stringify(runIcon));
         setRunText(s.runText);
         updateConvWidth();
+        try { applyBrand(); } catch (e2) { /* ignore */ }
+      } catch (e) { /* ignore */ }
+    }
+
+    // 顶部「目录标题」位置改作品牌位：品牌图标（emoji 或图片链接）+ 品牌名称。
+    // 未设置（品牌名称与图标均为空）时保持原样（文件夹图标 + 当前工作区/会话标题）。
+    function applyBrand() {
+      try {
+        if (!tabEl) return;
+        const em = tabEl.querySelector(".cherry-tab__emoji");
+        const lb = tabEl.querySelector(".cherry-tab__label");
+        const tab = tabEl.querySelector(".cherry-tab");
+        if (!em || !lb) return;
+        const s = __cherrySettings || {};
+        let logo = String(s.brandLogo == null ? "" : s.brandLogo).trim();
+        if (!logo) logo = String(s.runIcon == null ? "" : s.runIcon).trim() || "🍑"; // 品牌图标留空 → 跟随角色图标
+        const name = String(s.brandName == null ? "" : s.brandName).trim() || "DeepSeek Harness";
+        em.innerHTML = "";
+        if (/^(https?:\/\/|data:image\/)/i.test(logo)) {
+          const img = document.createElement("img");
+          img.alt = ""; img.src = logo;
+          img.style.cssText = "width:16px;height:16px;object-fit:contain;display:block;border-radius:4px";
+          em.appendChild(img);
+        } else {
+          em.textContent = logo;
+        }
+        lb.textContent = name;
+        if (tab) tab.classList.add("cherry-tab--brand");
       } catch (e) { /* ignore */ }
     }
 
@@ -1159,6 +1219,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
     function SkinSection(props) {
       const t = props.t;
       const [s, setS] = React.useState(loadCherrySettings());
+      const logoFileRef = React.useRef(null);
       const update = function (patch) {
         setS(function (prev) {
           const next = Object.assign({}, prev, patch);
@@ -1166,6 +1227,14 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
           applyCherrySettings(next);
           return next;
         });
+      };
+      const onPickLogo = function (ev) {
+        const f = ev.target.files && ev.target.files[0];
+        try { ev.target.value = ""; } catch (e) { /* ignore */ }
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = function () { const p = {}; p.brandLogo = String(reader.result || ""); update(p); };
+        reader.readAsDataURL(f);
       };
       const seg = function (label, field, options, fmt) {
         return React.createElement("div", { className: "cherry-set__row" },
@@ -1222,22 +1291,63 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
           )
         );
       };
+      const brandLogoRow = function () {
+        const logo = s.brandLogo == null ? "" : s.brandLogo;
+        const isImg = /^(https?:\/\/|data:image\/)/i.test(logo);
+        const fallbackEmoji = (s.runIcon && String(s.runIcon).trim()) || "🍑";
+        return React.createElement("div", { className: "cherry-set__row" },
+          React.createElement("span", { className: "cherry-set__label" }, "品牌图标"),
+          React.createElement("div", { className: "cherry-set__pair" },
+            React.createElement("span", { className: "cherry-set__logo-preview", title: "预览" },
+              isImg ? React.createElement("img", { src: logo, alt: "" })
+                    : React.createElement("span", { className: "cherry-set__logo-emoji" }, logo || fallbackEmoji)
+            ),
+            React.createElement("input", {
+              className: "cherry-set__input", type: "text",
+              value: logo, placeholder: fallbackEmoji,
+              title: "可填 emoji / 图片链接，或点右侧「上传」；留空则跟随角色图标",
+              "aria-label": "品牌图标",
+              onChange: function (e) { const p = {}; p.brandLogo = e.target.value; update(p); }
+            }),
+            React.createElement("button", {
+              className: "cherry-set__logo-btn", type: "button", title: "上传图片",
+              onClick: function () { if (logoFileRef.current) logoFileRef.current.click(); }
+            }, "上传"),
+            logo ? React.createElement("button", {
+              className: "cherry-set__logo-btn", type: "button", title: "清除（恢复跟随角色图标）",
+              onClick: function () { const p = {}; p.brandLogo = ""; update(p); }
+            }, "清除") : null
+          )
+        );
+      };
+      const group = function (title, rows) {
+        return React.createElement("div", { className: "cherry-set-group" },
+          React.createElement("div", { className: "cherry-set-group__title" }, title),
+          React.createElement("div", { className: "cherry-set-group__body" }, rows)
+        );
+      };
       return React.createElement("div", { className: "cherry-sec" },
         React.createElement("div", { className: "cherry-sec__head" },
-          React.createElement("h2", { className: "cherry-sec__title" }, t("title")),
-          React.createElement("p", { className: "cherry-sec__desc" }, t("desc"))
+          React.createElement("h2", { className: "cherry-sec__title" }, t("title"))
         ),
-        React.createElement("div", { className: "cherry-set" },
+        group("外观", [
           seg("圆角", "radius", ["sm", "md", "lg"], function (o) { return CHERRY_RADIUS_LABEL[o]; }),
           seg("强调色", "accent", ["cherry", "coral", "rose", "indigo"], function (o) { return CHERRY_ACCENT_LABEL[o]; }),
-          seg("会话区宽度", "convWidth", ["official", "full"], function (o) { return o === "full" ? "全屏" : "官方"; }),
+          seg("会话区宽度", "convWidth", ["official", "full"], function (o) { return o === "full" ? "全屏" : "官方"; })
+        ]),
+        group("品牌与角色", [
           txtPair("角色", "runIcon", "🍑", "runText", "深度求索中"),
+          txt("品牌名称", "brandName", "DeepSeek Harness"),
+          brandLogoRow(),
+          React.createElement("input", { ref: logoFileRef, type: "file", accept: "image/*", className: "cherry-set__file", onChange: onPickLogo })
+        ]),
+        group("界面元素", [
           sw("顶栏视图标签", "tabs"),
           sw("消息操作按钮", "actions"),
-          sw("我的头像", "meAvatar"),
           sw("会话导航条", "tick"),
+          sw("我的头像", "meAvatar"),
           sw("置顶区", "pins")
-        ),
+        ]),
         React.createElement("p", { className: "cherry-sec__foot" }, t("footnote"))
       );
     }
@@ -1600,14 +1710,27 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       const b = document.body;
       const forced = b.hasAttribute("data-cherry-forced-open");
       const hidden = b.hasAttribute("data-cherry-collapsed") || b.hasAttribute("data-cherry-auto-collapsed");
-      // 只在「会话列表不在正常显示态」时才露出这个开关（窄屏收起时用来拉出来，或强制展开时用来收起）；
-      // 宽屏正常显示时隐藏，保持窄边栏和原版一致。
-      const show = forced || hidden;
-      btn.style.display = show ? "" : "none";
-      btn.setAttribute("aria-pressed", forced ? "true" : "false");
-      btn.classList.remove("is-active");
+      const expanded = forced || !hidden;
+      // 常显：放在窄边栏底部，随时可折叠/展开会话列表
+      btn.style.display = "";
+      btn.setAttribute("aria-pressed", expanded ? "true" : "false");
+      btn.title = expanded ? "折叠会话列表" : "展开会话列表";
+      btn.setAttribute("aria-label", expanded ? "折叠会话列表" : "展开会话列表");
+    }
+    let cherryAnimTimer = null;
+    function flashLayoutAnim() {
+      try {
+        const b = document.body;
+        if (cherryAnimTimer) clearTimeout(cherryAnimTimer);
+        b.setAttribute("data-cherry-anim", "");
+        cherryAnimTimer = setTimeout(function () {
+          b.removeAttribute("data-cherry-anim");
+          cherryAnimTimer = null;
+        }, 320);
+      } catch (e) { /* ignore */ }
     }
     function toggleSidebar() {
+      flashLayoutAnim();
       const b = document.body;
       const forced = b.hasAttribute("data-cherry-forced-open");
       const hidden = b.hasAttribute("data-cherry-collapsed") || b.hasAttribute("data-cherry-auto-collapsed");
@@ -1634,11 +1757,30 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       try { placeResizer(); } catch (e) { /* ignore */ }
     }
 
+    // 折叠/展开会话列表按钮（移植到窄边栏底部，常显）
+    function buildColToggle() {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "cherryColToggle";
+      btn.className = "cherry-rail__btn cherry-rail__collapse";
+      btn.title = "折叠/展开会话列表";
+      btn.setAttribute("aria-label", "折叠/展开会话列表");
+      btn.innerHTML = svg(ICON.layout, 18);
+      btn.addEventListener("click", function (e) {
+        e.preventDefault(); e.stopPropagation();
+        try { toggleSidebar(); } catch (err) { /* ignore */ }
+      });
+      return btn;
+    }
+
     function buildRail() {
       if (!railEl) return false;
       const entries = orderedEntries();
       if (!entries.length) return false;
       railEl.innerHTML = "";
+
+      // 最上面：折叠/展开会话列表
+      railEl.appendChild(buildColToggle());
 
       // 第一个：新会话
       const ns = document.createElement("button");
@@ -1893,7 +2035,6 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       bar.className = "cherry-tabbar";
       bar.innerHTML =
         '<div class="cherry-tabbar__tabs">' +
-          '<button type="button" class="cherry-tabbar__btn cherry-tabbar__collapse" aria-label="\u6298\u53E0/\u5C55\u5F00\u4F1A\u8BDD\u5217\u8868">' + svg(ICON.layout, 16) + '</button>' +
           '<div class="cherry-tab cherry-tab--active">' +
             '<span class="cherry-tab__emoji" aria-hidden="true"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 4.3a1 1 0 0 1 1-1h3.05a1 1 0 0 1 .78.37l.72.9a1 1 0 0 0 .78.37h5.07a1 1 0 0 1 1 1v6.05a1 1 0 0 1-1 1H2.9a1 1 0 0 1-1-1z"/></svg></span>' +
             '<span class="cherry-tab__label"></span>' +
@@ -1903,16 +2044,13 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         '</div>';
       document.body.appendChild(bar);
       tabEl = bar;
-      const collapseBtn = bar.querySelector(".cherry-tabbar__collapse");
-      if (collapseBtn) {
-        collapseBtn.addEventListener("click", function (e) {
-          e.preventDefault(); e.stopPropagation();
-          try { toggleSidebar(); } catch (err) { /* ignore */ }
-        });
-      }
       const label = bar.querySelector(".cherry-tab__label");
       const setLabel = function () {
-        if (label) label.textContent = currentTitle();
+        if (!label) return;
+        const s = __cherrySettings || {};
+        const name = String(s.brandName == null ? "" : s.brandName).trim();
+        label.textContent = name || "DeepSeek Harness";
+        applyBrand();
       };
       setLabel();
       /* 标题改为事件驱动（crumbs 变更观察 + 点击），加低频兜底，不再 250ms 轮询 */
