@@ -304,25 +304,85 @@ body[data-cherry-skin] [data-rightbar-col] {
 /* 浮层右侧栏整体下移，避开自建顶栏，露出自身的「分屏 / 全屏 / 收起」按钮；
    全屏态保持宿主原始的整窗铺满 */
 body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) {
-  top: calc(var(--cherry-tab-h) + var(--cherry-gap)) !important;
-  bottom: var(--cherry-gap) !important;
-  right: var(--cherry-gap) !important;
+  /* 抽屉式右侧栏：贴着窗口右侧、上下与窗口齐高，从右往左滑入 */
+  top: var(--cherry-tab-h) !important;
+  bottom: 0 !important;
+  right: 0 !important;
   left: auto !important;
+  background: var(--cherry-content) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+  transform: translateX(100%);
+  transition: transform 260ms cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
+  pointer-events: none;
+}
+body[data-cherry-skin][data-cherry-rb-open] [data-rightbar-col] [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) {
+  transform: translateX(0);
+  pointer-events: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) {
+    transition: none !important;
+  }
 }
 /* 右侧栏展开＝浮在所有内容之上：不挤占中间会话宽度；宽度拖拽/全屏仍走宿主原生 */
+/* 宿主内层的 dock/float 容器不再单独画边框底色，统一由上面的浮层外框承担（避免内圆外方） */
 body[data-cherry-skin] [data-rightbar-col] [data-dockkit-host="dock"],
 body[data-cherry-skin] [data-rightbar-col] [data-dockkit-host="float"] {
-  background: var(--cherry-content) !important;
-  border: 0.5px solid var(--cherry-divider) !important;
-  border-radius: var(--cherry-radius) !important;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.25), 0 2px 8px rgba(0,0,0,0.14) !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
 }
-/* 右侧栏内部的面板/分栏随外框裁成圆角 */
+/* 全屏态：铺满整窗、方角；给实底，避免因内层透明而透出底层内容 */
+body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel="fullscreen"] {
+  background: var(--cherry-content) !important;
+}
+body[data-cherry-skin][data-ds-dark-theme] [data-rightbar-col] [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) {
+  box-shadow: none !important;
+}
+
+/* 右侧栏页签标题：去掉宿主尾部渐隐遮罩（mask），保证「开始 / Start」等标题完整显示不被淡出裁掉 */
+body[data-cherry-skin] [data-rightbar-col] [class*="tabTitle"] {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+/* 展开/收起用 transform 滑入滑出（见上方抽屉规则）；始终保持 flex 布局，收起时靠 translateX(100%) 移出窗口右侧 */
+body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel] { display: flex !important; }
+/* 内部面板/分栏不再各自圆角，统一由外层浮层圆角裁剪，保证只有一套圆角 */
 body[data-cherry-skin] [data-rightbar-col] [data-dockkit-pane],
 body[data-cherry-skin] [data-rightbar-col] [data-dockkit-column],
 body[data-cherry-skin] [data-dockkit-host="dock"] {
-  border-radius: 8px !important;
+  border-radius: 0 !important;
   overflow: hidden !important;
+}
+/* 右侧栏抽屉左缘的拖拽手柄（自由调节宽度） */
+.cherry-rb-resizer {
+  position: fixed;
+  width: 8px;
+  margin-left: -4px;
+  z-index: 60;
+  cursor: col-resize;
+  background: transparent;
+  display: none;
+}
+.cherry-rb-resizer:hover,
+.cherry-rb-resizer:focus-visible {
+  background: color-mix(in srgb, var(--cherry-accent) 20%, transparent);
+  outline: none;
+}
+/* 右侧栏抽屉展开时，把中间内容整体左让出抽屉宽度，避免输入框/发送键被抽屉盖住（随抽屉滑入同步过渡） */
+body[data-cherry-skin] [class*="centerCol"] {
+  transition: padding-right 260ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+body[data-cherry-skin][data-cherry-rb-open] [class*="centerCol"] {
+  padding-right: var(--cherry-rb-pad, 0px) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-cherry-skin] [class*="centerCol"] { transition: none !important; }
 }
 /* 会话区滚动条隐藏（滚动能力保留；不影响右侧栏/左侧栏） */
 body[data-cherry-skin] [class*="scrollBody"] {
@@ -386,6 +446,14 @@ body[data-cherry-skin] [data-chat-running] [class*="runningContent"]::before {
   text-align: center;
   padding: 0 4px;
 }
+.cherry-set__divider {
+  flex: 0 0 auto;
+  width: 0.5px;
+  height: 20px;
+  background: var(--dsw-alias-border-l2, rgba(0,0,0,0.12));
+  margin: 0 2px;
+}
+.cherry-set__pair .cherry-set__input { min-width: 0; }
 .cherry-set__logo-preview {
   flex: 0 0 28px; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
   border-radius: 6px; background: var(--cherry-input, #f6f6f6); overflow: hidden;
@@ -727,15 +795,16 @@ body[data-cherry-skin] [data-message-bubble] {
 body[data-cherry-skin] [class*="actions"][data-clock] { color: var(--dsw-alias-label-secondary) !important; }
 
 /* ================= 7b. 助手消息：头像 + 名字 ================= */
-body[data-cherry-skin] [data-chat-flow-kind="assistant-step"][data-cherry-head]::before {
-  content: var(--cherry-role-icon, "🍑") "   小桃子";
-  display: block;
-  margin: 8px 0 8px;
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 600;
-  color: var(--dsw-alias-label-primary);
+/* 助手回复的「🍑 小桃子」标识：放到本轮「已完成 / 用时」这一行的前面 */
+body[data-cherry-skin] [data-cherry-done]::before {
+  content: var(--cherry-role-icon, "🍑") " " var(--cherry-role-name, "小桃子");
+  margin-right: 6px;
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
   letter-spacing: 0.2px;
+  white-space: pre;
+  flex: none;
 }
 
 /* ================= 7c. 用户消息：右侧强调色正圆头像 ================= */
@@ -1055,7 +1124,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
     /* ---------- 布局魔法数集中定义 ---------- */
     const SIDEBAR_MIN = 200;
     const SIDEBAR_MAX = 480;
-    const RIGHTBAR_DEFAULT_WIDTH = 300;
+    const RIGHTBAR_DEFAULT_WIDTH = 360;
 
     /* ---------- 单一调度器：把原先 6 个常驻定时器合并成一个 600ms 心跳 ---------- */
     const __tickTasks = [];
@@ -1087,7 +1156,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
     let __cherrySettings = null;
     const FOLDER_TAB_SVG = '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 4.3a1 1 0 0 1 1-1h3.05a1 1 0 0 1 .78.37l.72.9a1 1 0 0 0 .78.37h5.07a1 1 0 0 1 1 1v6.05a1 1 0 0 1-1 1H2.9a1 1 0 0 1-1-1z"/></svg>';
     function loadCherrySettings() {
-      const def = { radius: "md", accent: "cherry", tabs: true, actions: true, tick: true, meAvatar: true, pins: true, convWidth: "official", runIcon: "🍑", runText: "深度求索中", brandName: "DeepSeek Harness", brandLogo: "" };
+      const def = { radius: "md", accent: "cherry", tabs: true, actions: true, tick: true, meAvatar: true, pins: true, convWidth: "official", runIcon: "🍑", runText: "深度求索中", brandName: "DeepSeek Harness", brandLogo: "", roleName: "小桃子" };
       try {
         const raw = localStorage.getItem(CHERRY_SETTINGS_KEY);
         if (!raw) return def;
@@ -1104,7 +1173,8 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
           runIcon: (typeof o.runIcon === "string" && o.runIcon.trim()) ? o.runIcon : def.runIcon,
           runText: (typeof o.runText === "string" && o.runText.trim()) ? o.runText : def.runText,
           brandName: (typeof o.brandName === "string" && o.brandName.trim()) ? o.brandName : def.brandName,
-          brandLogo: (typeof o.brandLogo === "string") ? o.brandLogo : def.brandLogo
+          brandLogo: (typeof o.brandLogo === "string") ? o.brandLogo : def.brandLogo,
+          roleName: (typeof o.roleName === "string" && o.roleName.trim()) ? o.roleName : def.roleName
         };
       } catch (e) { return def; }
     }
@@ -1125,7 +1195,9 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         const runIcon = String(s.runIcon == null ? "" : s.runIcon).replace(/["\\]/g, "").trim() || "🍑";
         b.style.setProperty("--cherry-run-icon", JSON.stringify(runIcon));
         b.style.setProperty("--cherry-role-icon", JSON.stringify(runIcon));
-        setRunText(s.runText);
+        const roleName = String(s.roleName == null ? "" : s.roleName).replace(/["\\]/g, "").trim() || "小桃子";
+        b.style.setProperty("--cherry-role-name", JSON.stringify(roleName));
+        setRunText(RUN_TEXT_BASE); // 思考文案已取消自定义，始终用默认「深度求索中」（图标仍可自定义）
         updateConvWidth();
         try { applyBrand(); } catch (e2) { /* ignore */ }
       } catch (e) { /* ignore */ }
@@ -1203,6 +1275,17 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         }
         __runTextApplied = desired !== RUN_TEXT_BASE ? desired : null;
       } catch (e) { /* ignore */ }
+      try { markDoneLabels(); } catch (e2) { /* ignore */ }
+    }
+    // 把「🍑 小桃子」标识挂到本轮「已完成/用时」按钮前（每个 turn-process 一个）
+    function markDoneLabels() {
+      const procs = document.querySelectorAll('[data-chat-flow-kind="turn-process"]');
+      const cur = document.querySelectorAll("[data-cherry-done]");
+      for (let i = 0; i < cur.length; i++) cur[i].removeAttribute("data-cherry-done");
+      for (let i = 0; i < procs.length; i++) {
+        const btn = procs[i].querySelector("button");
+        if (btn) btn.setAttribute("data-cherry-done", "1");
+      }
     }
     function scheduleRunText() {
       if (__runTextRaf) return;
@@ -1272,40 +1355,29 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
           })
         );
       };
-      const txtPair = function (label, iconField, iconPh, textField, textPh) {
-        return React.createElement("div", { className: "cherry-set__row" },
-          React.createElement("span", { className: "cherry-set__label" }, label),
-          React.createElement("div", { className: "cherry-set__pair" },
-            React.createElement("input", {
-              className: "cherry-set__input cherry-set__input--icon", type: "text",
-              value: s[iconField] == null ? "" : s[iconField],
-              placeholder: iconPh || "", title: "角色图标（会话标题、思考提示、小桃子共用）", "aria-label": "角色图标",
-              onChange: function (e) { const p = {}; p[iconField] = e.target.value; update(p); }
-            }),
-            React.createElement("input", {
-              className: "cherry-set__input", type: "text",
-              value: s[textField] == null ? "" : s[textField],
-              placeholder: textPh || "", title: "文案", "aria-label": "思考文案",
-              onChange: function (e) { const p = {}; p[textField] = e.target.value; update(p); }
-            })
-          )
-        );
-      };
-      const brandLogoRow = function () {
+      const iconBrandRow = function () {
         const logo = s.brandLogo == null ? "" : s.brandLogo;
         const isImg = /^(https?:\/\/|data:image\/)/i.test(logo);
         const fallbackEmoji = (s.runIcon && String(s.runIcon).trim()) || "🍑";
         return React.createElement("div", { className: "cherry-set__row" },
-          React.createElement("span", { className: "cherry-set__label" }, "品牌图标"),
+          React.createElement("span", { className: "cherry-set__label" }, "角色 / 品牌图标"),
           React.createElement("div", { className: "cherry-set__pair" },
-            React.createElement("span", { className: "cherry-set__logo-preview", title: "预览" },
+            React.createElement("input", {
+              className: "cherry-set__input cherry-set__input--icon", type: "text",
+              value: s.runIcon == null ? "" : s.runIcon,
+              placeholder: "🍑", title: "角色图标（会话标题、思考提示、小桃子共用）",
+              "aria-label": "角色图标",
+              onChange: function (e) { const p = {}; p.runIcon = e.target.value; update(p); }
+            }),
+            React.createElement("span", { className: "cherry-set__divider", "aria-hidden": "true" }),
+            React.createElement("span", { className: "cherry-set__logo-preview", title: "品牌图标预览" },
               isImg ? React.createElement("img", { src: logo, alt: "" })
                     : React.createElement("span", { className: "cherry-set__logo-emoji" }, logo || fallbackEmoji)
             ),
             React.createElement("input", {
               className: "cherry-set__input", type: "text",
               value: logo, placeholder: fallbackEmoji,
-              title: "可填 emoji / 图片链接，或点右侧「上传」；留空则跟随角色图标",
+              title: "品牌图标：可填 emoji / 图片链接，或点「上传」；留空则跟随角色图标",
               "aria-label": "品牌图标",
               onChange: function (e) { const p = {}; p.brandLogo = e.target.value; update(p); }
             }),
@@ -1336,9 +1408,9 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
           seg("会话区宽度", "convWidth", ["official", "full"], function (o) { return o === "full" ? "全屏" : "官方"; })
         ]),
         group("品牌与角色", [
-          txtPair("角色", "runIcon", "🍑", "runText", "深度求索中"),
+          iconBrandRow(),
+          txt("角色名称", "roleName", "小桃子"),
           txt("品牌名称", "brandName", "DeepSeek Harness"),
-          brandLogoRow(),
           React.createElement("input", { ref: logoFileRef, type: "file", accept: "image/*", className: "cherry-set__file", onChange: onPickLogo })
         ]),
         group("界面元素", [
@@ -2290,11 +2362,9 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         const turn = el.getAttribute("data-chat-turn") || "";
         if ((el.textContent || "").trim()) lastByTurn[turn] = el;
       }
-      const marked = document.querySelectorAll("[data-cherry-head]");
-      for (let i = 0; i < marked.length; i++) marked[i].removeAttribute("data-cherry-head");
-      for (const k in lastByTurn) {
-        if (lastByTurn[k]) lastByTurn[k].setAttribute("data-cherry-head", "1");
-      }
+      const cleared = document.querySelectorAll("[data-cherry-head],[data-cherry-done]");
+      for (let i = 0; i < cleared.length; i++) { cleared[i].removeAttribute("data-cherry-head"); cleared[i].removeAttribute("data-cherry-done"); }
+      markDoneLabels();
       enhanceActions();
     }
 
@@ -2421,10 +2491,10 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       const m = inline.match(/minmax\(\s*0px\s*,\s*([\d.]+)px\s*\)\s*$/);
       if (m) { const n = parseFloat(m[1]); if (isFinite(n)) val = Math.max(0, Math.round(n)); }
       if (frame.hasAttribute("data-rightbar-collapsed")) val = 0;
-      if (val <= 0) rbUserAdjusted = false;
       document.body.style.setProperty("--cherry-rb-w", val + "px");
       if (val > 0) document.body.setAttribute("data-cherry-rb-open", "");
       else document.body.removeAttribute("data-cherry-rb-open");
+      try { const p = rbPanelEl(); const pw = p ? p.getBoundingClientRect().width : 0; document.body.style.setProperty("--cherry-rb-pad", (val > 0 && pw >= 20 ? Math.round(pw) : 0) + "px"); } catch (e) { /* ignore */ }
     }
     function syncAutoCollapse() {
       try {
@@ -2619,15 +2689,122 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         }
       } catch (err) { /* ignore */ }
     }
+    function onRbToggleClick(e) {
+      try {
+        const t = e.target;
+        const btn = t && t.closest ? t.closest('button[aria-label]') : null;
+        const al = btn ? btn.getAttribute("aria-label") || "" : "";
+        if (al && /right sidebar|右侧边栏|右侧栏|fullscreen/i.test(al)) {
+          [0, 60, 160, 320].forEach(function (ms) { setTimeout(function () { try { syncRightbarWidth(); } catch (err) { /* ignore */ } }, ms); });
+          // 抽屉展开：有保存的宽度用保存值；否则首次默认 360 宽
+          if (/open right sidebar|展开右侧|打开右侧/i.test(al)) {
+            [0, 80, 240, 400].forEach(function (ms) { setTimeout(function () { try {
+              if (rbResizeSaved) { applyRbWidth(rbResizeSaved); rbUserAdjusted = true; }
+              else if (!rbUserAdjusted) { applyDefaultRightWidth(); }
+              syncRightbarWidth();
+            } catch (err) { /* ignore */ } }, ms); });
+          }
+        }
+      } catch (err) { /* ignore */ }
+    }
+    /* ---------- 右侧栏宽度拖拽手柄（抽屉左缘，自由调节宽度） ---------- */
+    let rbResizerEl = null;
+    let rbResizeSaved = 0;
+    let rbResizerTickOff = null;
+    function rbPanelEl() {
+      return document.querySelector('[data-rightbar-col] [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"])');
+    }
+    function applyRbWidth(w) {
+      const p = rbPanelEl();
+      if (!p) return;
+      p.style.setProperty("--dsh-sidebar-right-panel-width", Math.round(w) + "px");
+    }
+    function rbPanelWidth() {
+      const p = rbPanelEl();
+      return p ? p.getBoundingClientRect().width : 0;
+    }
+    function placeRbResizer() {
+      const p = rbPanelEl();
+      const open = document.body.hasAttribute("data-cherry-rb-open");
+      let w = 0;
+      if (p) {
+        const r = p.getBoundingClientRect();
+        if (open && r.width >= 20) {
+          w = r.width;
+          if (rbResizerEl) {
+            rbResizerEl.style.display = "block";
+            rbResizerEl.style.left = (r.left - 3) + "px";
+            rbResizerEl.style.top = r.top + "px";
+            rbResizerEl.style.height = r.height + "px";
+          }
+        }
+      }
+      if (rbResizerEl && !w) rbResizerEl.style.display = "none";
+      try { document.body.style.setProperty("--cherry-rb-pad", Math.round(w) + "px"); } catch (e) { /* ignore */ }
+    }
+    function mountRbResizer() {
+      if (rbResizerEl || !document.body) return;
+      try { const s0 = parseFloat(localStorage.getItem("cherryRbW") || ""); if (s0 > 0) rbResizeSaved = s0; } catch (e) { /* ignore */ }
+      const el = document.createElement("div");
+      el.className = "cherry-rb-resizer";
+      el.tabIndex = 0;
+      el.setAttribute("role", "separator");
+      el.setAttribute("aria-orientation", "vertical");
+      el.setAttribute("aria-label", "调整右侧栏宽度");
+      el.addEventListener("keydown", function (e) {
+        let cur = rbPanelWidth(); let nw = cur;
+        if (e.key === "ArrowLeft") nw = cur + 16; else if (e.key === "ArrowRight") nw = cur - 16; else return;
+        e.preventDefault();
+        nw = Math.max(280, Math.min(Math.min(760, window.innerWidth * 0.72), nw));
+        applyRbWidth(nw); rbUserAdjusted = true; rbResizeSaved = Math.round(nw);
+        try { localStorage.setItem("cherryRbW", String(Math.round(nw))); } catch (err) { /* ignore */ }
+        placeRbResizer();
+      });
+      el.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        const startX = e.clientX; const startW = rbPanelWidth();
+        try { el.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+        const move = function (ev) {
+          let w = startW + (startX - ev.clientX);
+          w = Math.max(280, Math.min(Math.min(760, window.innerWidth * 0.72), w));
+          applyRbWidth(w); rbUserAdjusted = true; placeRbResizer();
+        };
+        const up = function () {
+          document.removeEventListener("pointermove", move);
+          document.removeEventListener("pointerup", up);
+          rbResizeSaved = Math.round(rbPanelWidth());
+          try { localStorage.setItem("cherryRbW", String(rbResizeSaved)); } catch (err) { /* ignore */ }
+          placeRbResizer();
+        };
+        document.addEventListener("pointermove", move);
+        document.addEventListener("pointerup", up);
+      });
+      document.body.appendChild(el);
+      rbResizerEl = el;
+      placeRbResizer();
+      rbResizerTickOff = addTick(placeRbResizer, 1);
+      try { window.addEventListener("resize", placeRbResizer); } catch (e) { /* ignore */ }
+    }
+    function unmountRbResizer() {
+      if (rbResizerTickOff) { try { rbResizerTickOff(); } catch (e) { /* ignore */ } rbResizerTickOff = null; }
+      try { window.removeEventListener("resize", placeRbResizer); } catch (e) { /* ignore */ }
+      if (rbResizerEl && rbResizerEl.parentNode) rbResizerEl.parentNode.removeChild(rbResizerEl);
+      rbResizerEl = null;
+    }
     function mountAutoRight() {
       if (typeof window === "undefined") return;
       /* 按用户要求：不再强制右侧栏宽度（展开后恢复宿主默认），也不再监听窗口宽度自动开合；
          只保留「用户手动拖过」标记探针。 */
       try { document.addEventListener("pointerdown", onRbHandlePointerDown, true); } catch (e) { /* ignore */ }
+      try { document.addEventListener("click", onRbToggleClick, true); } catch (e) { /* ignore */ }
+      [0, 120, 400, 800].forEach(function (ms) { setTimeout(function () { try { syncRightbarWidth(); } catch (e) { /* ignore */ } }, ms); });
+      try { mountRbResizer(); } catch (e) { /* ignore */ }
     }
     function unmountAutoRight() {
       try { document.removeEventListener("pointerdown", onRbHandlePointerDown, true); } catch (e) { /* ignore */ }
+      try { document.removeEventListener("click", onRbToggleClick, true); } catch (e) { /* ignore */ }
       try { if (rbOpenObserver) { rbOpenObserver.disconnect(); rbOpenObserver = null; } } catch (e) { /* ignore */ }
+      try { unmountRbResizer(); } catch (e) { /* ignore */ }
     }
 
     let __cherryHotPoll = null;

@@ -160,9 +160,11 @@ must(/list\.insertBefore\(item, list\.children\[i\]/.test(src), "只在顺序变
 // 20. 角色图标统一：会话标题 / 助手消息头 / 思考提示共用一个自定义图标
 must(!src.includes('content: "🍑";'), "会话标题图标不再写死 🍑");
 must(src.includes('content: var(--cherry-role-icon, "🍑")'), "会话标题用 --cherry-role-icon");
-must(src.includes('var(--cherry-role-icon, "🍑") "   小桃子"'), "助手消息头图标跟随角色图标");
+must(src.includes('var(--cherry-role-name, "小桃子")') && src.includes('"--cherry-role-name"'), "助手标识名称可自定义（--cherry-role-name）并跟随角色图标");
+must(src.includes('"角色名称"') && src.includes("roleName: \"小桃子\""), "设置页含「角色名称」项，默认小桃子");
 must(src.includes('setProperty("--cherry-role-icon"'), "applyCherrySettings 写入 --cherry-role-icon");
-must(src.includes('txtPair("角色"'), "设置页合并为「角色」一行");
+must(src.includes("角色 / 品牌图标"), "设置页「角色/品牌图标」合并为一行");
+  must(!src.includes('"aria-label": "思考文案"'), "思考文案自定义已移除");
 
 // 21. 顶部目录标题 → 可自定义品牌名与品牌图标
 must(src.includes("brandName"), "含品牌名称设置 brandName");
@@ -171,7 +173,7 @@ must(/function\s+applyBrand\s*\(/.test(src), "含 applyBrand()");
 must(src.includes("cherry-tab--brand"), "含品牌态样式 cherry-tab--brand");
 must(src.includes('txt("品牌名称"'), "设置页含「品牌名称」");
 must(src.includes("品牌图标"), "设置页含「品牌图标」");
-must(src.includes("brandLogoRow"), "含品牌图标行（可上传图片）");
+must(src.includes("iconBrandRow"), "含角色/品牌图标合并行（可上传图片）");
 must(src.includes("readAsDataURL"), "品牌图标支持上传图片");
 must(src.includes('accept: "image/*"'), "品牌图标上传接受图片");
 must(src.includes("跟随角色图标"), "品牌图标留空跟随角色图标");
