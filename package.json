@@ -1,9 +1,27 @@
 {
   "name": "dsh-cherry-theme",
   "version": "0.1.0",
-  "private": true,
+  "private": false,
   "type": "module",
-  "description": "Cherry Studio inspired skin for DeepSeek Harness (light + dark)",
+  "description": "Cherry Studio inspired skin plugin for DeepSeek Harness (light + dark)",
+  "license": "MIT",
+  "author": "kapibalawang-max",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kapibalawang-max/dsh-cherry-theme.git"
+  },
+  "homepage": "https://github.com/kapibalawang-max/dsh-cherry-theme",
+  "bugs": {
+    "url": "https://github.com/kapibalawang-max/dsh-cherry-theme/issues"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "skin",
+    "theme",
+    "cherry"
+  ],
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -15,7 +33,8 @@
     "client.js",
     "cordis.patch.yml",
     "locale",
-    "icon.svg"
+    "icon.svg",
+    "LICENSE"
   ],
   "dsh": {
     "bundle": {
