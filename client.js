@@ -369,9 +369,11 @@ body[data-cherry-skin] [data-dockkit-host="dock"] {
   background: transparent;
   display: none;
 }
+/* 拖宽手柄：完全隐形，只保留可拖拽的鼠标指针，不显示任何线条/底色 */
 .cherry-rb-resizer:hover,
+.cherry-rb-resizer:focus,
 .cherry-rb-resizer:focus-visible {
-  background: color-mix(in srgb, var(--cherry-accent) 20%, transparent);
+  background: transparent;
   outline: none;
 }
 /* 右侧栏抽屉展开时，把中间内容整体左让出抽屉宽度，避免输入框/发送键被抽屉盖住（随抽屉滑入同步过渡） */
