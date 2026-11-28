@@ -503,13 +503,13 @@ body[data-cherry-skin][data-ds-dark-theme] .cherry-rail-menu {
 body[data-cherry-skin][data-ds-dark-theme] .cherry-rail-tip { background: rgba(60, 60, 64, 0.96); }
 
 /* 头像已搬到图标栏底部，隐藏侧栏底部重复的账户行（含 settingsArea 里的账户头像） */
-body[data-cherry-skin] [class*="footerActions"] {
+body[data-cherry-skin] [class*="sidebarCol"] [class*="footerActions"] {
   display: none !important;
 }
-body[data-cherry-skin] [class*="anchor"]:has([class*="avatar"]) {
+body[data-cherry-skin] [class*="sidebarCol"] [class*="anchor"]:has([class*="avatar"]) {
   display: none !important;
 }
-body[data-cherry-skin] [class*="settingsArea"] {
+body[data-cherry-skin] [class*="sidebarCol"] [class*="settingsArea"] {
   display: none !important;
 }
 
@@ -949,6 +949,33 @@ body[data-cherry-skin][data-cherry-auto-collapsed] [class*="centerCol"] {
 /* 侧栏时间戳调深一点，别太淡 */
 body[data-cherry-skin] [class*="sidebarCol"] [class*="time"] { color: #63676f !important; }
 body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"] { color: #9a9ea6 !important; }
+
+/* ===== 字体与排版美化（柔和版：只调字距 / 渲染 / 数字，不改字重） ===== */
+body[data-cherry-skin] {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+}
+/* 正文中文轻微字距，读起来更透气 */
+body[data-cherry-skin] [data-conversation-content] [data-chat-flow-kind] { letter-spacing: 0.012em; }
+/* 时间 / 计数 / 角标 / 表格数字用等宽数字，纵向对齐更齐整 */
+body[data-cherry-skin] [class*="time"],
+body[data-cherry-skin] .cherry-pins__count,
+body[data-cherry-skin] .cherry-badge,
+body[data-cherry-skin] table td,
+body[data-cherry-skin] table th { font-variant-numeric: tabular-nums; }
+/* 导航 / 标题只做轻微字距微调，不加重字重 */
+body[data-cherry-skin] [role="treeitem"][data-row-key^="session:"] [class*="title"] { letter-spacing: 0.01em; }
+body[data-cherry-skin] [data-sidebar-workspace-header] [class*="sectionLabel"]::before { letter-spacing: 0.03em; }
+body[data-cherry-skin] .cherry-pins__title { letter-spacing: 0.02em; }
+body[data-cherry-skin] .cherry-menu__item,
+body[data-cherry-skin] .cherry-moremenu__item { letter-spacing: 0.01em; }
+body[data-cherry-skin] .cherry-sec__title { letter-spacing: 0.01em; }
+/* 代码 / 行内代码统一等宽字形 */
+body[data-cherry-skin] code,
+body[data-cherry-skin] pre,
+body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monospace, "Cascadia Code", Menlo, Consolas, monospace; }
 
 `;
 
@@ -2217,8 +2244,8 @@ body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"]
       const scroll = document.querySelector("[data-conversation-scroll]");
       if (content && typeof MutationObserver !== "undefined" && !contentObserver) {
         try {
-          contentObserver = new MutationObserver(function () { decorateContent(); scheduleRunText(); });
-          contentObserver.observe(content, { childList: true, subtree: true, characterData: true });
+          contentObserver = new MutationObserver(function () { decorateContent(); applyRunTextNow(); });
+          contentObserver.observe(content, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["data-shimmer-text"] });
         } catch (e) { /* ignore */ }
       }
       if (scroll && !contentScrollEl) {
