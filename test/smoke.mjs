@@ -19,9 +19,19 @@ if (!existsSync(file)) {
 
 const src = readFileSync(file, "utf8");
 
-// 1. 窄屏自动收起：皮肤要能跟随宿主把首列压到 0，避免 240px 死空档
-must(src.includes("data-cherry-auto-collapsed"), "含 data-cherry-auto-collapsed（窄屏死空档修复）");
-must(/function\s+syncAutoCollapse\s*\(/.test(src), "含 syncAutoCollapse()");
+// 1. 侧栏收放以宿主状态为唯一权威（data-sidebar-collapsed / 抽屉），首列归 0，消除残宽
+must(src.includes("data-cherry-sb-closed"), "含 data-cherry-sb-closed（跟随宿主状态的收起态）");
+must(/function\s+syncSidebar\s*\(/.test(src), "含 syncSidebar()");
+must(src.includes('data-sidebar-collapsed') && src.includes('data-sidebar-drawer'), "读取宿主 data-sidebar-collapsed / data-sidebar-drawer");
+must(!src.includes("data-cherry-auto-collapsed"), "无旧 auto-collapsed 残留");
+must(!src.includes("data-cherry-forced-open"), "无旧 forced-open 残留");
+must(!src.includes("data-cherry-compact"), "无旧 compact 残留");
+// 左栏开合要有像右栏那样的过渡：首列必须是纯像素长度（min()/max() 表达式无法插值 → 硬跳）
+must(src.includes("grid-template-columns: var(--cherry-sidebar-w, 280px) minmax(0px, 1fr) 0px"), "左栏首列用纯像素长度（可被过渡插值）");
+must(/transition:\s*grid-template-columns\s*260ms/.test(src), "左栏开合有 260ms 过渡动画");
+// 窄窗（<768）宿主把右侧面板切成 fullscreen 形态；皮肤不能对全屏形态强行 display:flex，否则收起时白板盖住内容
+must(src.includes('[data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) { display: flex !important; }'), "只对非全屏右侧面板强制 flex");
+must(src.includes('[data-sidebar-right-panel="fullscreen"][aria-hidden="true"] { display: none !important; }'), "全屏右侧面板收起态交回宿主隐藏（防窄窗白屏）");
 
 // 2. 主输入框聚焦环：不能裸删 outline，必须给聚焦可见样式
 must(src.includes('[data-composer-seat] textarea:focus-visible'), "主输入框有 focus-visible 聚焦环");
@@ -55,9 +65,40 @@ must(/\[class\*="userStack"\]::after\s*\{[^}]*background:\s*var\(--cherry-accent
 must(/\[class\*="userStack"\]::after\s*\{[^}]*border-radius:\s*50%/.test(src), "用户头像正圆（border-radius:50%）");
 must(/\[data-chat-flow-kind="user"\]\s*\{\s*padding-right:\s*48px/.test(src), "消息行右侧留足头像位（padding-right:48px）");
 
-// 8b. 侧栏「工作区」标题改为「工作目录」并加粗
-must(src.includes('content: "工作区"'), "侧栏标题文案为「工作区」");
-must(/\[data-sidebar-workspace-header\] \[class\*="sectionLabel"\][^{]*\{[^}]*font-weight:\s*400/.test(src), "侧栏标题不加粗");
+// 8b. 侧栏「工作区」小标题：文案走语言变量、12 号 600、工作区列表按文件树排版
+must(src.includes('content: var(--cherry-ws-label, "Workspaces")'), "侧栏标题文案走语言变量（不写死中文）");
+must(src.includes('--cherry-ws-label", JSON.stringify(tx("workspaces"))'), "工作区标题跟随宿主语言");
+must(/\[class\*="sectionLabel"\]::before\s*\{[^}]*font-size:\s*12px[^}]*font-weight:\s*600/.test(src), "侧栏标题 12 号 600");
+must(/\[class\*="sidebarCol"\] \[class\*="projectRow"\]\s*\{[^}]*height:\s*28px/.test(src), "工作区行当组标题（28px）");
+must(/\[class\*="sidebarCol"\] \[class\*="sessionRow"\]\s*\{[^}]*padding:\s*0 8px 0 21px/.test(src), "会话行缩进挂在工作区下（与目录标题左对齐）");
+must(/\[class\*="projectRow"\] \[class\*="chevron"\]\s*\{\s*display:\s*none/.test(src), "工作区行不画展开三角");
+must(/\[class\*="projectRow"\]:hover \[class\*="folder"\][\s\S]*?display:\s*flex/.test(src), "悬停工作区行时文件夹图标不消失");
+must(/\[class\*="projectRow"\] \[class\*="folder"\] > svg\s*\{\s*display:\s*none/.test(src), "藏掉宿主的文件夹图标");
+must(src.includes('mask-image: url("data:image/svg+xml,') && src.includes("mask-size: 15px 15px"), "用蒙版画自己的文件夹图标");
+must(src.includes('[class*="folder"]:has(svg[data-icon*="open"])::before'), "展开与收起各用一套文件夹图标");
+must(src.includes("stroke-width%3D%271.25%27"), "文件夹图标是细线描边那一套");
+must(src.includes('body[data-cherry-skin][data-cherry-sb-closed]:not([data-cherry-sb-drawer]) [class*="sidebarCol"]'), "收起态侧栏不再画边框（抽屉浮层除外）");
+must(src.includes('body[data-cherry-skin][data-cherry-sb-closed] div:has(> [data-rightbar-col])'), "收起态栅格首列收为 0");
+must(src.includes("buildRailUtil") === false, "图标栏不再放新建工作区/搜索会话");
+must(src.includes('function syncSidebar()') && src.includes('data-cherry-sb-closed'), "侧栏收放跟随宿主状态");
+must(src.includes("if (was !== closed && !sbFirstSync)") && src.includes("let sbFirstSync = true"), "窗口收窄自动折叠时也走过渡动画（首次加载不闪）");
+must(!src.includes("cherry-rail__util"), "窄窗图标栏没有多余按钮");
+must(src.includes('--cherry-add-ws", JSON.stringify(tx("addWorkspace"))'), "窄窗两个按钮的文案跟随语言");
+must(/\[class\*="sidebarCol"\] \[data-marquee\]\s*\{[^}]*text-overflow:\s*ellipsis/.test(src), "标题过长用省略号，不向左滚");
+must(src.includes('[data-marquee] > [class*="travel"]'), "关闭宿主标题跑马灯的位移动画");
+must(/\[class\*="sessionRow"\] \[class\*="rowActions"\][\s\S]{0,400}?visibility:\s*hidden/.test(src), "会话行不显示右侧三颗按钮（隐形保留盒子，给右键菜单当锚点）");
+must(/\[class\*="sessionRow"\] \[class\*="rowActions"\][\s\S]{0,400}?right:\s*6px/.test(src), "三颗按钮的隐形盒子停在行右缘，右键菜单才不会跑到左上角");
+must(/\[class\*="sessionRow"\]:hover \[class\*="rowResting"\]/.test(src), "悬停会话行时相对时间保留");
+must(src.includes("mountRowMenu") === false, "不拦截宿主右键菜单（无自建 contextmenu 处理）");
+must(src.includes('[class*="sessionRow"]::before'), "会话行左侧折线");
+must(src.includes("--cherry-tree-line"), "折线用令牌，深浅各一套");
+must(/\[class\*="sessionRow"\] > \[class\*="slot"\]\s*\{[^}]*position:\s*absolute[^}]*left:\s*14px[^}]*translate\(-50%, -50%\)/.test(src), "会话状态点挂在竖线上（不占位、不挤压标题）");
+must(/\[class\*="slot"\] svg\s*\{[^}]*color:\s*var\(--cherry-accent\)/.test(src), "运行中的转圈用强调色");
+must(/\[class\*="slot"\] \[class\*="Track"\]\s*\{\s*opacity:\s*0/.test(src), "运行中转圈只留弧线（隐藏灰底环）");
+must(/\.cherry-pins__list\s*\{[^}]*padding:\s*1px 0 0/.test(src), "置顶行与工作区行左右起点一致");
+must(/\.cherry-pin\s*\{[^}]*padding:\s*0 8px 0 30px/.test(src), "置顶行文字与工作区会话名对齐");
+must(/\.cherry-pin::before\s*\{[^}]*left:\s*17px/.test(src), "置顶行并入同一条竖线");
+must(/\.cherry-pin__dot\s*\{[^}]*left:\s*14px/.test(src), "置顶红点落在竖线上");
 must(!/\.cherry-pins__head\s*\{[^}]*background:/.test(src), "「会话置顶」标题头不再加背景");
 must(/\.cherry-pin\.is-active\s*\{[^}]*background:\s*var\(--dsw-alias-interactive-bg-hover\)/.test(src), "置顶行有当前会话高亮样式 .cherry-pin.is-active");
 must(src.includes('setAttribute("aria-current"'), "置顶行当前项带 aria-current");
@@ -73,8 +114,8 @@ must(src.includes('"data-cherry-pins"'), "置顶区有开关属性（data-cherry
 must(!src.includes("cherry-pins__caret"), "已去掉置顶折叠箭头");
 must(!src.includes("is-collapsed"), "已去掉折叠状态逻辑");
 must(src.includes('titleSpan.textContent = tx("pinned")'), "置顶区标题走 i18n（tx(\"pinned\")）");
-must(/\.cherry-pins__title\s*\{[^}]*font-weight:\s*400/.test(src), "置顶区标题不加粗");
-must(/\.cherry-pin\s*\{[^}]*height:\s*32px/.test(src) && /\.cherry-pin\s*\{[^}]*line-height:\s*22px/.test(src), "置顶会话行与普通会话行同高（32px / 行高 22px）");
+must(/\.cherry-pins__title\s*\{[^}]*font-size:\s*12px[^}]*font-weight:\s*600/.test(src), "置顶区标题与小标题同规格（12 号 600）");
+must(/\.cherry-pin\s*\{[^}]*height:\s*30px/.test(src) && /\.cherry-pin\s*\{[^}]*line-height:\s*22px/.test(src), "置顶行与工作区会话行同高（30px / 行高 22px）");
 
 // 10. 置顶区改为读系统数据（收起分组的置顶也能显示、也能打开、即时跟手）
 must(/function\s+storePinnedRows\s*\(/.test(src), "含 storePinnedRows()（读宿主 store）");
@@ -106,7 +147,7 @@ must(src.includes("cherry-rail__collapse") && /cherry-rail__collapse[\s\S]{0,600
 must(!src.includes("cherry-tabbar__collapse"), "顶部折叠按钮已移除（移植到窄边栏）");
 // 13. 本轮六项修复
 must(/getElementById\("cherryColToggle"\)/.test(src) && /function\s+buildColToggle\s*\(/.test(src), "窄边栏折叠按钮挂载并有点击绑定");
-must(src.includes('"data-cherry-forced-open"') && /function\s+toggleSidebar\s*\(/.test(src), "含窄窗会话列表开关 toggleSidebar()");
+must(/function\s+toggleSidebar\s*\(/.test(src) && /toggleSidebar[\s\S]{0,300}layoutActions\(\)/.test(src), "折叠开关调用宿主 layoutActions().toggleSidebar()");
 must(/::selection\s*\{[^}]*--cherry-accent/.test(src), "含选中文字配色（::selection 用强调色）");
 must(/\[class\*="time"\]\s*\{[^}]*color:\s*#63676f/.test(src), "侧栏时间戳调深");
 must(/ZH_SHIM/.test(src) === false && src.includes("function zhShim") === false, "已移除强制中文文案替换 zhShim()");

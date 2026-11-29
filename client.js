@@ -47,7 +47,8 @@ window.__ModuleLoader__.load({
         collapse: "折叠会话列表", expand: "展开会话列表",
         moveTop: "移到最上", moveUp: "上移", moveDown: "下移", moveBottom: "移到最下",
         hideIcon: "隐藏图标", restoreIcons: "恢复隐藏的图标（{n}）",
-        pinned: "置顶区", unpin: "取消置顶",
+        pinned: "置顶区", unpin: "取消置顶", workspaces: "工作区",
+        addWorkspace: "新建工作区", searchSessions: "搜索会话",
         more: "更多", moreViews: "更多视图", convViews: "会话视图",
         appearance: "外观", radius: "圆角", accent: "强调色", convWidth: "会话区宽度",
         brandRole: "品牌与角色", elements: "界面元素", reset: "恢复默认",
@@ -69,7 +70,8 @@ window.__ModuleLoader__.load({
         collapse: "Collapse session list", expand: "Expand session list",
         moveTop: "Move to top", moveUp: "Move up", moveDown: "Move down", moveBottom: "Move to bottom",
         hideIcon: "Hide icon", restoreIcons: "Restore hidden icons ({n})",
-        pinned: "Pinned", unpin: "Unpin",
+        pinned: "Pinned", unpin: "Unpin", workspaces: "Workspaces",
+        addWorkspace: "New workspace", searchSessions: "Search sessions",
         more: "More", moreViews: "More views", convViews: "Conversation views",
         appearance: "Appearance", radius: "Corner radius", accent: "Accent color", convWidth: "Conversation width",
         brandRole: "Brand and role", elements: "Interface elements", reset: "Reset to defaults",
@@ -124,6 +126,8 @@ body[data-cherry-skin] {
   --cherry-accent-hover: #d8402f;
   --cherry-divider: rgba(20, 20, 25, 0.10);
   --cherry-icon: #6b6b73;
+  --cherry-tree-line: rgba(20, 20, 25, 0.13);
+  --cherry-row-active: rgba(15, 17, 21, 0.055);
   background: var(--cherry-chrome) !important;
 }
 body[data-cherry-skin][data-ds-dark-theme] {
@@ -137,6 +141,8 @@ body[data-cherry-skin][data-ds-dark-theme] {
   --cherry-accent-hover: #ff7767;
   --cherry-divider: rgba(255, 255, 255, 0.12);
   --cherry-icon: #a6a6ac;
+  --cherry-tree-line: rgba(255, 255, 255, 0.16);
+  --cherry-row-active: rgba(255, 255, 255, 0.075);
   /* 自足深色令牌：即使宿主主题引擎未及时切换，皮肤也强制整套深色（跟随系统兜底） */
   --dsw-alias-bg-base: var(--dsw-static-neutral-bluish-950);
   --dsw-alias-bg-layer-1: var(--dsw-static-neutral-bluish-875);
@@ -179,14 +185,33 @@ body[data-cherry-skin] div:has(> [data-rightbar-col]) {
   gap: 0 !important;
   background: var(--cherry-chrome) !important;
   overflow: hidden !important;
-  grid-template-columns: var(--cherry-sidebar-w, 240px) minmax(0px, 1fr) 0px !important;
+  grid-template-columns: var(--cherry-sidebar-w, 280px) minmax(0px, 1fr) 0px !important;
 }
 /* 折叠/展开瞬态过渡：仅由用户点折叠按钮触发（窗口缩放/自动收起不加类，保持实时跟手） */
 body[data-cherry-skin][data-cherry-anim] div:has(> [data-rightbar-col]) {
-  transition: grid-template-columns 240ms cubic-bezier(.4, 0, .2, 1) !important;
+  transition: grid-template-columns 260ms cubic-bezier(.4, 0, .2, 1) !important;
 }
 @media (prefers-reduced-motion: reduce) {
   body[data-cherry-skin][data-cherry-anim] div:has(> [data-rightbar-col]) { transition: none !important; }
+}
+
+/* 侧栏收起（跟随宿主 data-sidebar-collapsed / 抽屉态）：首列真正归 0，内容面板补回左圆角，不留残宽 */
+body[data-cherry-skin][data-cherry-sb-closed] div:has(> [data-rightbar-col]) {
+  grid-template-columns: 0px minmax(0px, 1fr) 0px !important;
+}
+body[data-cherry-skin][data-cherry-sb-closed]:not([data-cherry-sb-drawer]) [class*="sidebarCol"] {
+  overflow: hidden !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+body[data-cherry-skin][data-cherry-sb-closed] .cherry-resizer { display: none !important; }
+body[data-cherry-skin][data-cherry-sb-closed] [class*="centerCol"] {
+  border-left: 0.5px solid var(--cherry-divider) !important;
+  border-radius: var(--cherry-radius) !important;
+}
+body[data-cherry-skin][data-cherry-sb-closed][data-cherry-rb-open] [class*="centerCol"] {
+  border-radius: var(--cherry-radius) 0 0 var(--cherry-radius) !important;
 }
 
 /* ================= 1b. 顶部浏览器式标签栏（外壳） ================= */
@@ -308,25 +333,7 @@ body[data-cherry-skin][data-cherry-anim] div:has(> [data-rightbar-col]) {
 .cherry-native-tabs-hidden { display: none !important; }
 /* 原生标签行的父行（宿主.titleRow 里那一条）视觉隐藏但保留测量/无障碍 */
 body[data-cherry-railmenu] [role="menu"], body[data-cherry-railmenu] [role="listbox"], body[data-cherry-railmenu] [data-radix-popper-content-wrapper] { visibility: hidden !important; opacity: 0 !important; }
-/* 折叠左侧会话列表 + 手动拖宽手柄 */
-body[data-cherry-collapsed] div:has(> [data-rightbar-col]) {
-  grid-template-columns: 0px minmax(0px, 1fr) 0px !important;
-}
-body[data-cherry-collapsed] [class*="sidebarCol"] { overflow: hidden !important; }
-body[data-cherry-collapsed] .cherry-resizer { display: none !important; }
-/* 窄屏自动收起：宿主把侧栏移出屏外时，栅格首列同步收为 0，避免左边留出 240px 死空档 */
-body[data-cherry-auto-collapsed] div:has(> [data-rightbar-col]) {
-  grid-template-columns: 0px minmax(0px, 1fr) 0px !important;
-}
-body[data-cherry-auto-collapsed] [class*="sidebarCol"] { overflow: hidden !important; }
-body[data-cherry-auto-collapsed] .cherry-resizer { display: none !important; }
-body[data-cherry-auto-collapsed] [class*="centerCol"] {
-  border-radius: var(--cherry-radius) 0 0 var(--cherry-radius) !important;
-  border-left: 0.5px solid var(--cherry-divider) !important;
-}
-body[data-cherry-auto-collapsed]:not([data-cherry-rb-open]) [class*="centerCol"] {
-  border-radius: var(--cherry-radius) !important;
-}
+/* 折叠左侧会话列表 + 手动拖宽手柄：收放状态统一由 data-cherry-sb-closed 驱动（规则见文件上方） */
 .cherry-resizer {
   position: fixed; width: 10px; z-index: 35; cursor: col-resize;
   background: transparent; -webkit-app-region: no-drag;
@@ -415,7 +422,11 @@ body[data-cherry-skin] [data-rightbar-col] [class*="tabTitle"] {
   mask-image: none !important;
 }
 /* 展开/收起用 transform 滑入滑出（见上方抽屉规则）；始终保持 flex 布局，收起时靠 translateX(100%) 移出窗口右侧 */
-body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel] { display: flex !important; }
+/* 注意：只对「抽屉(push/dock)」形态强制 flex。窗口 <768 时宿主把右侧面板切成 fullscreen 形态，
+   收起时靠宿主 display:none 隐藏；这里若无差别 display:flex!important 会让它复活成一张铺满全窗的白板，把内容盖住 */
+body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) { display: flex !important; }
+/* 全屏形态：仅在真实展开（aria-hidden=false）时显示，收起态交回宿主隐藏，避免窄窗白屏 */
+body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel="fullscreen"][aria-hidden="true"] { display: none !important; }
 /* 内部面板/分栏不再各自圆角，统一由外层浮层圆角裁剪，保证只有一套圆角 */
 body[data-cherry-skin] [data-rightbar-col] [data-dockkit-pane],
 body[data-cherry-skin] [data-rightbar-col] [data-dockkit-column],
@@ -538,14 +549,6 @@ body[data-cherry-skin] [data-chat-running] [class*="runningContent"]::before {
 .cherry-set-group__body { display: flex; flex-direction: column; border: 0.5px solid var(--dsw-alias-border-l2, rgba(0,0,0,0.1)); border-radius: 10px; overflow: hidden; }
 .cherry-set-group__body > .cherry-set__row { padding: 9px 12px; min-height: 42px; }
 .cherry-set-group__body > .cherry-set__row + .cherry-set__row { border-top: 0.5px solid var(--dsw-alias-border-l2, rgba(0,0,0,0.07)); }
-/* 折叠左列表后，会话面板成为最左块：补左上/左下圆角（右侧栏开着时右边保持直角拼接） */
-body[data-cherry-collapsed] [class*="centerCol"] {
-  border-radius: var(--cherry-radius) 0 0 var(--cherry-radius) !important;
-  border-left: 0.5px solid var(--cherry-divider) !important;
-}
-body[data-cherry-collapsed]:not([data-cherry-rb-open]) [class*="centerCol"] {
-  border-radius: var(--cherry-radius) !important;
-}
 body[data-cherry-skin] [class*="sidebarCol"] [class*="_root"] {
   width: 100% !important;
   max-width: 100% !important;
@@ -698,17 +701,18 @@ body[data-cherry-skin] [data-sidebar-workspace-header] [class*="sectionLabel"] {
   font-weight: 400 !important;
   display: flex !important;
   align-items: center !important;
-  height: 28px !important;
-  line-height: 28px !important;
+  height: 30px !important;
+  line-height: 30px !important;
 }
 body[data-cherry-skin] [data-sidebar-workspace-header] [class*="sectionLabel"]::before {
-  content: "工作区";
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 28px;
+  content: var(--cherry-ws-label, "Workspaces");
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 30px;
   display: inline-flex;
   align-items: center;
-  height: 28px;
+  height: 30px;
 }
 body[data-cherry-skin] [class*="sidebarCol"] [class*="scrollArea"] {
   grid-template-rows: 2px max-content 2px max-content !important;
@@ -718,6 +722,169 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="scrollArea"] {
 body[data-cherry-skin] [data-sidebar-workspace-header] [class*="searchSlot"],
 body[data-cherry-skin] [data-sidebar-workspace-header] [class*="searchButton"] {
   display: none !important;
+}
+
+/* ================= 3.1 工作区列表：文件树（缩进 + 折线 + 组间距） ================= */
+body[data-cherry-skin] [class*="sidebarCol"] [role="tree"] {
+  padding: 4px 0 12px !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="groupSection"] {
+  margin-top: 7px !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="groupSection"]:first-child {
+  margin-top: 0 !important;
+}
+/* 工作区行当组标题：降一档字号、加粗，前面留出可点的三角 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] {
+  height: 28px !important;
+  padding: 0 8px !important;
+  border-radius: 7px !important;
+  gap: 4px !important;
+}
+/* 不要展开三角：展开与否靠文件夹图标变强调色 + 下面的会话行是否出现 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="chevron"] {
+  display: none !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="folder"] {
+  width: 15px !important;
+  height: 18px !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+/* 宿主默认在悬停时把文件夹图标换成两个行内按钮；图标留着，按钮排在后面 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"]:hover [class*="folder"],
+body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"]:focus-within [class*="folder"] {
+  display: flex !important;
+}
+/* 换一套文件夹图标：藏掉宿主 svg，用蒙版画自己的（跟随当前颜色，展开态自动变强调色） */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="folder"] > svg {
+  display: none !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="folder"]::before {
+  content: "" !important;
+  display: block !important;
+  width: 15px !important;
+  height: 15px !important;
+  background-color: currentColor !important;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Cpath%20d%3D%27M2.2%2012.1V4.3c0-.6.5-1.1%201.1-1.1h2.9c.32%200%20.62.14.83.38l.72.85c.21.25.52.39.85.39h3.9c.6%200%201.1.5%201.1%201.1v6.18c0%20.6-.5%201.1-1.1%201.1H3.3c-.6%200-1.1-.5-1.1-1.1Z%27%20stroke%3D%27black%27%20stroke-width%3D%271.25%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%2F%3E%3C%2Fsvg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Cpath%20d%3D%27M2.2%2012.1V4.3c0-.6.5-1.1%201.1-1.1h2.9c.32%200%20.62.14.83.38l.72.85c.21.25.52.39.85.39h3.9c.6%200%201.1.5%201.1%201.1v6.18c0%20.6-.5%201.1-1.1%201.1H3.3c-.6%200-1.1-.5-1.1-1.1Z%27%20stroke%3D%27black%27%20stroke-width%3D%271.25%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%2F%3E%3C%2Fsvg%3E") !important;
+  -webkit-mask-size: 15px 15px !important;
+  mask-size: 15px 15px !important;
+  -webkit-mask-repeat: no-repeat !important;
+  mask-repeat: no-repeat !important;
+  -webkit-mask-position: center !important;
+  mask-position: center !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="folder"]:has(svg[data-icon*="open"])::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Cpath%20d%3D%27M2.2%2011.6V4.3c0-.6.5-1.1%201.1-1.1h2.9c.32%200%20.62.14.83.38l.72.85c.21.25.52.39.85.39h3c.6%200%201.1.5%201.1%201.1v1.5%27%20stroke%3D%27black%27%20stroke-width%3D%271.25%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%2F%3E%3Cpath%20d%3D%27M2.2%2011.7l1.3-2.8c.2-.42.62-.68%201.08-.68h8.1c.73%200%201.22.76.92%201.42l-1.26%202.72c-.2.43-.63.7-1.1.7H3.16c-.71%200-1.2-.74-.96-1.36Z%27%20stroke%3D%27black%27%20stroke-width%3D%271.25%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%2F%3E%3C%2Fsvg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Cpath%20d%3D%27M2.2%2011.6V4.3c0-.6.5-1.1%201.1-1.1h2.9c.32%200%20.62.14.83.38l.72.85c.21.25.52.39.85.39h3c.6%200%201.1.5%201.1%201.1v1.5%27%20stroke%3D%27black%27%20stroke-width%3D%271.25%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%2F%3E%3Cpath%20d%3D%27M2.2%2011.7l1.3-2.8c.2-.42.62-.68%201.08-.68h8.1c.73%200%201.22.76.92%201.42l-1.26%202.72c-.2.43-.63.7-1.1.7H3.16c-.71%200-1.2-.74-.96-1.36Z%27%20stroke%3D%27black%27%20stroke-width%3D%271.25%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%2F%3E%3C%2Fsvg%3E") !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="rowActions"] {
+  gap: 2px !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="rowActions"] [class*="iconButton"] {
+  width: 22px !important;
+  height: 22px !important;
+  border-radius: 5px !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="title"] {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: var(--dsw-alias-label-primary) !important;
+}
+/* 会话行缩进挂在工作区下，用半像素竖线连起来（去掉宿主那个空图标槽） */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] {
+  height: 30px !important;
+  padding: 0 8px 0 21px !important;
+  border-radius: 7px !important;
+  position: relative !important;
+}
+/* 会话槽位改成挂在竖线上的状态点：运行中转圈时就是线上的一个小圈，空闲时什么都没有 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] {
+  position: absolute !important;
+  left: 14px !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 13px !important;
+  height: 13px !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  z-index: 1 !important;
+  color: var(--cherry-accent) !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] svg {
+  width: 13px !important;
+  height: 13px !important;
+  flex: 0 0 auto !important;
+  color: var(--cherry-accent) !important;
+}
+/* 只留转的那段弧，灰色底环不显示，小尺寸下才看得清「在跑」 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] [class*="Track"] {
+  opacity: 0.16 !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 0;
+  bottom: 0;
+  width: 0.5px;
+  background: var(--cherry-tree-line);
+  pointer-events: none;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] [class*="title"] {
+  font-size: 13px !important;
+  font-weight: 400 !important;
+}
+/* 标题过长时宿主会在悬停时把它向左推着跑；这里改成直接省略号，不动文字 */
+body[data-cherry-skin] [class*="sidebarCol"] [data-marquee] {
+  text-overflow: ellipsis !important;
+  mask-image: none !important;
+  animation: none !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [data-marquee] > [class*="travel"] {
+  animation: none !important;
+  transform: none !important;
+  display: inline !important;
+}
+/* 会话行右侧三颗按钮（更多 / 归档 / 置顶）与右键菜单重复，不再显示；
+   但宿主是拿这三颗按钮的位置当右键菜单的锚点，直接 display:none 会让菜单飞到窗口左上角。
+   所以保留盒子（隐形、不可点、不占文字宽度），固定停在行的右缘。 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] {
+  position: relative !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] [class*="rowActions"] {
+  display: flex !important;
+  position: absolute !important;
+  right: 6px !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  align-items: center !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:hover [class*="rowResting"],
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:focus-within [class*="rowResting"] {
+  display: flex !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:hover,
+body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"]:hover {
+  background: var(--dsw-alias-interactive-bg-hover) !important;
+}
+/* 当前会话：半透明薄底（不做实心色块）+ 加粗 */
+body[data-cherry-skin] [class*="sidebarCol"] [role="treeitem"][aria-selected="true"] {
+  background: var(--cherry-row-active) !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [role="treeitem"][aria-selected="true"] [class*="title"] {
+  font-weight: 600 !important;
 }
 
 /* ================= 4. 对话标题：头像 + 名字 ================= */
@@ -943,25 +1110,30 @@ body[data-cherry-skin] [class*="actions"][data-clock] > button[class*="_action"]
 /* ================= 7e. 侧栏置顶区（工作区上方） ================= */
 .cherry-pins { display: flex; flex-direction: column; padding: 2px 0 4px; }
 .cherry-pins__head {
-  display: flex; align-items: center; gap: 5px;
-  height: 30px; padding: 0 8px 0 6px; margin: 0 6px;
+  display: flex; align-items: center; gap: 6px;
+  height: 30px; padding: 0 8px 0 12px; margin: 0;
   border-radius: 7px; color: var(--dsw-alias-label-secondary);
-  user-select: none;
+  user-select: none; cursor: pointer;
 }
-.cherry-pins__title { font-size: 14px; line-height: 20px; font-weight: 400; letter-spacing: 0.01em; color: var(--dsw-alias-label-secondary); }
+.cherry-pins__title { font-size: 12px; line-height: 20px; font-weight: 600; letter-spacing: 0.02em; color: var(--dsw-alias-label-secondary); }
 .cherry-pins__count { font-size: 12px; line-height: 16px; color: var(--dsw-alias-label-secondary); }
-.cherry-pins__list { display: flex; flex-direction: column; gap: 1px; padding: 1px 6px 0; }
+.cherry-pins__list { display: flex; flex-direction: column; gap: 0; padding: 1px 0 0; }
 .cherry-pin {
   position: relative; display: flex; align-items: center; gap: 8px;
-  height: 32px; padding: 0 6px 0 20px; border-radius: 7px;
-  color: var(--dsw-alias-label-primary); font-size: 14px; line-height: 22px;
+  height: 30px; padding: 0 8px 0 30px; border-radius: 7px;
+  color: var(--dsw-alias-label-primary); font-size: 13px; line-height: 22px;
   cursor: pointer; outline: none;
+}
+/* 置顶项并入工作区那条竖线：红点落在线上，行结构与会话行一致 */
+.cherry-pin::before {
+  content: ""; position: absolute; left: 17px; top: 0; bottom: 0;
+  width: 0.5px; background: var(--cherry-tree-line); pointer-events: none;
 }
 .cherry-pin:hover { background: var(--dsw-alias-interactive-bg-hover); }
 .cherry-pin.is-active { background: var(--dsw-alias-interactive-bg-hover); }
 .cherry-pin.is-active .cherry-pin__label { font-weight: 600; }
 .cherry-pin:focus-visible { background: var(--dsw-alias-interactive-bg-hover); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cherry-accent) 60%, transparent); }
-.cherry-pin__dot { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); width: 6px; height: 6px; border-radius: 50%; background: var(--cherry-accent); flex: 0 0 auto; }
+.cherry-pin__dot { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 6px; height: 6px; border-radius: 50%; background: var(--cherry-accent); flex: 0 0 auto; }
 @keyframes cherry-pin-orbit { to { transform: rotate(360deg); } }
 .cherry-pin.is-running .cherry-pin__dot::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 70%, color-mix(in srgb, var(--cherry-accent) 30%, transparent) 86%, var(--cherry-accent) 100%); -webkit-mask: radial-gradient(circle closest-side, transparent calc(100% - 1.2px), #000 calc(100% - 1.2px)); mask: radial-gradient(circle closest-side, transparent calc(100% - 1.2px), #000 calc(100% - 1.2px)); animation: cherry-pin-orbit 1.4s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .cherry-pin.is-running .cherry-pin__dot::before { animation: none; } }
@@ -1103,29 +1275,6 @@ body[data-cherry-skin][data-cherry-conv-width="full"] [class*="widthHandle"] {
 body[data-cherry-skin] ::selection { background: color-mix(in srgb, var(--cherry-accent) 26%, transparent); color: inherit; }
 body[data-cherry-skin] ::-moz-selection { background: color-mix(in srgb, var(--cherry-accent) 26%, transparent); color: inherit; }
 
-/* 手动把窄屏被移出屏幕的会话列表拉回来（覆盖宿主 transform，恢复正常栅格首列） */
-body[data-cherry-skin][data-cherry-forced-open] div:has(> [data-rightbar-col]) {
-  grid-template-columns: var(--cherry-forced-w, 280px) minmax(0px, 1fr) 0px !important;
-}
-body[data-cherry-skin][data-cherry-forced-open] [class*="sidebarCol"] {
-  transform: translateX(var(--cherry-rail, 48px)) !important;
-  overflow: auto !important;
-}
-body[data-cherry-skin][data-cherry-forced-open] .cherry-resizer { display: block !important; }
-/* 折叠后侧栏宽度归 0，但它 1px 的边框会残留成左侧一条竖线：折叠态去掉边框/底色 */
-body[data-cherry-skin][data-cherry-collapsed] [class*="sidebarCol"],
-body[data-cherry-skin][data-cherry-auto-collapsed] [class*="sidebarCol"] {
-  border-left: 0 !important;
-  border-right: 0 !important;
-  box-shadow: none !important;
-  background: transparent !important;
-}
-/* 折叠后内容面板成为最左块，它的 1px 左边框会贴着图标栏形成一条竖线：折叠态去掉左边框 */
-body[data-cherry-skin][data-cherry-collapsed] [class*="centerCol"],
-body[data-cherry-skin][data-cherry-auto-collapsed] [class*="centerCol"] {
-  border-left: 0 !important;
-}
-
 /* 侧栏时间戳调深一点，别太淡 */
 body[data-cherry-skin] [class*="sidebarCol"] [class*="time"] { color: #63676f !important; }
 body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"] { color: #9a9ea6 !important; }
@@ -1207,6 +1356,12 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
     const SIDEBAR_MIN = 200;
     const SIDEBAR_MAX = 480;
     const RIGHTBAR_DEFAULT_WIDTH = 360;
+    // 左栏展开宽度（像素）：null 表示跟随窗口自适应默认值；用户拖过之后记死。
+    let sbUserWidth = null;
+    // 最近一次窗口 resize 的时间戳（仅记录，便于调试；自动收放现在也走过渡）。
+    let lastResizeTs = 0;
+    // 首次同步不做过渡，避免页面刚加载时从「展开」闪一下收起来。
+    let sbFirstSync = true;
 
     /* ---------- 单一调度器：把原先 6 个常驻定时器合并成一个 600ms 心跳 ---------- */
     const __tickTasks = [];
@@ -1280,6 +1435,9 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         const roleName = String(s.roleName == null ? "" : s.roleName).replace(/["\\]/g, "").trim() || "小桃子";
         b.style.setProperty("--cherry-role-name", JSON.stringify(roleName));
         b.style.setProperty("--cherry-me-label", JSON.stringify(tx("meLabel")));
+        b.style.setProperty("--cherry-ws-label", JSON.stringify(tx("workspaces")));
+        b.style.setProperty("--cherry-add-ws", JSON.stringify(tx("addWorkspace")));
+        b.style.setProperty("--cherry-search-sessions", JSON.stringify(tx("searchSessions")));
         setRunText(RUN_TEXT_BASE); // 思考文案已取消自定义，始终用默认「深度求索中」（图标仍可自定义）
         updateConvWidth();
         try { applyBrand(); } catch (e2) { /* ignore */ }
@@ -1543,6 +1701,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
     let railObserver = null;
     let railBuildTimer = null;
     let railSyncTickOff = null;
+    let compactTickOff = null;
     let railObservedList = null;
     let lastRailSig = "";
     let railDragLabel = null;
@@ -1910,10 +2069,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
     function updateColToggle() {
       const btn = document.getElementById("cherryColToggle");
       if (!btn) return;
-      const b = document.body;
-      const forced = b.hasAttribute("data-cherry-forced-open");
-      const hidden = b.hasAttribute("data-cherry-collapsed") || b.hasAttribute("data-cherry-auto-collapsed");
-      const expanded = forced || !hidden;
+      const expanded = !document.body.hasAttribute("data-cherry-sb-collapsed");
       // 常显：放在窄边栏底部，随时可折叠/展开会话列表
       btn.style.display = "";
       btn.setAttribute("aria-pressed", expanded ? "false" : "true");
@@ -1932,32 +2088,24 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         }, 320);
       } catch (e) { /* ignore */ }
     }
+    // 折叠/展开统一交给宿主 layout 状态：宽屏切换 sidebar 0↔280、窄屏切换 narrowExpanded、
+    // 抽屉切换 drawerOpen，宿主三种情形都能正确处理。皮肤只跟随它的 data-sidebar-collapsed /
+    // data-sidebar-drawer 属性把首列收放，避免两套状态互相打架导致的收起/展开不灵。
     function toggleSidebar() {
       flashLayoutAnim();
-      const b = document.body;
-      const forced = b.hasAttribute("data-cherry-forced-open");
-      const hidden = b.hasAttribute("data-cherry-collapsed") || b.hasAttribute("data-cherry-auto-collapsed");
-      const visible = forced || !hidden;
-      if (visible) {
-        b.removeAttribute("data-cherry-forced-open");
-        b.setAttribute("data-cherry-collapsed", "");
-      } else {
-        const autoHidden = b.hasAttribute("data-cherry-auto-collapsed");
-        b.removeAttribute("data-cherry-collapsed");
-        if (autoHidden) {
-          // 宿主把侧栏移出屏幕（窄屏）时，才需要用 forced-open 把它强行拉回
-          try {
-            const sc = document.querySelector('[class*="sidebarCol"]');
-            const w = sc ? Math.round(sc.getBoundingClientRect().width) : 0;
-            if (w >= 120) b.style.setProperty("--cherry-forced-w", w + "px");
-          } catch (e) { /* ignore */ }
-          b.removeAttribute("data-cherry-auto-collapsed");
-          b.setAttribute("data-cherry-forced-open", "");
-        }
-        // 否则只是皮肤自己的收起（宽屏），去掉 collapsed 即恢复正常
-      }
-      updateColToggle();
-      try { placeResizer(); } catch (e) { /* ignore */ }
+      let acted = false;
+      try {
+        const a = layoutActions();
+        if (a && typeof a.toggleSidebar === "function") { a.toggleSidebar(); acted = true; }
+      } catch (e) { acted = false; }
+      if (!acted) return;
+      // 宿主状态经 React 重渲染反映到 frame 属性，立即与随后几拍各同步一次，保证收放即时
+      [0, 40, 120, 260].forEach(function (d) {
+        setTimeout(function () {
+          try { syncSidebar(); } catch (e) { /* ignore */ }
+          try { placeResizer(); } catch (e) { /* ignore */ }
+        }, d);
+      });
     }
 
     // 折叠/展开会话列表按钮（移植到窄边栏底部，常显）
@@ -2143,6 +2291,8 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
           syncRailActive();
           attachRailObserver();
           railSyncTickOff = addTick(railSync, 4);
+          try { syncSidebar(); } catch (e) { /* ignore */ }
+          compactTickOff = addTick(syncSidebar, 2);
           setTimeout(refreshFootAvatar, 600);
           setTimeout(refreshFootAvatar, 1600);
           setTimeout(refreshFootAvatar, 3200);
@@ -2158,6 +2308,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       try { hideRailTip(); } catch (error) { /* ignore */ }
       if (railBuildTimer) { try { clearTimeout(railBuildTimer); } catch (error) { /* ignore */ } railBuildTimer = null; }
       if (railSyncTickOff) { try { railSyncTickOff(); } catch (error) { /* ignore */ } railSyncTickOff = null; }
+      if (compactTickOff) { try { compactTickOff(); } catch (error) { /* ignore */ } compactTickOff = null; }
       if (railObserver) {
         try { railObserver.disconnect(); } catch (error) { /* ignore */ }
         railObserver = null;
@@ -2636,6 +2787,21 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       if (v && v.slice(-2) === "px") { const n = parseFloat(v); if (!isNaN(n)) return n; }
       return 240;
     }
+    // 把左栏展开宽度落成「纯像素」写到 --cherry-sidebar-w：栅格首列只有是像素长度时
+    // 0↔展开才能被 CSS 过渡插值（min()/max() 表达式是硬跳，没有过渡）。
+    function syncSidebarOpenWidth() {
+      try {
+        let w;
+        if (sbUserWidth != null) {
+          w = sbUserWidth;
+          if (w < SIDEBAR_MIN) w = SIDEBAR_MIN;
+          if (w > SIDEBAR_MAX) w = SIDEBAR_MAX;
+        } else {
+          w = Math.round(Math.min(300, Math.max(168, window.innerWidth * 0.19)));
+        }
+        document.body.style.setProperty("--cherry-sidebar-w", w + "px");
+      } catch (e) { /* ignore */ }
+    }
     // 右侧栏宽度：宿主把右栏宽度写在 frame 的内联 grid 第三段 minmax(0px, Xpx) 里。
     // 我们自己用 !important 覆盖了 grid，所以要把这个 X 镜像到 --cherry-rb-w，
     // 否则右栏被压成 0、宿主拖拽手柄也会落在离边界很远的地方。
@@ -2652,38 +2818,44 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       else document.body.removeAttribute("data-cherry-rb-open");
       try { const p = rbPanelEl(); const pw = p ? p.getBoundingClientRect().width : 0; document.body.style.setProperty("--cherry-rb-pad", (val > 0 && pw >= 20 ? Math.round(pw) : 0) + "px"); } catch (e) { /* ignore */ }
     }
-    function syncAutoCollapse() {
+    function frameEl() {
+      return document.querySelector('div:has(> [data-rightbar-col])');
+    }
+    // 以宿主真实布局状态为唯一权威：frame 的 data-sidebar-collapsed / data-sidebar-drawer。
+    // 收起（含抽屉）时栅格首列归 0，彻底消除窗口收窄过程中的左侧残宽；
+    // 展开时宽度由 --cherry-sidebar-w（或响应式默认值）决定，拖宽手感照旧。
+    function syncSidebar() {
       try {
         const b = document.body;
         if (!b) return;
-        const sc = document.querySelector('[class*="sidebarCol"]');
-        let auto = false;
-        if (!sc) {
-          auto = true;
-        } else {
-          const r = sc.getBoundingClientRect();
-          // 判定「宿主自己把侧栏收起」：侧栏被平移到屏幕左侧外，或右边贴到 0。
-          // 不能用侧栏宽度判断——本皮肤会用 grid 把首列压到 0，那会自我强化成永远收起。
-          let tx = 0;
-          try {
-            const tr = getComputedStyle(sc).transform;
-            if (tr && tr !== "none") {
-              const m = tr.match(/matrix\(([^)]+)\)/);
-              if (m) { const p = m[1].split(","); tx = parseFloat(p[4]) || 0; }
-            }
-          } catch (e) { /* ignore */ }
-          auto = (r.right <= 8) || (tx < -20);
+        const frame = frameEl();
+        if (!frame) { updateColToggle(); return; }
+        const drawer = frame.hasAttribute("data-sidebar-drawer");
+        const hostCollapsed = frame.hasAttribute("data-sidebar-collapsed");
+        const closed = hostCollapsed || drawer;
+        const was = b.hasAttribute("data-cherry-sb-closed");
+        if (closed) b.setAttribute("data-cherry-sb-closed", "");
+        else b.removeAttribute("data-cherry-sb-closed");
+        // drawer=侧栏做浮层（窄窗）；此时栅格首列也要 0，但侧栏本体仍按正常样式显示
+        if (drawer) b.setAttribute("data-cherry-sb-drawer", ""); else b.removeAttribute("data-cherry-sb-drawer");
+        // 宿主侧栏「真的收起」状态（不含抽屉浮层，抽屉打开时侧栏是可见的）
+        if (hostCollapsed) b.setAttribute("data-cherry-sb-collapsed", ""); else b.removeAttribute("data-cherry-sb-collapsed");
+        // 状态真的翻转时给一次过渡。窗口收窄/放宽跨过阈值引起的自动收放也走过渡：
+        // 用户明确要求「收窄过程中左栏折叠要有动画」。连续拖动改变宽度本身仍不加过渡
+        // （过渡类只在这 320ms 内存在，其余时间宽度实时跟手）。
+        if (was !== closed && !sbFirstSync) {
+          try { flashLayoutAnim(); } catch (e) { /* ignore */ }
         }
-        if (auto) b.setAttribute("data-cherry-auto-collapsed", "");
-        else b.removeAttribute("data-cherry-auto-collapsed");
+        if (sbFirstSync) sbFirstSync = false;
+        updateColToggle();
       } catch (e) { /* ignore */ }
     }
     function placeResizer() {
       try { syncRightbarWidth(); } catch (e) { /* ignore */ }
-      try { syncAutoCollapse(); } catch (e) { /* ignore */ }
-      try { updateColToggle(); } catch (e) { /* ignore */ }
+      try { syncSidebarOpenWidth(); } catch (e) { /* ignore */ }
+      try { syncSidebar(); } catch (e) { /* ignore */ }
       if (!resizerEl) return;
-      if (document.body.hasAttribute("data-cherry-collapsed") || document.body.hasAttribute("data-cherry-auto-collapsed")) { resizerEl.style.display = "none"; return; }
+      if (document.body.hasAttribute("data-cherry-sb-closed")) { resizerEl.style.display = "none"; return; }
       const sc = document.querySelector('[class*="sidebarCol"]');
       if (!sc) { resizerEl.style.display = "none"; return; }
       const r = sc.getBoundingClientRect();
@@ -2698,8 +2870,9 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       try { syncRightbarWidth(); } catch (e) { /* ignore */ }
       try {
         const saved = parseFloat(localStorage.getItem("cherrySidebarW") || "");
-        if (saved >= SIDEBAR_MIN && saved <= SIDEBAR_MAX) document.body.style.setProperty("--cherry-sidebar-w", saved + "px");
+        if (saved >= SIDEBAR_MIN && saved <= SIDEBAR_MAX) sbUserWidth = saved;
       } catch (e) { /* ignore */ }
+      try { syncSidebarOpenWidth(); } catch (e) { /* ignore */ }
       const el = document.createElement("div");
       el.className = "cherry-resizer";
       el.tabIndex = 0;
@@ -2713,6 +2886,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         else return;
         e.preventDefault();
         if (nw < SIDEBAR_MIN) nw = SIDEBAR_MIN; if (nw > SIDEBAR_MAX) nw = SIDEBAR_MAX;
+        sbUserWidth = Math.round(nw);
         document.body.style.setProperty("--cherry-sidebar-w", Math.round(nw) + "px");
         try { localStorage.setItem("cherrySidebarW", String(Math.round(nw))); } catch (err) { /* ignore */ }
         placeResizer();
@@ -2726,6 +2900,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         const move = function (ev) {
           let w = startW + (ev.clientX - startX);
           if (w < SIDEBAR_MIN) w = SIDEBAR_MIN; if (w > SIDEBAR_MAX) w = SIDEBAR_MAX;
+          sbUserWidth = Math.round(w);
           document.body.style.setProperty("--cherry-sidebar-w", Math.round(w) + "px");
           placeResizer();
         };
@@ -2743,12 +2918,16 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       placeResizer();
       resizerPlaceTickOff = addTick(placeResizer, 1);
       window.addEventListener("resize", placeResizer);
+      window.addEventListener("resize", function () { lastResizeTs = Date.now(); });
       // 右侧栏开合/拖宽时宿主会改 frame 内联 grid，实时镜像到 --cherry-rb-w
       try {
         const frame = document.querySelector('div:has(> [data-rightbar-col])');
         if (frame && !frame.__cherryRbo) {
-          const mo = new MutationObserver(function () { try { syncRightbarWidth(); } catch (e) { /* ignore */ } });
-          mo.observe(frame, { attributes: true, attributeFilter: ["style"] });
+          const mo = new MutationObserver(function () {
+            try { syncRightbarWidth(); } catch (e) { /* ignore */ }
+            try { syncSidebar(); } catch (e) { /* ignore */ }
+          });
+          mo.observe(frame, { attributes: true, attributeFilter: ["style", "data-sidebar-collapsed", "data-sidebar-drawer"] });
           frame.__cherryRbo = mo;
         }
       } catch (e) { /* ignore */ }
@@ -3298,7 +3477,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       if (hide) body.setAttribute("data-cherry-hide-inline", "on");
       else body.removeAttribute("data-cherry-hide-inline");
     }
-    function mountPins(ctx) {
+        function mountPins(ctx) {
       __pinsCtx = ctx || null;
       const tick = function () {
         try {
