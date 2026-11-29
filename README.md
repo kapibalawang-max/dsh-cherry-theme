@@ -115,9 +115,11 @@ assets/             README 截图
 ## 开发与测试
 
 ```bash
+npm test                    # 语法无关的全套测试：冒烟 + 置顶 + 设置/清理
 node --check client.js      # 语法检查
-node test/smoke.mjs         # 冒烟测试（118 项）
+node test/smoke.mjs         # 冒烟测试（182 项，静态断言）
 node test/pins.test.mjs     # 置顶区单元测试（10 项）
+node test/settings.test.mjs # 设置与卸载清理行为测试（35 项）
 ```
 
 ## 边界

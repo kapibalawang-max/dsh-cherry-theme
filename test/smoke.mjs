@@ -136,7 +136,7 @@ must(/aria-haspopup/.test(src) && /isMenu/.test(src), "按 aria-haspopup 判断�
 must(/function\s+nativeTabButtons\s*\(/.test(src), "含 nativeTabButtons()（读原生标签按钮）");
 must(/function\s+cleanNativeLabel\s*\(/.test(src), "含 cleanNativeLabel()（剥掉未读红点与计数）");
 must(/function\s+openMoreMenu\s*\(/.test(src), "含 openMoreMenu()（其余视图折进「更多」）");
-must(src.includes("NAMED_VIEWS"), "含 NAMED_VIEWS（主标签白名单）");
+must(src.includes("VIEW_KEYS"), "含 VIEW_KEYS（主标签白名单，viewKey 实际使用）");
 must(src.includes('"\\u5BF9\\u8BDD": 0') || src.includes("对话"), "主标签含 对话");
 must(src.includes("cherry-moremenu"), "含 cherry-moremenu 更多下拉样式");
 must(/function\s+cleanNativeLabel\s*\(/.test(src) && src.includes("rawText"), "记忆角标从原始文字取数字（rawText）");
@@ -185,9 +185,32 @@ must(/\[class\*="titleRow"\]\s*\{[^}]*padding-inline-start:\s*0[^}]*padding-left
 must(src.includes("data-cherry-conv-width"), "含 data-cherry-conv-width 属性");
 must(/convWidth:\s*o\.convWidth === "full" \? "full" : "official"/.test(src), "loadCherrySettings 规整 convWidth");
 must(src.includes('seg(tx("convWidth")'), "设置页含「会话区宽度」分段（i18n）");
-must(/function\s+updateConvWidth\s*\(/.test(src), "含 updateConvWidth()");
-must(src.includes("addTick(updateConvWidth") === false, "空的 updateConvWidth 不再注册到 tick");
+must(/function\s+updateConvWidth\s*\(/.test(src) === false, "全宽由 CSS 驱动，不再保留空的 updateConvWidth()");
 must(/addTick\([\s\S]{0,80}ensureContentHooks/.test(src), "ensureContentHooks 注册到 tick 以便会话节点替换后重绑");
+
+// 17b. 审查修复：卸载清理 / 兜底 / 空态 / 性能
+must(/function\s+clearPaint\s*\(\s*\)[\s\S]{0,900}indexOf\("data-cherry-"\)/.test(src), "clearPaint 清掉全部 data-cherry-* 属性");
+must(/function\s+clearPaint\s*\(\s*\)[\s\S]{0,1400}indexOf\("--cherry-"\)/.test(src), "clearPaint 清掉全部 --cherry-* 变量");
+must(src.includes('const acts = document.querySelectorAll(".cherry-act")'), "卸载时移除自建的消息操作按钮");
+must(src.includes("function clickHostSidebarToggle"), "含拿不到宿主 actions 时的原生按钮兜底");
+must(/if\s*\(!acted\)\s*acted = clickHostSidebarToggle\(\)/.test(src), "toggleSidebar 走兜底路径");
+must(src.includes("function onWinResize"), "resize 用具名处理器，卸载可摘除");
+must(src.includes("frame.__cherryRbo.disconnect()"), "卸载时断开 frame 观察器");
+must(/railEl.innerHTML = ""[\s\S]{0,200}const entries = orderedEntries\(\)/.test(src), "buildRail 先清空再判空");
+must(src.includes("cherry-rail__btn--empty"), "图标全隐藏时给出恢复入口");
+must(src.includes("RESTORE_SVG"), "恢复入口用回归箭头图标");
+must(/empty\.innerHTML = RESTORE_SVG/.test(src), "恢复入口用的是 RESTORE_SVG");
+must(src.includes("const CHERRY_DEFAULTS = Object.freeze"), "出厂值集中定义");
+must(/Object\.assign\(\{\}, CHERRY_DEFAULTS\)/.test(src), "恢复默认使用全量出厂值");
+must(src.includes("取消固定") && /aria-label\*="取消置顶"[^)]*Unpin/.test(src), "取消置顶兜底不再命中裸「置顶」");
+must(src.includes("function clickNativeTab"), "视图标签按文案现查原生标签");
+must(src.includes("attributeFilter: [\"aria-selected\", \"class\", \"data-conversation-tabs\", \"hidden\"]"), "标签观察器不再监听 style");
+must(/const has = body\.hasAttribute\("data-cherry-hide-inline"\)/.test(src), "hide-inline 值不变不写");
+must(src.includes("function shrinkImage"), "品牌图上传前先缩放");
+must(src.includes("saveFailed"), "存储失败有可见反馈");
+must(/return true; \}\s*catch \(e\) \{ return false; \}/.test(src), "saveCherrySettings 返回是否成功");
+must(/\[class\*="sidebarCol"\] \[class\*="panelList"\]/.test(src), "侧栏隐藏规则限定在侧栏内");
+must(src.includes('> button[class*="_action"]:has(svg[data-icon*="copy"])'), "只隐藏已被接管的复制按钮");
 
 // 18. 置顶区运行态：运行中的置顶会话圆点用脉冲呼吸效果
 must(src.includes("cherry-pin-orbit"), "含 cherry-pin-orbit 环绕弧线动画");

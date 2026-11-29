@@ -1,6 +1,6 @@
 {
   "name": "dsh-cherry-theme",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": false,
   "type": "module",
   "description": "Cherry Studio inspired skin plugin for DeepSeek Harness (light + dark)",
@@ -34,6 +34,9 @@
     "cordis.patch.yml",
     "locale",
     "icon.svg",
+    "assets",
+    "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "dsh": {
@@ -49,10 +52,10 @@
       ]
     }
   },
-  "dependencies": {
-    "@deepseek-ai/schemastery": "^3.18.4"
-  },
   "peerDependencies": {
     "react": "^18.2.0"
+  },
+  "scripts": {
+    "test": "node test/smoke.mjs && node test/pins.test.mjs && node test/settings.test.mjs"
   }
 }
