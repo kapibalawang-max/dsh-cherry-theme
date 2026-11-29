@@ -941,9 +941,38 @@ body[data-cherry-skin] [class*="titleCluster"]::before {
   font-size: 15px !important;
   line-height: 1 !important;
 }
-/* 只隐藏 DSH 自带的 Agent 预设小标签（创造模式/标准模式等），保留其它插件在头部右侧的功能按钮 */
+/* Agent 预设（标准模式/创造模式等）：会话标题右侧一枚小胶囊，不再隐藏 */
+/* display 由下面的容器查询决定：标题行够宽就显示，太窄（标题会挤成两三个字）才交给宿主收起 */
 body[data-cherry-skin] header[data-window-drag] [class*="headerActions"] [class*="nIjNjW_label"] {
-  display: none !important;
+  align-items: center !important;
+  gap: 4px !important;
+  flex: 0 0 auto !important;
+  height: 20px !important;
+  max-width: 168px !important;
+  margin: 0 0 0 8px !important;
+  padding: 0 8px 0 5px !important;
+  border-radius: 999px !important;
+  background: var(--cherry-bubble) !important;
+  color: var(--cherry-icon) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 20px !important;
+  letter-spacing: 0.2px;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+@container (width > 400px) {
+  body[data-cherry-skin] header[data-window-drag] [class*="headerActions"] [class*="nIjNjW_label"] {
+    display: inline-flex !important;
+  }
+}
+body[data-cherry-skin] header[data-window-drag] [class*="headerActions"] [class*="nIjNjW_icon"] {
+  flex: 0 0 auto !important;
+  width: 13px !important;
+  height: 13px !important;
+  color: var(--cherry-icon) !important;
+  opacity: 0.85;
 }
 /* 顶栏一条拖拽用的空白，顺带让左侧图标栏与标签栏底色连成一片 */
 body[data-cherry-skin] [class*="leadingSeat"] {

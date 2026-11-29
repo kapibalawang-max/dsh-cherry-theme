@@ -282,6 +282,12 @@ must(src.includes('announceLast'), "朗读提示去重");
 must(src.includes('.cherry-pins[data-empty="1"] { display: none; }'), "无置顶时不占位");
 must(src.includes('visibility: hidden !important; pointer-events: none !important;'), "被藏的账户区保留几何做菜单锚点");
 
+// 会话标题右侧的 Agent 预设胶囊（标准模式/创造模式）：皮肤不再隐藏它
+must(src.includes('[class*="nIjNjW_label"]'), "保留 Agent 预设标签 nIjNjW_label（模式胶囊）");
+must(!/\[class\*="nIjNjW_label"\]\s*\{\s*display:\s*none/.test(src), "模式胶囊不再被 display:none 藏掉");
+must(/@container \(width > 400px\)[\s\S]{0,220}nIjNjW_label[\s\S]{0,120}display: inline-flex/.test(src), "标题行够宽时显示模式胶囊（容器查询门控）");
+must(src.includes('border-radius: 999px !important;'), "模式胶囊做成圆角胶囊");
+
 // 输出
 let failed = 0;
 for (const c of checks) {
