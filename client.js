@@ -64,7 +64,9 @@ window.__ModuleLoader__.load({
         acc_cherry: "樱桃红", acc_coral: "珊瑚", acc_rose: "玫红", acc_indigo: "靛蓝",
         w_official: "官方", w_full: "全屏",
         copy: "复制", speak: "朗读", branch: "在新对话中分支", copied: "已复制",
-        saveFailed: "图片太大，没能保存，换一张小一点的",
+        saveFailed: "改动已生效，但没能记住（本地存储空间不足），刷新后会恢复原样",
+        imageTooLarge: "这张图太大，没能处理，换一张试试",
+        unpinFailed: "取消置顶没成功，再试一次",
         meLabel: "我", runText: "深度求索中", branches: "在新对话中分支"
       },
       en: {
@@ -89,7 +91,9 @@ window.__ModuleLoader__.load({
         acc_cherry: "Cherry", acc_coral: "Coral", acc_rose: "Rose", acc_indigo: "Indigo",
         w_official: "Official", w_full: "Full width",
         copy: "Copy", speak: "Read aloud", branch: "Branch into new chat", copied: "Copied",
-        saveFailed: "That image is too large to save. Try a smaller one.",
+        saveFailed: "Applied, but not saved (local storage is full). It will reset after a refresh.",
+        imageTooLarge: "That image could not be processed. Try a smaller one.",
+        unpinFailed: "Could not unpin it. Try again.",
         meLabel: "Me", runText: "Thinking", branches: "Branch into new chat"
       }
     };
@@ -450,10 +454,15 @@ body[data-cherry-skin] [data-dockkit-host="dock"] {
 }
 /* 拖宽手柄：完全隐形，只保留可拖拽的鼠标指针，不显示任何线条/底色 */
 .cherry-rb-resizer:hover,
-.cherry-rb-resizer:focus,
-.cherry-rb-resizer:focus-visible {
+.cherry-rb-resizer:focus {
   background: transparent;
   outline: none;
+}
+/* 键盘聚焦时给一条可见的环（鼠标点不显示），与左栏手柄一致 */
+.cherry-rb-resizer:focus-visible {
+  background: transparent;
+  outline: 2px solid var(--cherry-accent);
+  outline-offset: -2px;
 }
 /* 右侧栏抽屉展开时，把中间内容整体左让出抽屉宽度，避免输入框/发送键被抽屉盖住（随抽屉滑入同步过渡） */
 body[data-cherry-skin] [class*="centerCol"] {
@@ -672,15 +681,27 @@ body[data-cherry-skin][data-ds-dark-theme] .cherry-rail-menu {
 }
 body[data-cherry-skin][data-ds-dark-theme] .cherry-rail-tip { background: rgba(60, 60, 64, 0.96); }
 
-/* 头像已搬到图标栏底部，隐藏侧栏底部重复的账户行（含 settingsArea 里的账户头像） */
+/* 头像已搬到图标栏底部，隐藏侧栏底部重复的账户行（含 settingsArea 里的账户头像）。
+   注意不能用 display:none：账户菜单的锚点在这块里面，盒子一塌，弹层就跑到左上角。
+   保留几何、只让它看不见也点不到。 */
 body[data-cherry-skin] [class*="sidebarCol"] [class*="footerActions"] {
-  display: none !important;
+  position: absolute; right: 6px; bottom: 6px; width: auto; height: auto;
+  visibility: hidden !important; pointer-events: none !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="footerActions"] > * {
+  visibility: hidden !important; pointer-events: none !important;
 }
 body[data-cherry-skin] [class*="sidebarCol"] [class*="anchor"]:has([class*="avatar"]) {
-  display: none !important;
+  /* 同样保留盒子：这层可能就是账户菜单的锚点（anchor-name 挂在它身上），
+     display:none 会让弹层贴到窗口左上角。 */
+  position: absolute; right: 6px; bottom: 6px; width: auto; height: auto;
+  visibility: hidden !important; pointer-events: none !important;
 }
 body[data-cherry-skin] [class*="sidebarCol"] [class*="settingsArea"] {
-  display: none !important;
+  /* 账户菜单的锚点是这块，display:none 会让弹层塌到左上角。
+     保留盒子（visibility:hidden 仍有几何），只让它看不见、不可点。 */
+  position: absolute; right: 6px; bottom: 6px; width: auto; height: auto;
+  visibility: hidden !important; pointer-events: none !important;
 }
 
 /* 侧栏里被搬到图标栏的功能区、品牌行、顶部折叠按钮：全部隐藏 */
@@ -1117,11 +1138,13 @@ body[data-cherry-skin] [class*="actions"][data-clock] > button[class*="_action"]
 
 /* ================= 7e. 侧栏置顶区（工作区上方） ================= */
 .cherry-pins { display: flex; flex-direction: column; padding: 2px 0 4px; }
+/* 没有置顶会话时整块不占位：空标题行既不能点也不该占 30px。 */
+.cherry-pins[data-empty="1"] { display: none; }
 .cherry-pins__head {
   display: flex; align-items: center; gap: 6px;
   height: 30px; padding: 0 8px 0 12px; margin: 0;
   border-radius: 7px; color: var(--dsw-alias-label-secondary);
-  user-select: none; cursor: pointer;
+  user-select: none;
 }
 .cherry-pins__title { font-size: 12px; line-height: 20px; font-weight: 600; letter-spacing: 0.02em; color: var(--dsw-alias-label-secondary); }
 .cherry-pins__count { font-size: 12px; line-height: 16px; color: var(--dsw-alias-label-secondary); }
@@ -1337,6 +1360,11 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         if (n.indexOf("--cherry-") === 0) props.push(n);
       }
       for (let i = 0; i < props.length; i++) body.style.removeProperty(props[i]);
+      // 播报区也是自建的，留着会让下次挂载复用一块带旧文案的节点。
+      try {
+        const lr = document.getElementById("cherry-live");
+        if (lr && lr.parentNode) lr.parentNode.removeChild(lr);
+      } catch (e) { /* ignore */ }
     }
 
     function pickLocale(services) {
@@ -1488,11 +1516,23 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         let logo = String(s.brandLogo == null ? "" : s.brandLogo).trim();
         if (!logo) logo = String(s.runIcon == null ? "" : s.runIcon).trim() || "🍑"; // 品牌图标留空 → 跟随角色图标
         const name = String(s.brandName == null ? "" : s.brandName).trim() || "DeepSeek Harness";
+        // 品牌名改完立刻生效，不再等 6 秒的低频 tick
+        if (lb.textContent !== name) lb.textContent = name;
+        if (tab && tab.title !== name) tab.title = name;
+        // 图标没变就不重建节点：远程图每 6 秒重建一次 <img> 会闪一下
+        if (em.dataset.brandSig === logo) { if (tab) tab.classList.add("cherry-tab--brand"); return; }
+        em.dataset.brandSig = logo;
         em.innerHTML = "";
         if (/^(https?:\/\/|data:image\/)/i.test(logo)) {
           const img = document.createElement("img");
           img.alt = ""; img.src = logo;
           img.style.cssText = "width:16px;height:16px;object-fit:contain;display:block;border-radius:4px";
+          // 图片挂了就退回 emoji，不留一个破图
+          img.addEventListener("error", function () {
+            if (!img.parentNode) return;
+            em.innerHTML = "";
+            em.textContent = String(s.runIcon == null ? "" : s.runIcon).trim() || "🍑";
+          });
           em.appendChild(img);
         } else {
           em.textContent = logo;
@@ -1590,14 +1630,16 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       const t = props.t;
       const [s, setS] = React.useState(loadCherrySettings());
       const logoFileRef = React.useRef(null);
+      // 副作用（写存储、应用到页面）必须留在 updater 外面：React 严格模式会把
+      // updater 跑两遍，写在里面的存储写入与提示会重复触发。
+      const commit = function (next) {
+        setS(next);
+        const ok = saveCherrySettings(next);
+        applyCherrySettings(next);
+        if (!ok) announce(tx("saveFailed"));
+      };
       const update = function (patch) {
-        setS(function (prev) {
-          const next = Object.assign({}, prev, patch);
-          const ok = saveCherrySettings(next);
-          applyCherrySettings(next);
-          if (!ok) announce(tx("saveFailed"));
-          return next;
-        });
+        commit(Object.assign({}, s, patch));
       };
       const onPickLogo = function (ev) {
         const f = ev.target.files && ev.target.files[0];
@@ -1608,7 +1650,9 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
           // 本地存储只有几 MB，图片原样塞进去会超配额。先缩到 64px 内的方图再存，
           // 屏幕上最大也只显示到这个尺寸，看不出差别。
           shrinkImage(String(reader.result || ""), 64, function (small) {
-            const p = {}; p.brandLogo = small || String(reader.result || "");
+            // 缩放失败时不再回落原图：原图一定超配额，存进去等于每次上传都静默丢设置。
+            if (!small) { announce(tx("imageTooLarge")); return; }
+            const p = {}; p.brandLogo = small;
             update(p);
           });
         };
@@ -1618,7 +1662,27 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         return React.createElement("div", { className: "cherry-set__row" },
           React.createElement("span", { className: "cherry-set__label" }, label),
           React.createElement("div", {
-            className: "cherry-set__seg", role: "group", "aria-label": label
+            className: "cherry-set__seg", role: "group", "aria-label": label,
+            // 一组互斥选项，方向键应当能换选项（和原生单选组一致），不用 Tab 一个个挪。
+            onKeyDown: function (e) {
+              const dir = (e.key === "ArrowRight" || e.key === "ArrowDown") ? 1
+                : (e.key === "ArrowLeft" || e.key === "ArrowUp") ? -1 : 0;
+              if (!dir) return;
+              const cur = options.indexOf(s[field]);
+              const base = cur < 0 ? 0 : cur;
+              const next = (base + dir + options.length) % options.length;
+              e.preventDefault();
+              const p = {}; p[field] = options[next];
+              update(p);
+              // 选完把焦点跟到新的那颗按钮上，连续按方向键可以一路切
+              try {
+                const box = e.currentTarget;
+                setTimeout(function () {
+                  const btns = box ? box.querySelectorAll(".cherry-set__opt") : [];
+                  if (btns[next]) btns[next].focus();
+                }, 0);
+              } catch (err) { /* ignore */ }
+            }
           },
             options.map(function (opt) {
               const p = {}; p[field] = opt;
@@ -1683,10 +1747,12 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
             }),
             React.createElement("button", {
               className: "cherry-set__logo-btn", type: "button", title: tx("upload"),
+              "aria-label": tx("upload"),
               onClick: function () { if (logoFileRef.current) logoFileRef.current.click(); }
             }, tx("upload")),
             logo ? React.createElement("button", {
               className: "cherry-set__logo-btn", type: "button", title: tx("clearTip"),
+              "aria-label": tx("clearTip"),
               onClick: function () { const p = {}; p.brandLogo = ""; update(p); }
             }, tx("clear")) : null
           )
@@ -1706,9 +1772,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
             onClick: function () {
               // 直接回到出厂值全量，别只回滚其中几项（品牌名/图标/角色名这些也要一起复原）。
               const next = Object.assign({}, CHERRY_DEFAULTS);
-              saveCherrySettings(next);
-              applyCherrySettings(next);
-              setS(next);
+              commit(next);
             }
           }, tx("reset"))
         ),
@@ -1742,6 +1806,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
     let lastRailSig = "";
     let railDragLabel = null;
     let railMenuEl = null;
+    let railMenuAnchor = null;
     let railTipEl = null;
 
     function panelEntries() {
@@ -1783,7 +1848,11 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       const btns = railEl.querySelectorAll(".cherry-rail__panel");
       for (let i = 0; i < btns.length; i++) {
         const lb = btns[i].getAttribute("aria-label") || btns[i].title || "";
-        btns[i].classList.toggle("is-active", !!activeByLabel[lb]);
+        const on = !!activeByLabel[lb];
+        btns[i].classList.toggle("is-active", on);
+        // 视觉高亮了，语义也要跟上，否则读屏只说「按钮」，不知道当前在哪个面板。
+        if (on) btns[i].setAttribute("aria-current", "page");
+        else btns[i].removeAttribute("aria-current");
       }
     }
 
@@ -1829,11 +1898,18 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       return out;
     }
     function clearRailDropMarks() {
+      if (railDropMark) { try { railDropMark.classList.remove("drag-over"); } catch (e) { /* ignore */ } railDropMark = null; }
       if (!railEl) return;
       const arr = railEl.querySelectorAll(".cherry-rail__panel.drag-over");
       for (let i = 0; i < arr.length; i++) arr[i].classList.remove("drag-over");
     }
-    function markRailDrop(btn) { clearRailDropMarks(); if (btn) btn.classList.add("drag-over"); }
+    let railDropMark = null;
+    // 拖动时 dragover 每帧都会来，只在目标真的换了才改 DOM，别每帧全量扫一遍再写类名。
+    function markRailDrop(btn) {
+      if (railDropMark === btn) return;
+      clearRailDropMarks();
+      if (btn) { btn.classList.add("drag-over"); railDropMark = btn; }
+    }
     function applyRailOrder(labels) {
       try { localStorage.setItem(RAIL_ORDER_KEY, JSON.stringify(labels)); } catch (e) { /* ignore */ }
       try { buildRail(); syncRailActive(); } catch (e) { /* ignore */ }
@@ -1861,7 +1937,34 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       applyRailOrder(cur);
     }
     function onDocClickRailMenu(e) { if (railMenuEl && !railMenuEl.contains(e.target)) closeRailMenu(); }
-    function onKeyRailMenu(e) { if (e.key === "Escape" || e.keyCode === 27) closeRailMenu(); }
+    // 菜单内方向键导航：右键菜单打开后焦点必须能走进去，否则键盘用户无法排序/隐藏图标。
+    function railMenuItems() {
+      if (!railMenuEl) return [];
+      return Array.prototype.slice.call(railMenuEl.querySelectorAll(".cherry-rail-menu__item"));
+    }
+    function onKeyRailMenu(e) {
+      if (e.key === "Escape" || e.keyCode === 27) {
+        // Escape 关掉菜单后把焦点还给触发它的那个图标按钮，键盘用户不丢位置。
+        const back = railMenuAnchor;
+        closeRailMenu();
+        if (back) { try { back.focus(); } catch (err) { /* ignore */ } }
+        return;
+      }
+      // Tab 走出菜单就关掉：留一个焦点在外的浮层，下一次 Escape 会先关菜单、吃掉本该收起别的东西的按键。
+      if (e.key === "Tab") { closeRailMenu(); return; }
+      const items = railMenuItems();
+      if (!items.length) return;
+      const cur = items.indexOf(document.activeElement);
+      let next = -1;
+      if (e.key === "ArrowDown" || e.keyCode === 40) next = cur < 0 ? 0 : (cur + 1) % items.length;
+      else if (e.key === "ArrowUp" || e.keyCode === 38) next = cur < 0 ? items.length - 1 : (cur - 1 + items.length) % items.length;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = items.length - 1;
+      if (next < 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      try { items[next].focus(); } catch (err) { /* ignore */ }
+    }
     function hideRailTip() {
       if (railTipEl && railTipEl.parentNode) { try { railTipEl.parentNode.removeChild(railTipEl); } catch (e) { /* ignore */ } }
       railTipEl = null;
@@ -1882,8 +1985,14 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       tip.style.top = Math.round(r.top + r.height / 2) + "px";
     }
     // 隐藏图标：记到 localStorage 并重建图标栏（不依赖宿主，重启后仍生效；可随时恢复）
-    function canHidePanel(label) {
-      return !!label;
+    function canHidePanel(label, btn) {
+      if (!label) return false;
+      // 「更多」这类弹出菜单的入口本身不能藏：藏了之后里面的面板就再也点不到了。
+      try {
+        const hv = btn ? btn.getAttribute("aria-haspopup") : null;
+        if (hv === "menu" || hv === "true" || hv === "dialog") return false;
+      } catch (e) { /* ignore */ }
+      return true;
     }
     function hideRailPanel(label) {
       if (!label) return false;
@@ -1896,18 +2005,33 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       writeHidden([]);
       try { buildRail(); syncRailActive(); } catch (e) { /* ignore */ }
     }
+    // 菜单动作会重建图标栏，按名字把焦点还给对应图标（找不到就落到折叠键上）。
+    function refocusRail(label) {
+      let target = null;
+      try {
+        const all = railEl ? railEl.querySelectorAll(".cherry-rail__panel") : [];
+        for (let i = 0; i < all.length; i++) {
+          if (all[i].getAttribute("aria-label") === label) { target = all[i]; break; }
+        }
+        if (!target) target = railEl ? railEl.querySelector("#cherryColToggle") : null;
+      } catch (e) { target = null; }
+      if (target) { try { target.focus(); } catch (e) { /* ignore */ } }
+    }
     function closeRailMenu() {
       if (railMenuEl && railMenuEl.parentNode) { try { railMenuEl.parentNode.removeChild(railMenuEl); } catch (e) { /* ignore */ } }
       railMenuEl = null;
+      railMenuAnchor = null;
       try { document.removeEventListener("click", onDocClickRailMenu, true); } catch (e) { /* ignore */ }
       try { document.removeEventListener("keydown", onKeyRailMenu, true); } catch (e) { /* ignore */ }
     }
-    function openRailMenu(x, y, label) {
+    function openRailMenu(x, y, label, anchorBtn) {
       closeRailMenu();
       hideRailTip();
       const menu = document.createElement("div");
       menu.className = "cherry-rail-menu";
       menu.setAttribute("role", "menu");
+      menu.setAttribute("aria-label", label || "");
+      railMenuAnchor = anchorBtn || null;
       const items = [
         { t: tx("moveTop"), mode: "top" },
         { t: tx("moveUp"), mode: "up" },
@@ -1915,8 +2039,9 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         { t: tx("moveBottom"), mode: "bottom" }
       ];
       const hiddenCount = readHidden().length;
-      if (canHidePanel(label)) items.push({ t: tx("hideIcon"), hide: true, sep: true });
-      if (hiddenCount > 0) items.push({ t: tx("restoreIcons", { n: hiddenCount }), restore: true, sep: !canHidePanel(label) });
+      const hideable = canHidePanel(label, anchorBtn);
+      if (hideable) items.push({ t: tx("hideIcon"), hide: true, sep: true });
+      if (hiddenCount > 0) items.push({ t: tx("restoreIcons", { n: hiddenCount }), restore: true, sep: !hideable });
       for (let k = 0; k < items.length; k++) {
         const it = items[k];
         let row;
@@ -1934,9 +2059,11 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         row.addEventListener("click", function (e) {
           e.preventDefault(); e.stopPropagation();
           closeRailMenu();
-          if (it.hide) { hideRailPanel(label); return; }
-          if (it.restore) { restoreHiddenPanels(); return; }
+          if (it.hide) { hideRailPanel(label); refocusRail(label); return; }
+          if (it.restore) { restoreHiddenPanels(); refocusRail(label); return; }
           moveRail(label, { mode: it.mode });
+          // 重建后焦点会掉到 body，键盘用户得重新 Tab 回来；按名字找回那颗图标。
+          refocusRail(label);
         });
         menu.appendChild(row);
       }
@@ -1948,10 +2075,13 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       if (top + rect.height > window.innerHeight - 8) top = window.innerHeight - 8 - rect.height;
       menu.style.left = Math.max(8, Math.round(left)) + "px";
       menu.style.top = Math.max(8, Math.round(top)) + "px";
-      setTimeout(function () {
-        document.addEventListener("click", onDocClickRailMenu, true);
-        document.addEventListener("keydown", onKeyRailMenu, true);
-      }, 0);
+      // 焦点进菜单：右键菜单是键盘可达的，打开后第一项就应拿到焦点（与「更多视图」菜单一致）。
+      const firstItem = menu.querySelector(".cherry-rail-menu__item");
+      if (firstItem) { try { firstItem.focus(); } catch (e) { /* ignore */ } }
+      // 同步挂监听：排到 setTimeout(0) 里的话，若同一 tick 内就关闭或卸载，
+      // 回调仍会注册两个 document 监听，之后没人摘，点击/回车会被它们一直拦。
+      document.addEventListener("click", onDocClickRailMenu, true);
+      document.addEventListener("keydown", onKeyRailMenu, true);
     }
 
     const PLUS_SVG = '<svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg>';
@@ -2064,7 +2194,9 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       applyAvatarImage(btn, findAvatarImg());
     }
 
-    const RAIL_MENU_SEL = '[data-radix-popper-content-wrapper],[role="menu"],[role="listbox"],[class*="menu"],[class*="popover"],[class*="dropdown"],[class*="Menu"]';
+    // 只认真正像菜单的浮层：早期这里还带 [class*="popover"]，会把设置页的
+    // 弹出说明、日期面板之类无关浮层一起挪位置。
+    const RAIL_MENU_SEL = '[data-radix-popper-content-wrapper],[role="menu"],[role="listbox"],[role="dialog"],[class*="menu"],[class*="Menu"],[class*="dropdown"]';
     let railMenuGuardTimer = null;
     function railMenuCandidates(includeHidden) {
       const arr = [];
@@ -2173,18 +2305,25 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       const hidden = readHidden().length;
       if (!entries.length) {
         railEl.appendChild(buildColToggle());
-        const empty = document.createElement("button");
-        empty.type = "button";
-        empty.className = "cherry-rail__btn cherry-rail__btn--empty";
-        empty.title = tx("restoreIcons", { n: hidden });
-        empty.setAttribute("aria-label", tx("restoreIcons", { n: hidden }));
-        empty.innerHTML = RESTORE_SVG;
-        empty.addEventListener("click", function (e) {
-          e.preventDefault(); e.stopPropagation();
-          writeHidden([]);
-          buildRail();
-        });
-        railEl.appendChild(empty);
+        // 只有「确实藏了图标」时才给恢复入口；宿主还没渲染出面板列表时别摆一颗空按钮。
+        if (hidden > 0) {
+          const empty = document.createElement("button");
+          empty.type = "button";
+          empty.className = "cherry-rail__btn cherry-rail__btn--empty";
+          empty.title = tx("restoreIcons", { n: hidden });
+          empty.setAttribute("aria-label", tx("restoreIcons", { n: hidden }));
+          empty.innerHTML = RESTORE_SVG;
+          empty.addEventListener("click", function (e) {
+            e.preventDefault(); e.stopPropagation();
+            writeHidden([]);
+            buildRail();
+          });
+          railEl.appendChild(empty);
+        }
+        // 空态也要记账：不写 lastRailSig 的话 railSync 每 2.4 秒就判定"变了"，
+        // 把这两个按钮反复重建，键盘焦点和悬停提示都会被清掉。
+        updateColToggle();
+        lastRailSig = railEntrySig();
         return true;
       }
 
@@ -2224,18 +2363,32 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         const b = document.createElement("button");
         b.type = "button";
         b.className = "cherry-rail__btn cherry-rail__panel" + (panelActive(entry) ? " is-active" : "");
+        b._src = srcBtn; // 宿主重建节点时用它判断是否已经陈旧
         if (label) b.setAttribute("aria-label", label);
         // 鼠标滑入显示图标名称
         b.addEventListener("mouseenter", function () { if (label) showRailTip(b, label); });
         b.addEventListener("mouseleave", hideRailTip);
+        // 键盘聚焦也出提示：只用鼠标能看懂，键盘用户看不到图标叫什么。
+        b.addEventListener("focus", function () { if (label) showRailTip(b, label); });
+        b.addEventListener("blur", hideRailTip);
         if (iconEl) b.innerHTML = iconEl.innerHTML || iconEl.outerHTML;
         b.addEventListener("click", function (e) {
           e.preventDefault();
           e.stopPropagation();
+          // 宿主可能把面板列表整块替换掉，闭包里抓到的旧按钮已经脱窝，
+          // 点它什么都不会发生。这里按名字现查一次活着的源按钮。
+          let live = b._src;
+          if (!live || !live.isConnected) {
+            try {
+              const now = orderedEntries().filter(function (x) { return panelLabel(x) === label; })[0];
+              live = now ? now.querySelector("button") : null;
+              if (live) b._src = live;
+            } catch (err) { live = null; }
+          }
           // 判断这一项是不是"弹出菜单"型（如"更多"），只有它需要重新定位。
           let isMenu = false;
           try {
-            const hv = srcBtn ? srcBtn.getAttribute("aria-haspopup") : null;
+            const hv = live ? live.getAttribute("aria-haspopup") : null;
             isMenu = hv === "menu" || hv === "true" || hv === "dialog";
           } catch (err) { isMenu = false; }
           let beforeSet = null;
@@ -2248,7 +2401,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
               document.body.setAttribute("data-cherry-railmenu", "");
             } catch (err) { /* ignore */ }
           }
-          if (srcBtn && typeof srcBtn.click === "function") srcBtn.click();
+          if (live && typeof live.click === "function") live.click();
           if (isMenu) {
             const doPos = function () { repositionRailMenu(b, beforeSet); };
             const reveal = function () { try { document.body.removeAttribute("data-cherry-railmenu"); } catch (err) { /* ignore */ } };
@@ -2299,7 +2452,17 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
           ev.preventDefault();
           ev.stopPropagation();
           hideRailTip();
-          openRailMenu(ev.clientX, ev.clientY, label);
+          // 键盘触发（Shift+F10 / 菜单键）时 clientX/Y 都是 0，菜单会跑到窗口左上角；
+          // 没有坐标就贴着自己的图标弹出。
+          let x = ev.clientX, y = ev.clientY;
+          if (!x && !y) {
+            try {
+              const r = b.getBoundingClientRect();
+              x = Math.round(r.right + 4);
+              y = Math.round(r.top);
+            } catch (err) { x = 8; y = 8; }
+          }
+          openRailMenu(x, y, label, b);
         });
         railEl.appendChild(b);
       }
@@ -2330,8 +2493,18 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
     function railSync() {
       if (!railEl) return;
       const list = document.querySelector('[class*="panelList"]');
+      // 列表暂时不在（切页、宿主重排）时 buildRail 已经把空态记账了（lastRailSig=""），
+      // 这里直接返回即可；列表回来后指纹自然对不上，会自动重建。
       if (!list) return;
       if (railEntrySig() !== lastRailSig) buildRail();
+      else {
+        // 指纹没变但宿主把列表节点整块换掉了：按钮手里的源按钮已经脱窝，
+        // 不重建的话点击全打空（自愈只在点击那一刻发生，视觉上仍是死的）。
+        const btns = railEl.querySelectorAll(".cherry-rail__panel");
+        for (let i = 0; i < btns.length; i++) {
+          if (btns[i]._src && !btns[i]._src.isConnected) { buildRail(); break; }
+        }
+      }
       if (list !== railObservedList) attachRailObserver(list);
     }
 
@@ -2364,6 +2537,9 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
     function unmountRail() {
       try { closeRailMenu(); } catch (error) { /* ignore */ }
       try { hideRailTip(); } catch (error) { /* ignore */ }
+      if (railMenuGuardTimer) { try { clearTimeout(railMenuGuardTimer); } catch (error) { /* ignore */ } railMenuGuardTimer = null; }
+      // 这个属性挂上时全局菜单都被藏起来，卸载不清会让会话右键、视图菜单永久不可见。
+      try { document.body.removeAttribute("data-cherry-railmenu"); } catch (error) { /* ignore */ }
       if (railBuildTimer) { try { clearTimeout(railBuildTimer); } catch (error) { /* ignore */ } railBuildTimer = null; }
       if (railSyncTickOff) { try { railSyncTickOff(); } catch (error) { /* ignore */ } railSyncTickOff = null; }
       if (compactTickOff) { try { compactTickOff(); } catch (error) { /* ignore */ } compactTickOff = null; }
@@ -2386,20 +2562,28 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
     let viewTabClick = null;
     let tabLabelClick = null;
     let memBadgeCount = 0;
+    let memBadgeSeq = 0;
     let memBadgeTickOff = null;
     function applyMemBadge() {
       const n = memBadgeCount;
       const els = document.querySelectorAll('.cherry-viewtab .cherry-badge');
       for (let i = 0; i < els.length; i++) {
-        els[i].textContent = n > 99 ? "99+" : String(n);
+        /* 没有未读时把文字也清空：display:none 的元素虽然看不见，但它的文字仍会
+           拼进按钮的可读名称里（读屏会把「记忆」读成「记忆 0」）。 */
+        els[i].textContent = n > 0 ? (n > 99 ? "99+" : String(n)) : "";
         els[i].style.display = n > 0 ? "" : "none";
       }
     }
     function pollMemBadge() {
+      const seq = ++memBadgeSeq;
       try {
         fetch("/memory-evolve/api/badge", { headers: { accept: "application/json" }, credentials: "same-origin" })
           .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (d) { if (d && typeof d.suggestions !== "undefined") { memBadgeCount = Number(d.suggestions) || 0; applyMemBadge(); } })
+          .then(function (d) {
+            // 慢请求晚到不能用旧值盖掉新值（卸载后重挂也会这样）
+            if (seq !== memBadgeSeq) return;
+            if (d && typeof d.suggestions !== "undefined") { memBadgeCount = Number(d.suggestions) || 0; applyMemBadge(); }
+          })
           .catch(function () { /* ignore */ });
       } catch (e) { /* ignore */ }
     }
@@ -2526,6 +2710,8 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
           const cm = /\((\d+)\)|(\d+)/.exec(String(info.rawText || ""));
           const rawN = cm ? Number(cm[1] || cm[2]) : 0;
           const bd = document.createElement("span"); bd.className = "cherry-badge";
+          /* 角标是装饰性的数字，不该被读成标签名的一部分。 */
+          bd.setAttribute("aria-hidden", "true");
           bd.textContent = rawN > 0 ? String(rawN) : "";
           bd.style.display = rawN > 0 ? "" : "none";
           m.appendChild(bd);
@@ -2536,37 +2722,54 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         m.addEventListener("click", function (ev) {
           ev.stopPropagation();
           clickNativeTab(info);
-          viewTabTimers.push(setTimeout(safeRender, 60));
-          viewTabTimers.push(setTimeout(safeRender, 200));
+          onceRender(60);
+          onceRender(200);
         });
         return m;
       }
       // 按文案现查原生标签：插件注册视图会让标签顺序变化，
       // 用渲染那一刻记住的序号点下去会点错（点「记忆」跳去别的视图）。
       function clickNativeTab(info) {
+        // 比较键必须和 readNativeTabs 用同一套清洗（normalizeLabel + cleanNativeLabel），
+        // 否则宿主把未读数写成「记忆 (3)」时永远匹配不上，只能退回渲染那一刻的旧序号。
         const label = String((info && info.label) || "");
         let btns = [];
         try { btns = nativeTabButtons(); } catch (e) { btns = []; }
         let target = null;
         for (let i = 0; i < btns.length; i++) {
-          const t = (btns[i].textContent || "").trim().replace(/\d+$/, "").trim();
-          if (t && t === label.replace(/\d+$/, "").trim()) { target = btns[i]; break; }
+          let t = "";
+          try { t = normalizeLabel(btns[i].textContent || ""); } catch (e) { t = ""; }
+          if (t && t === label) { target = btns[i]; break; }
         }
         if (!target && btns[info.index]) target = btns[info.index];
         if (target) { try { target.click(); } catch (e) { /* ignore */ } }
+      }
+      /* 一次性补渲染：跑完把定时器 id 从数组里摘掉，别让它随点击次数无限增长
+         （原来只增不减，长期开着会攒成几百个已完成的 id）。 */
+      function onceRender(delay) {
+        const id = setTimeout(function () {
+          const at = viewTabTimers.indexOf(id);
+          if (at !== -1) viewTabTimers.splice(at, 1);
+          safeRender();
+        }, delay);
+        viewTabTimers.push(id);
+        return id;
       }
       function renderViewTabs() {
         if (!viewWrap) return;
         const tabs = readNativeTabs();
         if (!tabs.length) { if (viewWrap.childElementCount) viewWrap.innerHTML = ""; lastTabSig = ""; if (closeMoreMenu) closeMoreMenu(); return; }
         const sig = tabs.map(function (x) { return x.label + (x.active ? "*" : ""); }).join("/");
-        if (sig === lastTabSig && viewWrap.querySelectorAll(".cherry-viewtab").length === Math.min(tabs.length, 3) + (tabs.length > 3 ? 1 : 0)) return;
-        lastTabSig = sig;
         /* 只把「对话/记忆/技能」三个高频挂在顶栏，其余折进「更多」下拉 */
         const main = [], rest = [];
         for (let i = 0; i < tabs.length; i++) {
           if (viewKey(tabs[i].label) && main.length < 3) main.push(tabs[i]); else rest.push(tabs[i]);
         }
+        /* 早退要按「这次真正会渲染几个」来比：写死 Math.min(tabs.length,3) 在主标签
+           不足三个（某个视图被禁用）时永远对不上，会每 7.2 秒整块重建顶栏、清掉焦点。 */
+        const expectCount = main.length + (rest.length ? 1 : 0);
+        if (sig === lastTabSig && viewWrap.querySelectorAll(".cherry-viewtab").length === expectCount) return;
+        lastTabSig = sig;
         const frag = document.createDocumentFragment();
         const listEl = document.createElement("div");
         listEl.className = "cherry-viewtablist";
@@ -2576,6 +2779,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         frag.appendChild(listEl);
         if (rest.length) {
           const restActive = rest.some(function (x) { return x.active; });
+          const restActiveLabel = (rest.filter(function (x) { return x.active; })[0] || {}).label || "";
           const mb = document.createElement("button");
           mb.type = "button";
           mb.className = "cherry-viewtab cherry-viewtab--more" + (restActive ? " is-active" : "");
@@ -2583,6 +2787,12 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
           mb.title = tx("moreViews");
           mb.setAttribute("aria-haspopup", "menu");
           mb.setAttribute("aria-expanded", "false");
+          /* 当前视图折进「更多」时，主标签组里没有任何 aria-selected=true，
+             读屏会读不出「现在看的是哪个」。把名字挂到「更多」按钮上补全这层语义。 */
+          if (restActive && restActiveLabel) {
+            mb.setAttribute("aria-label", tx("moreViews") + "：" + restActiveLabel);
+            mb.setAttribute("data-active-view", restActiveLabel);
+          }
           mb.tabIndex = 0;
           mb.addEventListener("click", function (ev) {
             ev.stopPropagation();
@@ -2590,8 +2800,25 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
           });
           frag.appendChild(mb);
         }
+        /* 重建会把当前聚焦的标签节点一起删掉，焦点掉回 body；先记下是谁，建完再还回去。
+           同时先关掉「更多」菜单：锚点按钮马上要被删，菜单会悬在旧坐标上。 */
+        let focusLabel = "";
+        try {
+          const act = document.activeElement;
+          if (act && viewWrap.contains(act)) focusLabel = act.getAttribute("aria-label") || act.textContent || "";
+        } catch (e) { focusLabel = ""; }
+        try { closeMoreMenu(); } catch (e) { /* ignore */ }
         viewWrap.innerHTML = "";
         viewWrap.appendChild(frag);
+        if (focusLabel) {
+          try {
+            const all = viewWrap.querySelectorAll(".cherry-viewtab");
+            for (let i = 0; i < all.length; i++) {
+              const nm = all[i].getAttribute("aria-label") || all[i].textContent || "";
+              if (nm === focusLabel) { all[i].focus(); break; }
+            }
+          } catch (e) { /* ignore */ }
+        }
         try { applyMemBadge(); } catch (e) { /* ignore */ }
       }
       var moreMenuEl = null;
@@ -2613,7 +2840,22 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
           ev.stopPropagation();
           closeMoreMenu();
           if (trg) { try { trg.focus(); } catch (e) { /* ignore */ } }
+          return;
         }
+        /* 菜单内方向键导航：与图标栏右键菜单一致，role=menu 就要能用方向键走。 */
+        if (!moreMenuEl) return;
+        const items = Array.prototype.slice.call(moreMenuEl.querySelectorAll(".cherry-moremenu__item"));
+        if (!items.length) return;
+        const cur = items.indexOf(document.activeElement);
+        let next = -1;
+        if (ev.key === "ArrowDown" || ev.keyCode === 40) next = cur < 0 ? 0 : (cur + 1) % items.length;
+        else if (ev.key === "ArrowUp" || ev.keyCode === 38) next = cur < 0 ? items.length - 1 : (cur - 1 + items.length) % items.length;
+        else if (ev.key === "Home") next = 0;
+        else if (ev.key === "End") next = items.length - 1;
+        if (next < 0) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        try { items[next].focus(); } catch (e) { /* ignore */ }
       }
       function openMoreMenu(anchor, rest) {
         closeMoreMenu();
@@ -2632,7 +2874,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
               ev.stopPropagation();
               clickNativeTab(info);
               closeMoreMenu();
-              setTimeout(safeRender, 60); setTimeout(safeRender, 200);
+              onceRender(60); onceRender(200);
             });
             menu.appendChild(it);
           })(rest[i]);
@@ -2646,16 +2888,16 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         anchor.setAttribute("aria-expanded", "true");
         var first = menu.querySelector(".cherry-moremenu__item");
         if (first) { try { first.focus(); } catch (e) { /* ignore */ } }
-        setTimeout(function () {
-          document.addEventListener("click", onDocClickMore, true);
-          document.addEventListener("keydown", onKeyMoreMenu, true);
-        }, 0);
+        // 同步挂：排到 setTimeout(0) 的话，同一 tick 内被关掉/卸载后回调仍会注册监听，
+        // 之后没人摘，按 Escape 会一直被抢焦点。
+        document.addEventListener("click", onDocClickMore, true);
+        document.addEventListener("keydown", onKeyMoreMenu, true);
       }
       function safeRender() { try { renderViewTabs(); } catch (e) { /* ignore */ } }
       renderViewTabs();
-      viewTabTimers.push(setTimeout(safeRender, 120));
-      viewTabTimers.push(setTimeout(safeRender, 500));
-      viewTabTimers.push(setTimeout(safeRender, 1200));
+      onceRender(120);
+      onceRender(500);
+      onceRender(1200);
       /* 原生标签行出现/变化（打开会话、切视图、插件注册视图）立即重镜像，不等 tick */
       try {
         viewTabObserver = new MutationObserver(function () {
@@ -2699,6 +2941,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
     let contentScrollEl = null;
     let contentHooksTickOff = null;
     let contentRaf = 0;
+    let contentScrollTimer = 0;
 
     function decorateContent() {
       const cleared = document.querySelectorAll("[data-cherry-head],[data-cherry-done]");
@@ -2732,12 +2975,24 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       return el;
     }
     // 无障碍播报：异步结果（保存成功/失败）只说给读屏，不弹提示框。
+    let announceLast = "";
+    let announceTimer = 0;
     function announce(text) {
+      const msg = String(text || "");
+      // 同一句话短时间内重复（连点按钮）不必再播一遍
+      if (!msg || msg === announceLast) return;
+      announceLast = msg;
+      if (announceTimer) { try { clearTimeout(announceTimer); } catch (e) { /* ignore */ } }
       try {
         const lr = ensureLiveRegion();
         lr.textContent = "";
-        setTimeout(function () { lr.textContent = text; }, 30);
+        announceTimer = setTimeout(function () {
+          announceTimer = 0;
+          try { lr.textContent = msg; } catch (e) { /* ignore */ }
+        }, 30);
       } catch (e) { /* ignore */ }
+      // 一句话播完就允许下次重播（同一条消息隔开时间还是应该再播）
+      setTimeout(function () { if (announceLast === msg) announceLast = ""; }, 1500);
     }
     // 把选中的图片缩成 max×max 以内的 PNG dataURL，避免撑爆本地存储配额。
     function shrinkImage(dataUrl, max, done) {
@@ -2818,7 +3073,13 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       contentRaf = requestAnimationFrame(function () { contentRaf = 0; try { decorateContent(); applyRunTextNow(); } catch (e) { /* ignore */ } });
     }
     function onContentScroll() {
-      scheduleDecorate();
+      // 滚动时宿主会复用/回收消息节点，需要补装饰；但每帧都全量扫一遍并量布局太重，
+      // 压到 ~120ms 一次即可（肉眼无感，滚动帧率明显好转）。
+      if (contentScrollTimer) return;
+      contentScrollTimer = setTimeout(function () {
+        contentScrollTimer = 0;
+        scheduleDecorate();
+      }, 120);
     }
 
     // 宿主打开/切换会话时会把 [data-conversation-content] 与 [data-conversation-scroll]
@@ -2867,6 +3128,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       if (contentObserver) { try { contentObserver.disconnect(); } catch (e) { /* ignore */ } contentObserver = null; }
       contentEl = null;
       if (contentScrollEl) { try { contentScrollEl.removeEventListener("scroll", onContentScroll); } catch (e) { /* ignore */ } contentScrollEl = null; }
+      if (contentScrollTimer) { try { clearTimeout(contentScrollTimer); } catch (e) { /* ignore */ } contentScrollTimer = 0; }
       if (contentRaf) { try { cancelAnimationFrame(contentRaf); } catch (e) { /* ignore */ } contentRaf = 0; }
       const marked = document.querySelectorAll("[data-cherry-head]");
       for (let i = 0; i < marked.length; i++) marked[i].removeAttribute("data-cherry-head");
@@ -2883,7 +3145,8 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
     function sidebarWidthPx() {
       const v = getComputedStyle(document.body).getPropertyValue("--cherry-sidebar-w").trim();
       if (v && v.slice(-2) === "px") { const n = parseFloat(v); if (!isNaN(n)) return n; }
-      return 240;
+      // 与 CSS 里的默认展开宽度保持一致（280px），否则键盘第一次按方向键会从 240 起跳。
+      return 280;
     }
     // 把左栏展开宽度落成「纯像素」写到 --cherry-sidebar-w：栅格首列只有是像素长度时
     // 0↔展开才能被 CSS 过渡插值（min()/max() 表达式是硬跳，没有过渡）。
@@ -2984,6 +3247,50 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       lastResizeTs = Date.now();
       try { placeResizer(); } catch (e) { /* ignore */ }
     }
+
+    /* ---------- 拖拽基座 ----------
+       左/右拖宽手柄共用。两条硬要求：
+       1) 一次只允许一个拖拽在跑，重复按下先收掉上一个（否则 move 闭包会叠加，一次移动加两倍宽）。
+       2) 退出路径必须齐：pointerup 之外还要接 pointercancel / lostpointercapture / 窗口失焦。
+       之前只接了 pointerup，一旦它没送到（切应用、系统手势、宿主抢走指针捕获），move 闭包就永久
+       留在 document 上，而 pointermove 不按键也会触发 —— 表现为「拉宽后鼠标一动宽度就跳」。
+       另外 move 里再挡一层：鼠标类型的事件若已无按键按下，直接判定拖拽结束。 */
+    let activeDragStop = null;
+    function beginPointerDrag(el, e, onMove, onEnd) {
+      if (activeDragStop) { try { activeDragStop(); } catch (err) { /* ignore */ } }
+      // 拖拽期间必须实时跟手：若刚点过折叠按钮，260ms 过渡类还在，拖动会追不上鼠标、看着像抖。
+      try { document.body.removeAttribute("data-cherry-anim"); } catch (err) { /* ignore */ }
+      const startX = e.clientX;
+      const pointerId = e.pointerId;
+      let done = false;
+      const move = function (ev) {
+        if (done) return;
+        if (pointerId != null && ev.pointerId != null && ev.pointerId !== pointerId) return;
+        if (ev.pointerType === "mouse" && ev.buttons === 0) { stop(); return; }
+        try { onMove(ev, startX); } catch (err) { /* ignore */ }
+      };
+      const stop = function () {
+        if (done) return;
+        done = true;
+        document.removeEventListener("pointermove", move, true);
+        document.removeEventListener("pointerup", stop, true);
+        document.removeEventListener("pointercancel", stop, true);
+        window.removeEventListener("blur", stop);
+        try { el.removeEventListener("lostpointercapture", stop); } catch (err) { /* ignore */ }
+        if (el && el.releasePointerCapture) {
+          try { if (!el.hasPointerCapture || el.hasPointerCapture(pointerId)) el.releasePointerCapture(pointerId); } catch (err) { /* ignore */ }
+        }
+        if (activeDragStop === stop) activeDragStop = null;
+        try { onEnd(); } catch (err) { /* ignore */ }
+      };
+      document.addEventListener("pointermove", move, true);
+      document.addEventListener("pointerup", stop, true);
+      document.addEventListener("pointercancel", stop, true);
+      window.addEventListener("blur", stop);
+      try { el.addEventListener("lostpointercapture", stop); } catch (err) { /* ignore */ }
+      activeDragStop = stop;
+      return stop;
+    }
     function mountResizer() {
       if (resizerEl || !document.body) return;
       try { syncRightbarWidth(); } catch (e) { /* ignore */ }
@@ -3012,25 +3319,19 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       });
       el.addEventListener("pointerdown", function (e) {
         e.preventDefault();
-        const startX = e.clientX;
         const sc = document.querySelector('[class*="sidebarCol"]');
         const startW = sc ? sc.getBoundingClientRect().width : sidebarWidthPx();
         try { el.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
-        const move = function (ev) {
+        beginPointerDrag(el, e, function (ev, startX) {
           let w = startW + (ev.clientX - startX);
           if (w < SIDEBAR_MIN) w = SIDEBAR_MIN; if (w > SIDEBAR_MAX) w = SIDEBAR_MAX;
           sbUserWidth = Math.round(w);
           document.body.style.setProperty("--cherry-sidebar-w", Math.round(w) + "px");
           placeResizer();
-        };
-        const up = function () {
-          document.removeEventListener("pointermove", move);
-          document.removeEventListener("pointerup", up);
+        }, function () {
           try { localStorage.setItem("cherrySidebarW", String(Math.round(sidebarWidthPx()))); } catch (err) { /* ignore */ }
           placeResizer();
-        };
-        document.addEventListener("pointermove", move);
-        document.addEventListener("pointerup", up);
+        });
       });
       document.body.appendChild(el);
       resizerEl = el;
@@ -3038,26 +3339,39 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       resizerPlaceTickOff = addTick(placeResizer, 1);
       window.addEventListener("resize", onWinResize);
       // 右侧栏开合/拖宽时宿主会改 frame 内联 grid，实时镜像到 --cherry-rb-w
+      syncFrameObserver();
+    }
+    // 观察器挂在宿主 frame 上。frame 节点会被宿主整块替换（切页、重载会话区），
+    // 所以不能只在挂载时绑一次：记下当前观察的是哪个节点，每拍核对，换了就重挂。
+    let frameObs = null;
+    let frameObsNode = null;
+    function syncFrameObserver() {
+      let frame = null;
+      try { frame = document.querySelector('div:has(> [data-rightbar-col])'); } catch (e) { frame = null; }
+      if (frameObsNode && frameObsNode !== frame && frameObs) {
+        try { frameObs.disconnect(); } catch (e) { /* ignore */ }
+        frameObs = null; frameObsNode = null;
+      }
+      if (!frame || frameObs) return;
       try {
-        const frame = document.querySelector('div:has(> [data-rightbar-col])');
-        if (frame && !frame.__cherryRbo) {
-          const mo = new MutationObserver(function () {
-            try { syncRightbarWidth(); } catch (e) { /* ignore */ }
-            try { syncSidebar(); } catch (e) { /* ignore */ }
-          });
-          mo.observe(frame, { attributes: true, attributeFilter: ["style", "data-sidebar-collapsed", "data-sidebar-drawer"] });
-          frame.__cherryRbo = mo;
-        }
-      } catch (e) { /* ignore */ }
+        frameObs = new MutationObserver(function () {
+          try { syncRightbarWidth(); } catch (e) { /* ignore */ }
+          try { syncSidebar(); } catch (e) { /* ignore */ }
+        });
+        frameObs.observe(frame, { attributes: true, attributeFilter: ["style", "data-sidebar-collapsed", "data-sidebar-drawer"] });
+        frameObsNode = frame;
+      } catch (e) { frameObs = null; frameObsNode = null; }
     }
     function unmountResizer() {
+      if (activeDragStop) { try { activeDragStop(); } catch (e) { /* ignore */ } activeDragStop = null; }
       if (resizerPlaceTickOff) { try { resizerPlaceTickOff(); } catch (e) { /* ignore */ } resizerPlaceTickOff = null; }
       try { window.removeEventListener("resize", onWinResize); } catch (e) { /* ignore */ }
       // 观察器必须断开：它挂在宿主的 frame 节点上，不断开会随着反复开关越积越多。
-      try {
-        const frame = document.querySelector('div:has(> [data-rightbar-col])');
-        if (frame && frame.__cherryRbo) { frame.__cherryRbo.disconnect(); delete frame.__cherryRbo; }
-      } catch (e) { /* ignore */ }
+      // 用记下来的那个节点断开，不要重新查（重查可能拿到新节点，旧的永远断不掉）。
+      try { if (frameObs) frameObs.disconnect(); } catch (e) { /* ignore */ }
+      frameObs = null; frameObsNode = null;
+      // 复位首屏标记：重新挂载后第一次同步不该播一次收放动画。
+      sbFirstSync = true;
       if (resizerEl && resizerEl.parentNode) resizerEl.parentNode.removeChild(resizerEl);
       resizerEl = null;
     }
@@ -3244,29 +3558,25 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         let cur = rbPanelWidth(); let nw = cur;
         if (e.key === "ArrowLeft") nw = cur + 16; else if (e.key === "ArrowRight") nw = cur - 16; else return;
         e.preventDefault();
-        nw = Math.max(280, Math.min(Math.min(760, window.innerWidth * 0.72), nw));
+        // 下限跟宿主一致（宿主 setRightbar clamp 300 起），否则键盘能调到宿主不认的宽度。
+        nw = Math.max(300, Math.min(Math.min(760, window.innerWidth * 0.72), nw));
         applyRbWidth(nw); rbUserAdjusted = true; rbResizeSaved = Math.round(nw);
         try { localStorage.setItem("cherryRbW", String(Math.round(nw))); } catch (err) { /* ignore */ }
         placeRbResizer();
       });
       el.addEventListener("pointerdown", function (e) {
         e.preventDefault();
-        const startX = e.clientX; const startW = rbPanelWidth();
+        const startW = rbPanelWidth();
         try { el.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
-        const move = function (ev) {
+        beginPointerDrag(el, e, function (ev, startX) {
           let w = startW + (startX - ev.clientX);
-          w = Math.max(280, Math.min(Math.min(760, window.innerWidth * 0.72), w));
+          w = Math.max(300, Math.min(Math.min(760, window.innerWidth * 0.72), w));
           applyRbWidth(w); rbUserAdjusted = true; placeRbResizer();
-        };
-        const up = function () {
-          document.removeEventListener("pointermove", move);
-          document.removeEventListener("pointerup", up);
+        }, function () {
           rbResizeSaved = Math.round(rbPanelWidth());
           try { localStorage.setItem("cherryRbW", String(rbResizeSaved)); } catch (err) { /* ignore */ }
           placeRbResizer();
-        };
-        document.addEventListener("pointermove", move);
-        document.addEventListener("pointerup", up);
+        });
       });
       document.body.appendChild(el);
       rbResizerEl = el;
@@ -3425,8 +3735,12 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       if (!byId || typeof byId !== "object") return null;
       if (!Object.keys(byId).length) return null; /* 会话尚未加载 → 交给 DOM 兜底 */
       const out = [];
+      const seen = {};
       for (let i = 0; i < ids.length; i++) {
         const id = ids[i];
+        // 宿主持久化里万一出现重复 id，列表只会渲染一条、计数却写 2，对不上。
+        if (seen[id]) continue;
+        seen[id] = 1;
         const s = byId[id];
         if (!s) continue;
         if (s.origin === "subagent" || s.blank) continue;
@@ -3462,7 +3776,20 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
     function unpinSession(key) {
       const id = rowId(key);
       const ws = svcOf("workspaces");
-      if (ws && typeof ws.unpinSession === "function") { try { ws.unpinSession(id); return; } catch (e) { /* fall through */ } }
+      if (ws && typeof ws.unpinSession === "function") {
+        let ok = true;
+        try { ws.unpinSession(id); } catch (e) { ok = false; }
+        if (ok) {
+          // 宿主是异步落盘的：一拍之后还在名单里就说明没成功，别让用户以为点了个寂寞。
+          setTimeout(function () {
+            try {
+              const left = pinnedRows().some(function (r) { return rowId(r.key) === id; });
+              if (left) announce(tx("unpinFailed"));
+            } catch (e) { /* ignore */ }
+          }, 400);
+          return;
+        }
+      }
       const n = findSessionRow(key);
       if (!n) return;
       try {
@@ -3597,7 +3924,12 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
           off.addEventListener("click", function (e) { e.stopPropagation(); unpinSession(row.key); });
           item.appendChild(dot); item.appendChild(label); item.appendChild(off);
           item.addEventListener("click", function () { openSessionRow(row.key); });
-          item.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSessionRow(row.key); } });
+          item.addEventListener("keydown", function (e) {
+            // 回车/空格落在「取消置顶」按钮上时不能同时打开会话：
+            // 一次回车会既跳走又把置顶删掉，还打开了一个刚被取消的会话。
+            if (e.target !== item) return;
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSessionRow(row.key); }
+          });
         }
         const cls = "cherry-pin" + (meta.running ? " is-running" : "") + (meta.active ? " is-active" : "");
         if (item.className !== cls) item.className = cls;
@@ -3674,7 +4006,29 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       const svc = ctx || {};
       const slots = svc.slots || (svc.services && svc.services.slots) || null;
       const locale = pickLocale(svc) || pickLocale(svc.services);
-      const eff = (typeof ctx.effect === "function") ? ctx.effect.bind(ctx) : function (fn) { fn(); };
+      /* 没有 ctx.effect 时（老宿主/自测环境）不能只是「跑一下就不管」：
+         那样所有卸载清理都成了死代码，样式、观察器、document 监听会一直留着。
+         这里退化成自己记账，页面卸载时统一收尾。 */
+      let fallbackDisposers = null;
+      const eff = (typeof ctx.effect === "function")
+        ? ctx.effect.bind(ctx)
+        : function (fn) {
+          const off = fn();
+          if (typeof off === "function") {
+            if (!fallbackDisposers) {
+              fallbackDisposers = [];
+              try {
+                window.addEventListener("pagehide", function () {
+                  const list = fallbackDisposers || [];
+                  fallbackDisposers = null;
+                  for (let i = 0; i < list.length; i++) { try { list[i](); } catch (e) { /* ignore */ } }
+                });
+              } catch (e) { /* ignore */ }
+            }
+            fallbackDisposers.push(off);
+          }
+          return off;
+        };
 
       eff(function () {
         let style = document.getElementById(STYLE_ID);

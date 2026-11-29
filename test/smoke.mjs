@@ -195,7 +195,7 @@ must(src.includes('const acts = document.querySelectorAll(".cherry-act")'), "卸
 must(src.includes("function clickHostSidebarToggle"), "含拿不到宿主 actions 时的原生按钮兜底");
 must(/if\s*\(!acted\)\s*acted = clickHostSidebarToggle\(\)/.test(src), "toggleSidebar 走兜底路径");
 must(src.includes("function onWinResize"), "resize 用具名处理器，卸载可摘除");
-must(src.includes("frame.__cherryRbo.disconnect()"), "卸载时断开 frame 观察器");
+must(src.includes("function syncFrameObserver") && src.includes("frameObs.disconnect()"), "frame 观察器换了节点会重挂、卸载时按记录的节点断开");
 must(/railEl.innerHTML = ""[\s\S]{0,200}const entries = orderedEntries\(\)/.test(src), "buildRail 先清空再判空");
 must(src.includes("cherry-rail__btn--empty"), "图标全隐藏时给出恢复入口");
 must(src.includes("RESTORE_SVG"), "恢复入口用回归箭头图标");
@@ -209,6 +209,17 @@ must(/const has = body\.hasAttribute\("data-cherry-hide-inline"\)/.test(src), "h
 must(src.includes("function shrinkImage"), "品牌图上传前先缩放");
 must(src.includes("saveFailed"), "存储失败有可见反馈");
 must(/return true; \}\s*catch \(e\) \{ return false; \}/.test(src), "saveCherrySettings 返回是否成功");
+
+// 17c. 拖宽手柄：拖拽必须有完整退出路径，且同一时刻只允许一个拖拽
+must(/function\s+beginPointerDrag\s*\(/.test(src), "含 beginPointerDrag()（左/右拖宽共用基座）");
+must(src.includes('document.addEventListener("pointercancel", stop, true)'), "拖拽接 pointercancel（指针被系统/宿主打断也能收尾）");
+must(src.includes('el.addEventListener("lostpointercapture", stop)'), "拖拽接 lostpointercapture（捕获被抢走也能收尾）");
+must(src.includes('window.addEventListener("blur", stop)'), "拖拽接窗口失焦（切应用不会留下监听）");
+must(/ev\.pointerType === "mouse" && ev\.buttons === 0/.test(src), "move 里检测按键已松开即收尾（防止无按键移动继续改宽）");
+must(/if \(activeDragStop\) \{ try \{ activeDragStop\(\); \}/.test(src), "重复按下先收掉上一个拖拽（避免 move 闭包叠加）");
+must(/if \(activeDragStop === stop\) activeDragStop = null;/.test(src), "拖拽收尾时清空 activeDragStop");
+must(!/document\.addEventListener\("pointermove", move\);/.test(src), "不再残留只接 pointerup 的旧拖拽实现");
+must(src.includes("if (activeDragStop) { try { activeDragStop(); } catch (e) { /* ignore */ } activeDragStop = null; }"), "卸载时收掉进行中的拖拽");
 must(/\[class\*="sidebarCol"\] \[class\*="panelList"\]/.test(src), "侧栏隐藏规则限定在侧栏内");
 must(src.includes('> button[class*="_action"]:has(svg[data-icon*="copy"])'), "只隐藏已被接管的复制按钮");
 
@@ -251,6 +262,25 @@ must(!src.includes("cherry-tab__session"), "顶栏不含会话标题节点");
 must(!src.includes("cherry-tab__sep"), "顶栏不含标题分隔线");
 must(!src.includes("currentTitle"), "不再读取会话标题");
 must(src.includes("if (label.textContent !== brand) label.textContent = brand;"), "顶栏标题只写品牌名");
+
+// 交互复查（键盘可达、状态一致、不无限重建）
+must(src.includes("function refocusRail"), "图标栏菜单动作后按名字找回焦点");
+must(src.includes('if (e.key === "Tab") { closeRailMenu(); return; }'), "图标栏菜单 Tab 离开即关闭");
+must(src.includes('btns[i].setAttribute("aria-current", "page")'), "图标栏同步 aria-current");
+must(src.includes("function onceRender"), "补渲染用一次性定时器");
+must(src.includes("const expectCount = main.length + (rest.length ? 1 : 0);"), "顶栏早退按实际渲染数量比较");
+must(src.includes("if (e.target !== item) return;"), "置顶项内按钮按键不触发打开会话");
+must(src.includes('if (seq !== memBadgeSeq) return;'), "角标轮询有请求序号守卫");
+must(src.includes('const commit = function (next)'), "设置写入副作用移出 React updater");
+must(src.includes('if (!small) { announce(tx("imageTooLarge")); return; }'), "图片处理失败不再回落原图");
+must(src.includes("function syncFrameObserver"), "frame 观察器换节点会重挂");
+must(!src.includes("frame.__cherryRbo"), "不再把观察器挂在 frame 自定义字段上");
+must(src.includes('fallbackDisposers'), "ctx.effect 缺失时仍能收尾");
+must(src.includes('return 280;'), "侧栏宽度兜底与 CSS 默认一致");
+must(src.includes('contentScrollTimer'), "滚动装饰有节流");
+must(src.includes('announceLast'), "朗读提示去重");
+must(src.includes('.cherry-pins[data-empty="1"] { display: none; }'), "无置顶时不占位");
+must(src.includes('visibility: hidden !important; pointer-events: none !important;'), "被藏的账户区保留几何做菜单锚点");
 
 // 输出
 let failed = 0;
