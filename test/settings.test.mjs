@@ -87,14 +87,7 @@ const smallSave = T.saveCherrySettings({ ...D });
 ok(smallSave === true, "正常保存时返回 true");
 
 // 4) 卸载清理：data-cherry-* 与 --cherry-* 全部清掉，非皮肤的 class 保留
-// 侧栏拉手是挂在 body 上的固定层，卸载必须摘掉（否则变成能调宿主折叠的透明按钮）
-let pullRemoved = false;
-const fakePull = { parentNode: { removeChild: () => { pullRemoved = true; } } };
-const origGetById = document.getElementById;
-document.getElementById = (id) => (id === "cherrySidebarPull" ? fakePull : null);
 T.clearPaint();
-document.getElementById = origGetById;
-ok(pullRemoved, "卸载时把侧栏拉手从文档里摘掉");
 ok(attrs.has("class"), "非皮肤属性（class）保留");
 ok(![...attrs.keys()].some((k) => k.startsWith("data-cherry-")), "data-cherry-* 全部清除", [...attrs.keys()].join(","));
 ok(styleProps.size === 0, "--cherry-* 变量全部清除", [...styleProps.keys()].join(","));

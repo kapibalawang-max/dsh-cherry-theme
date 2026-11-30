@@ -81,11 +81,16 @@ must(/\[class\*="sidebarCol"\] \[class\*="sessionRow"\]\s*\{[^}]*padding:\s*0 8p
 must(/\[class\*="projectRow"\] \[class\*="chevron"\]\s*\{\s*display:\s*none/.test(src), "工作区行不画展开三角");
 must(/\[class\*="projectRow"\]:hover \[class\*="folder"\][\s\S]*?display:\s*flex/.test(src), "悬停工作区行时文件夹图标不消失");
 must(/\[class\*="projectRow"\] \[class\*="folder"\] > svg\s*\{\s*display:\s*none/.test(src), "藏掉宿主的文件夹图标");
-must(src.includes('mask-image: url("data:image/svg+xml,') && src.includes("mask-size: 15px 15px"), "用蒙版画自己的文件夹图标");
-must(src.includes('[class*="folder"]:has(svg[data-icon*="open"])::before'), "展开与收起各用一套文件夹图标");
-must(src.includes("stroke-width%3D%271.25%27"), "文件夹图标是细线描边那一套");
+must(src.includes('content: "📁"') && src.includes("Apple Color Emoji"), "工作区目录图标用表情画（收起 📁）");
+must(src.includes('content: "📂"') && src.includes('[aria-expanded="true"]'), "展开态换成打开的表情（📂），aria-expanded 也算展开");
+must(!src.includes("stroke-width%3D%271.25%27"), "文件夹不再用蒙版细线，改为表情");
 must(src.includes('body[data-cherry-skin][data-cherry-sb-closed]:not([data-cherry-bot]):not([data-cherry-sb-drawer]) [class*="sidebarCol"]'), "收起态侧栏不再画边框（抽屉浮层与 DS Bot 模式除外）");
 must(src.includes('body[data-cherry-skin][data-cherry-sb-closed]:not([data-cherry-bot]) div:has(> [data-rightbar-col])'), "收起态栅格首列收为 0（DS Bot 模式除外）");
+// 右侧栏页签：可关闭页签（打开文件/图片后的「标题 + ×」）必须保留宿主渐隐，否则长标题压住 × 关闭按钮
+must(!/\[data-rightbar-col\] \[class\*="tabTitle"\]\s*\{\s*-webkit-mask-image:\s*none/.test(src), "右侧栏页签标题不再全局去掉遮罩（否则长标题压住 × 按钮）");
+must(src.includes('[data-dockkit-tab-quiet] [class*="tabTitle"]'), "只有不可关闭的引导页签才去掉标题遮罩");
+// 右侧栏全屏态：宿主面板 top:0，会被自建顶栏压住页签行（× 关闭按钮点不到），必须从顶栏下起算
+must(/\[data-sidebar-right-panel="fullscreen"\]\s*\{[^}]*top:\s*var\(--cherry-tab-h\)/.test(src), "全屏右侧面板从顶栏下方开始（页签与关闭按钮不被顶栏盖住）");
 must(src.includes("buildRailUtil") === false, "图标栏不再放新建工作区/搜索会话");
 must(src.includes('function syncSidebar()') && src.includes('data-cherry-sb-closed'), "侧栏收放跟随宿主状态");
 must(src.includes("if (was !== closed && !sbFirstSync)") && src.includes("let sbFirstSync = true"), "窗口收窄自动折叠时也走过渡动画（首次加载不闪）");
@@ -126,10 +131,9 @@ must(src.includes('[data-conversation-session]'), "当前会话识别有会话�
 must(src.includes("setTimeout(schedulePinsRender, 80)"), "点开置顶会话后立即补渲染高亮");
 must(src.includes("currentSessionKey") === false, "已移除 currentSessionKey() 当前会话识别");
 must(src.includes("__pinsDocClick") === false, "已移除置顶区当前会话点击监听");
-// 卸挂载：侧栏拉手与置顶菜单都要有清理出口，别留下能点却没样式的幽灵层
-must(/function removeSidebarPull\(\)/.test(src), "侧栏拉手有卸载出口");
-must((src.match(/removeSidebarPull\(\)/g) || []).length >= 3, "unmountRail 与 clearPaint 都调 removeSidebarPull（定义 + 两处调用）");
-must(/function clearPaint\(\)[\s\S]{0,1400}removeSidebarPull\(\)/.test(src), "clearPaint 会摘掉侧栏拉手");
+// 侧栏收起后不做贴边拉手：展开统一走图标栏的折叠键，最左边不留多余的线
+must(!src.includes("cherrySidebarPull"), "已去掉侧栏左缘拉手（#cherrySidebarPull）");
+must(!/function\s+removeSidebarPull\(\)/.test(src), "已无 removeSidebarPull 残留");
 
 // 9. 侧栏置顶区：收集置顶会话 + 开关
 must(/function\s+mountPins\s*\(/.test(src), "含 mountPins() 置顶区挂载");

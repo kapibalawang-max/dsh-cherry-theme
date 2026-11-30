@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>工作区目录图标 五套方案</title>
+<style>
+  :root{
+    --page:#f4f4f5; --card:#ffffff; --line:rgba(20,20,25,.10);
+    --ink:#17171a; --ink-2:#5f5f68; --ink-3:#8a8a93;
+    --accent:#ee5a4d;
+    --chrome:#f1f1f1; --icon:#6b6b73; --row-hover:rgba(15,17,21,.06);
+    --chrome-d:#17171a; --icon-d:#a6a6ac; --accent-d:#ff5a4d; --row-hover-d:rgba(255,255,255,.07);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--page); color:var(--ink);
+    font:400 13px/1.5 -apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; padding:34px 36px 40px;
+  }
+  .head{display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:22px}
+  .head h1{margin:0; font-size:19px; font-weight:600}
+  .head p{margin:6px 0 0; font-size:12.5px; color:var(--ink-3)}
+  .head .hint{font-size:12px; color:var(--ink-3); padding-bottom:3px}
+  .grid{display:grid; grid-template-columns:repeat(5,1fr); gap:14px; align-items:start}
+  .col{background:var(--card); border:.5px solid var(--line); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:12px}
+  .col__top{display:flex; align-items:baseline; gap:8px}
+  .col__no{font-size:11px; font-weight:600; color:var(--accent); letter-spacing:.6px}
+  .col__name{font-size:14px; font-weight:600}
+  .col__desc{margin:-6px 0 0; font-size:11.5px; color:var(--ink-3); min-height:32px}
+
+  .view{background:var(--chrome); border-radius:10px; padding:10px 8px; display:flex; flex-direction:column; gap:1px}
+  .view--dark{background:var(--chrome-d)}
+  .sect{font-size:11px; font-weight:600; color:var(--ink-3); padding:2px 6px 6px; letter-spacing:.3px}
+  .view--dark .sect{color:#7d7d86}
+  .row{display:flex; align-items:center; gap:7px; height:28px; padding:0 6px; border-radius:7px; font-size:13px; color:var(--ink)}
+  .view--dark .row{color:#e6e6ea}
+  .row.is-hover{background:var(--row-hover)}
+  .view--dark .row.is-hover{background:var(--row-hover-d)}
+  .row.is-sub{height:26px; font-size:12.5px; color:var(--ink-2); padding-left:24px}
+  .view--dark .row.is-sub{color:#9d9da5}
+  .row .fi{flex:none; display:flex; align-items:center; justify-content:center; width:16px; height:16px}
+  .row .fi svg{width:16px; height:16px; display:block}
+  .row .dot{width:6px; height:6px; border-radius:99px; background:var(--accent); flex:none; opacity:.9}
+  .view--dark .row .dot{background:var(--accent-d)}
+  .row .name{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+
+  .states{display:grid; grid-template-columns:1fr 1fr; gap:7px 6px; padding-top:2px}
+  .st{display:flex; align-items:center; gap:7px; font-size:11.5px; color:var(--ink-2)}
+  .st i{display:flex; width:20px; height:20px; align-items:center; justify-content:center; color:var(--ink); font-style:normal; flex:none}
+  .st i svg{width:17px; height:17px}
+  .st.on i{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="head">
+  <div>
+    <h1>工作区目录图标 五套方案</h1>
+    <p>左栏「工作区」下每个目录名前面的那个小图标。收起和展开各一个样子，浅色和深色都看一遍。</p>
+  </div>
+  <div class="hint">挑一套，我替换到皮肤里</div>
+</div>
+<div class="grid" id="grid"></div>
+
+<script>
+/* ---------- 五套画法：每套给「收起」「展开」两个形状 ---------- */
+const SETS = [
+  {
+    key:'soft', no:'01', name:'柔线开口',
+    desc:'单线圆角文件夹，展开时前板轻轻打开，最安静',
+    closed:'<path d="M3.2 18.4V6.6c0-1 .8-1.8 1.8-1.8h3.6c.5 0 1 .22 1.33.6l1.06 1.24c.33.38.83.6 1.33.6h5.68c1 0 1.8.8 1.8 1.8v9.36c0 1-.8 1.8-1.8 1.8H5c-1 0-1.8-.8-1.8-1.8Z"/>',
+    open:'<path d="M3.2 17.4V6.6c0-1 .8-1.8 1.8-1.8h3.6c.5 0 1 .22 1.33.6l1.06 1.24c.33.38.83.6 1.33.6h4.6c1 0 1.8.8 1.8 1.8v1.9"/><path d="M3.4 17.3l1.72-4.75c.28-.78 1.02-1.3 1.85-1.3h12.3c1.26 0 2.12 1.25 1.7 2.44l-1.5 4.25c-.28.78-1.02 1.3-1.85 1.3H5.1c-1.24 0-2.1-1.24-1.7-2.24Z"/>'
+  },
+  {
+    key:'duo', no:'02', name:'双色标片',
+    desc:'线条文件夹里加一块品牌色，展开时整块亮起来，一眼看出哪个开着',
+    closed:'<path d="M3.2 18.4V6.6c0-1 .8-1.8 1.8-1.8h3.6c.5 0 1 .22 1.33.6l1.06 1.24c.33.38.83.6 1.33.6h5.68c1 0 1.8.8 1.8 1.8v9.36c0 1-.8 1.8-1.8 1.8H5c-1 0-1.8-.8-1.8-1.8Z"/>',
+    open:'<path d="M3.2 18.4V6.6c0-1 .8-1.8 1.8-1.8h3.6c.5 0 1 .22 1.33.6l1.06 1.24c.33.38.83.6 1.33.6h5.68c1 0 1.8.8 1.8 1.8v9.36c0 1-.8 1.8-1.8 1.8H5c-1 0-1.8-.8-1.8-1.8Z"/>',
+    dupClosed:'<path d="M5.4 12.6h13.2v4.6c0 .8-.65 1.45-1.45 1.45H6.85c-.8 0-1.45-.65-1.45-1.45v-4.6Z" opacity=".28"/>',
+    dupOpen:'<path d="M5.4 10.4h13.2v7.4c0 .8-.65 1.45-1.45 1.45H6.85c-.8 0-1.45-.65-1.45-1.45v-7.4Z" opacity=".9"/>'
+  },
+  {
+    key:'solid', no:'03', name:'实心折叠',
+    desc:'整块实心，收起灰、展开红，内部留一道白缝，分量最足',
+    desc2:'',
+    closed:'<path d="M3 18.2V6.4A2.2 2.2 0 0 1 5.2 4.2h3.4c.6 0 1.16.24 1.57.67l1 1.08c.3.32.7.5 1.14.5h6.5A2.2 2.2 0 0 1 21 8.65v9.55a2.2 2.2 0 0 1-2.2 2.2H5.2A2.2 2.2 0 0 1 3 18.2Z"/>',
+    back:'M3 17.4V6.4A2.2 2.2 0 0 1 5.2 4.2h3.4c.6 0 1.16.24 1.57.67l1 1.08c.3.32.7.5 1.14.5h4.9a2.2 2.2 0 0 1 2.2 2.2v1.5H5.3A2.3 2.3 0 0 0 3 12.35Z',
+    front:'M3.2 17.3l1.9-4.55c.3-.74 1.02-1.22 1.82-1.22h13.15c1.2 0 2.04 1.2 1.6 2.32l-1.72 4.5c-.3.76-1.03 1.25-1.84 1.25H5.2c-1.2 0-2.03-1.2-1.62-2.3Z'
+  },
+  {
+    key:'sharp', no:'04', name:'直角折角',
+    desc:'方角文件夹，右上切一刀，利整规矩，偏工程感',
+    closed:'<path d="M3.4 19V5.2h6.2l1.7 2.2h9.3V19Z"/>',
+    open:'<path d="M3.4 18.2V5.2h6.2l1.7 2.2h4.9v2.3"/><path d="M3.6 17.7l2.4-4.9h14.8l-2.6 6.1Z"/>'
+  },
+  {
+    key:'emoji', no:'05', name:'表情',
+    desc:'用系统表情，颜色最鲜活，收起一份、展开一份',
+    closed:'📁', open:'📂'
+  }
+];
+
+function svgFor(set, state, size, fillBox){
+  if (set.key === 'emoji'){
+    return '<span style="font-size:'+(size-1)+'px;line-height:1;display:block" aria-hidden="true">'+ (state === 'open' ? set.open : set.closed) +'</span>';
+  }
+  const body = state === 'open' ? set.open : set.closed;
+  if (set.key === 'sharp'){
+    return '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">'+body+'</svg>';
+  }
+  if (set.key === 'duo'){
+    const fill = state === 'open' ? set.dupOpen : set.dupClosed;
+    const color = state === 'open' ? 'var(--accent)' : 'var(--accent)';
+    return '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'
+      + '<g fill="'+color+'" stroke="none">'+fill+'</g>' + body + '</svg>';
+  }
+  if (set.key === 'solid'){
+    const base = '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="currentColor" stroke="none">';
+    if (state === 'open'){
+      return base + '<path d="'+set.back+'" opacity=".42"/><path d="'+set.front+'"/></svg>';
+    }
+    return base + set.closed
+      + '<path d="M5.9 11.2h12.2" stroke="var(--fi-slot,#f1f1f1)" stroke-width="1.5" fill="none"/></svg>';
+  }
+  return '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'
+    + body + '</svg>';
+}
+
+function rowHtml(set, opts){
+  const state = opts.open ? 'open' : 'closed';
+  const cls = 'row' + (opts.hover ? ' is-hover' : '');
+  const colorStyle = opts.open ? 'color:var(--accent)' : '';
+  return '<div class="'+cls+'"><span class="fi" style="'+colorStyle+'">'+svgFor(set, state, 16)+'</span>'
+    + '<span class="name">'+opts.name+'</span>'
+    + (opts.dot ? '<span class="dot"></span>' : '') + '</div>';
+}
+
+function view(set, dark){
+  const slot = dark ? '#17171a' : '#f1f1f1';
+  return '<div class="view'+(dark?' view--dark':'')+'" style="--fi-slot:'+slot+'">'
+    + '<div class="sect">工作区</div>'
+    + rowHtml(set, {name:'原生皮肤'})
+    + rowHtml(set, {name:'樱桃皮肤', open:true, dot:true})
+    + '<div class="row is-sub"><span class="name">左边栏图标改版</span></div>'
+    + '<div class="row is-sub"><span class="name">皮肤细节调整</span></div>'
+    + rowHtml(set, {name:'补贴看板', hover:true})
+    + '</div>';
+}
+
+const grid = document.getElementById('grid');
+SETS.forEach(function(set){
+  const col = document.createElement('div');
+  col.className = 'col';
+  col.innerHTML =
+    '<div class="col__top"><span class="col__no">'+set.no+'</span><span class="col__name">'+set.name+'</span></div>' +
+    '<p class="col__desc">'+set.desc+'</p>' +
+    view(set, false) + view(set, true) +
+    '<div class="states">' +
+      '<div class="st"><i>'+svgFor(set,'closed',17)+'</i><span>收起</span></div>' +
+      '<div class="st on"><i>'+svgFor(set,'open',17)+'</i><span>展开</span></div>' +
+    '</div>';
+  grid.appendChild(col);
+});
+</script>
+</body>
+</html>

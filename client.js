@@ -421,16 +421,23 @@ body[data-cherry-skin] [data-rightbar-col] [data-dockkit-host="float"] {
   border-radius: 0 !important;
   box-shadow: none !important;
 }
-/* 全屏态：铺满整窗、方角；给实底，避免因内层透明而透出底层内容 */
+/* 全屏态：铺满整窗、方角；给实底，避免因内层透明而透出底层内容。
+   顶部必须让出顶栏高度 —— 宿主全屏面板是 absolute;top:0，会从窗口最顶端开始，
+   而自建顶栏（fixed、z-index 26、不透明）正好压在它上面，把页签行连同 × 关闭按钮整个盖住，
+   表现为「全屏后点不到关闭标签」。与非全屏抽屉一样从顶栏下面起算即可。 */
 body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel="fullscreen"] {
+  top: var(--cherry-tab-h) !important;
   background: var(--cherry-content) !important;
 }
 body[data-cherry-skin][data-ds-dark-theme] [data-rightbar-col] [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) {
   box-shadow: none !important;
 }
 
-/* 右侧栏页签标题：去掉宿主尾部渐隐遮罩（mask），保证「开始 / Start」等标题完整显示不被淡出裁掉 */
-body[data-cherry-skin] [data-rightbar-col] [class*="tabTitle"] {
+/* 右侧栏页签标题：
+   ① 可关闭的页签（打开文件 / 图片后的「标题 + ×」）保留宿主自带的右侧渐隐遮罩 ——
+      去掉遮罩后长标题会一直画到页签右边缘，直接压在 × 关闭按钮上，按钮就"被遮挡"看不清；
+   ② 只有不可关闭的引导页签（「开始 / Start」，无 × 按钮）才去掉遮罩，保证标题完整不被淡出裁掉。 */
+body[data-cherry-skin] [data-rightbar-col] [data-dockkit-tab-quiet] [class*="tabTitle"] {
   -webkit-mask-image: none !important;
   mask-image: none !important;
 }
@@ -631,33 +638,6 @@ body[data-cherry-skin] [class*="pageBar"]::before {
 .cherry-rail__btn--empty { color: var(--cherry-icon); opacity: 0.72; }
 .cherry-rail__btn--empty:hover { color: var(--cherry-accent); opacity: 1; }
 
-/* 侧栏收起后的左缘拉手：细条贴最左边，平时若隐若现，悬停/聚焦显形加宽；点击展开侧栏 */
-#cherrySidebarPull {
-  position: fixed;
-  left: 0; top: 120px; bottom: 120px;
-  width: 6px;
-  z-index: 40;
-  cursor: pointer;
-  background: color-mix(in srgb, var(--cherry-icon) 10%, transparent);
-  border-radius: 0 3px 3px 0;
-  transition: width 160ms ease-out, background-color 160ms ease-out;
-  -webkit-app-region: no-drag;
-}
-#cherrySidebarPull:hover,
-#cherrySidebarPull:focus-visible {
-  width: 10px;
-  background: color-mix(in srgb, var(--cherry-icon) 28%, transparent);
-  outline: none;
-}
-#cherrySidebarPull:focus-visible,
-#cherrySidebarPull:focus { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cherry-accent) 60%, transparent); }
-/* 视觉 6px，但把可点/可聚焦区域往右撑到 18px：细条好看，命中区不能只有一条缝 */
-#cherrySidebarPull::after {
-  content: "";
-  position: absolute;
-  top: 0; bottom: 0; left: 0;
-  width: 18px;
-}
 .cherry-rail__sep {
   width: 22px; height: 0.5px; margin: 3px 0 5px; flex: 0 0 auto;
   background: color-mix(in srgb, var(--cherry-icon) 24%, transparent);
@@ -819,28 +799,29 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"]:hover [class*
 body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"]:focus-within [class*="folder"] {
   display: flex !important;
 }
-/* 换一套文件夹图标：藏掉宿主 svg，用蒙版画自己的（跟随当前颜色，展开态自动变强调色） */
+/* 换一套文件夹图标：藏掉宿主 svg，用系统表情画（收起 📁 / 展开 📂，深浅主题都不挑色） */
 body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="folder"] > svg {
   display: none !important;
 }
 body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="folder"]::before {
-  content: "" !important;
+  content: "📁" !important;
   display: block !important;
   width: 15px !important;
   height: 15px !important;
-  background-color: currentColor !important;
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Cpath%20d%3D%27M2.2%2012.1V4.3c0-.6.5-1.1%201.1-1.1h2.9c.32%200%20.62.14.83.38l.72.85c.21.25.52.39.85.39h3.9c.6%200%201.1.5%201.1%201.1v6.18c0%20.6-.5%201.1-1.1%201.1H3.3c-.6%200-1.1-.5-1.1-1.1Z%27%20stroke%3D%27black%27%20stroke-width%3D%271.25%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%2F%3E%3C%2Fsvg%3E") !important;
-  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Cpath%20d%3D%27M2.2%2012.1V4.3c0-.6.5-1.1%201.1-1.1h2.9c.32%200%20.62.14.83.38l.72.85c.21.25.52.39.85.39h3.9c.6%200%201.1.5%201.1%201.1v6.18c0%20.6-.5%201.1-1.1%201.1H3.3c-.6%200-1.1-.5-1.1-1.1Z%27%20stroke%3D%27black%27%20stroke-width%3D%271.25%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%2F%3E%3C%2Fsvg%3E") !important;
-  -webkit-mask-size: 15px 15px !important;
-  mask-size: 15px 15px !important;
-  -webkit-mask-repeat: no-repeat !important;
-  mask-repeat: no-repeat !important;
-  -webkit-mask-position: center !important;
-  mask-position: center !important;
+  line-height: 15px !important;
+  font-size: 13px !important;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif !important;
+  text-align: center !important;
+  background: none !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
 }
-body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="folder"]:has(svg[data-icon*="open"])::before {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Cpath%20d%3D%27M2.2%2011.6V4.3c0-.6.5-1.1%201.1-1.1h2.9c.32%200%20.62.14.83.38l.72.85c.21.25.52.39.85.39h3c.6%200%201.1.5%201.1%201.1v1.5%27%20stroke%3D%27black%27%20stroke-width%3D%271.25%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%2F%3E%3Cpath%20d%3D%27M2.2%2011.7l1.3-2.8c.2-.42.62-.68%201.08-.68h8.1c.73%200%201.22.76.92%201.42l-1.26%202.72c-.2.43-.63.7-1.1.7H3.16c-.71%200-1.2-.74-.96-1.36Z%27%20stroke%3D%27black%27%20stroke-width%3D%271.25%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%2F%3E%3C%2Fsvg%3E") !important;
-  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Cpath%20d%3D%27M2.2%2011.6V4.3c0-.6.5-1.1%201.1-1.1h2.9c.32%200%20.62.14.83.38l.72.85c.21.25.52.39.85.39h3c.6%200%201.1.5%201.1%201.1v1.5%27%20stroke%3D%27black%27%20stroke-width%3D%271.25%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%2F%3E%3Cpath%20d%3D%27M2.2%2011.7l1.3-2.8c.2-.42.62-.68%201.08-.68h8.1c.73%200%201.22.76.92%201.42l-1.26%202.72c-.2.43-.63.7-1.1.7H3.16c-.71%200-1.2-.74-.96-1.36Z%27%20stroke%3D%27black%27%20stroke-width%3D%271.25%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%2F%3E%3C%2Fsvg%3E") !important;
+/* 展开态：宿主可能用 svg 换图，也可能只在行上标 aria-expanded，两条都认 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="folder"]:has(svg[data-icon*="open"])::before,
+body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"][aria-expanded="true"] [class*="folder"]::before,
+body[data-cherry-skin] [class*="sidebarCol"] [role="treeitem"][aria-expanded="true"] [class*="folder"]::before,
+body[data-cherry-skin] [class*="sidebarCol"] [class*="folderActive"]::before {
+  content: "📂" !important;
 }
 body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="rowActions"] {
   gap: 2px !important;
@@ -1579,8 +1560,6 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         const lr = document.getElementById("cherry-live");
         if (lr && lr.parentNode) lr.parentNode.removeChild(lr);
       } catch (e) { /* ignore */ }
-      // 侧栏拉手同理：它靠皮肤变量上色，皮肤一撤就成了可点的透明层。
-      try { removeSidebarPull(); } catch (e) { /* ignore */ }
     }
 
     function pickLocale(services) {
@@ -2466,50 +2445,6 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       });
     }
 
-    // 侧栏收起后的左缘拉手：一条 6px 宽的细条，贴着窗口最左边，悬停变宽并显示提示，
-    // 点击展开侧栏。让「侧栏去哪儿了」在收起状态也有一个看得见的入口。
-    let sidebarPullEl = null;
-    function buildSidebarPull() {
-      if (sidebarPullEl) return sidebarPullEl;
-      const el = document.createElement("div");
-      el.id = "cherrySidebarPull";
-      el.setAttribute("role", "button");
-      el.setAttribute("tabindex", "0");
-      el.setAttribute("aria-label", tx("expand"));
-      el.title = tx("expand");
-      el.addEventListener("click", function (e) {
-        e.preventDefault(); e.stopPropagation();
-        try { toggleSidebar(); } catch (err) { /* ignore */ }
-      });
-      el.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); try { toggleSidebar(); } catch (err) { /* ignore */ } }
-      });
-      document.body.appendChild(el);
-      sidebarPullEl = el;
-      return el;
-    }
-    function syncSidebarPull() {
-      const b = document.body;
-      if (!b) return;
-      const show = b.hasAttribute("data-cherry-sb-closed");
-      if (!show) {
-        if (sidebarPullEl) sidebarPullEl.style.display = "none";
-        return;
-      }
-      const el = buildSidebarPull();
-      el.style.display = "";
-    }
-    // 卸载/关闭皮肤时把拉手从文档里摘掉：它是挂在 body 上的固定层，
-    // 留着会变成一个没有皮肤配色、却仍然可点（能调宿主 toggleSidebar）的透明按钮。
-    function removeSidebarPull() {
-      // clearPaint 可能早于 sidebarPullEl 的 let 声明执行（TDZ），这里只用 try 读、以 DOM 为准。
-      let cached = null;
-      try { cached = sidebarPullEl; } catch (e) { cached = null; }
-      const el = cached || document.getElementById("cherrySidebarPull");
-      if (el && el.parentNode) { try { el.parentNode.removeChild(el); } catch (e) { /* ignore */ } }
-      try { sidebarPullEl = null; } catch (e) { /* ignore */ }
-    }
-
     // 折叠/展开会话列表按钮（移植到窄边栏底部，常显）
     function buildColToggle() {
       const btn = document.createElement("button");
@@ -2780,7 +2715,6 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         railObserver = null;
       }
       railObservedList = null;
-      try { removeSidebarPull(); } catch (error) { /* ignore */ }
       if (railEl && railEl.parentNode) railEl.parentNode.removeChild(railEl);
       railEl = null;
     }
@@ -3468,7 +3402,6 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         }
         if (sbFirstSync) sbFirstSync = false;
         updateColToggle();
-        try { syncSidebarPull(); } catch (e) { /* ignore */ }
       } catch (e) { /* ignore */ }
     }
     function placeResizer() {

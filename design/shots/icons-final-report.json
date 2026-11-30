@@ -1,0 +1,22 @@
+[
+  {
+    "file": "page-@2x.png",
+    "state": null,
+    "size": "1720x1060",
+    "zoom": 2,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "contrastLow",
+        "label": "文字对比度不达标（14px 以下的小字和占位文字低于 4.5:1，其他文字低于 3:1，大字低于 2.5:1）",
+        "count": 12,
+        "examples": [
+          "p「同一条左栏、同一批条目，只换图标画法。上下两组是」（3.11:1）",
+          "div.hint「挑一套，我把整套替换到皮肤里」（3.11:1）",
+          "span.col__no「01」（3.38:1）"
+        ]
+      }
+    ]
+  }
+]

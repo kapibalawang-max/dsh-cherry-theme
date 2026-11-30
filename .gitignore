@@ -2,3 +2,4 @@ client.js.bak-*
 *.bak-*
 node_modules/
 .DS_Store
+.guard/
