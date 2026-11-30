@@ -135,7 +135,8 @@ body[data-cherry-skin] {
   --cherry-divider: rgba(20, 20, 25, 0.10);
   --cherry-icon: #6b6b73;
   --cherry-tree-line: rgba(20, 20, 25, 0.13);
-  --cherry-row-active: rgba(15, 17, 21, 0.055);
+  --cherry-row-active: rgba(15, 17, 21, 0.09);
+  --cherry-pin-active: rgba(15, 17, 21, 0.09);
   background: var(--cherry-chrome) !important;
 }
 body[data-cherry-skin][data-ds-dark-theme] {
@@ -150,7 +151,8 @@ body[data-cherry-skin][data-ds-dark-theme] {
   --cherry-divider: rgba(255, 255, 255, 0.12);
   --cherry-icon: #a6a6ac;
   --cherry-tree-line: rgba(255, 255, 255, 0.16);
-  --cherry-row-active: rgba(255, 255, 255, 0.075);
+  --cherry-row-active: rgba(255, 255, 255, 0.13);
+  --cherry-pin-active: rgba(255, 255, 255, 0.13);
   /* 自足深色令牌：即使宿主主题引擎未及时切换，皮肤也强制整套深色（跟随系统兜底） */
   --dsw-alias-bg-base: var(--dsw-static-neutral-bluish-950);
   --dsw-alias-bg-layer-1: var(--dsw-static-neutral-bluish-875);
@@ -187,7 +189,7 @@ body[data-cherry-skin][data-ds-dark-theme] {
 }
 
 /* ================= 1. 外框：留出左侧图标栏，底色用 chrome ================= */
-body[data-cherry-skin] div:has(> [data-rightbar-col]) {
+body[data-cherry-skin]:not([data-cherry-bot]) div:has(> [data-rightbar-col]) {
   box-sizing: border-box !important;
   padding: var(--cherry-tab-h) var(--cherry-gap) var(--cherry-gap) var(--cherry-rail) !important;
   gap: 0 !important;
@@ -196,7 +198,7 @@ body[data-cherry-skin] div:has(> [data-rightbar-col]) {
   grid-template-columns: var(--cherry-sidebar-w, 280px) minmax(0px, 1fr) 0px !important;
 }
 /* 折叠/展开瞬态过渡：仅由用户点折叠按钮触发（窗口缩放/自动收起不加类，保持实时跟手） */
-body[data-cherry-skin][data-cherry-anim] div:has(> [data-rightbar-col]) {
+body[data-cherry-skin][data-cherry-anim]:not([data-cherry-bot]) div:has(> [data-rightbar-col]) {
   transition: grid-template-columns 260ms cubic-bezier(.4, 0, .2, 1) !important;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -204,21 +206,21 @@ body[data-cherry-skin][data-cherry-anim] div:has(> [data-rightbar-col]) {
 }
 
 /* 侧栏收起（跟随宿主 data-sidebar-collapsed / 抽屉态）：首列真正归 0，内容面板补回左圆角，不留残宽 */
-body[data-cherry-skin][data-cherry-sb-closed] div:has(> [data-rightbar-col]) {
+body[data-cherry-skin][data-cherry-sb-closed]:not([data-cherry-bot]) div:has(> [data-rightbar-col]) {
   grid-template-columns: 0px minmax(0px, 1fr) 0px !important;
 }
-body[data-cherry-skin][data-cherry-sb-closed]:not([data-cherry-sb-drawer]) [class*="sidebarCol"] {
+body[data-cherry-skin][data-cherry-sb-closed]:not([data-cherry-bot]):not([data-cherry-sb-drawer]) [class*="sidebarCol"] {
   overflow: hidden !important;
   border: 0 !important;
   box-shadow: none !important;
   background: transparent !important;
 }
 body[data-cherry-skin][data-cherry-sb-closed] .cherry-resizer { display: none !important; }
-body[data-cherry-skin][data-cherry-sb-closed] [class*="centerCol"] {
+body[data-cherry-skin][data-cherry-sb-closed]:not([data-cherry-bot]) [class*="centerCol"] {
   border-left: 0.5px solid var(--cherry-divider) !important;
   border-radius: var(--cherry-radius) !important;
 }
-body[data-cherry-skin][data-cherry-sb-closed][data-cherry-rb-open] [class*="centerCol"] {
+body[data-cherry-skin][data-cherry-sb-closed][data-cherry-rb-open]:not([data-cherry-bot]) [class*="centerCol"] {
   border-radius: var(--cherry-radius) 0 0 var(--cherry-radius) !important;
 }
 
@@ -347,11 +349,11 @@ body[data-cherry-railmenu] [role="menu"], body[data-cherry-railmenu] [role="list
   background: transparent; -webkit-app-region: no-drag;
 }
 /* 右侧栏：隐藏宿主左栏手柄（用自建左拖宽），右栏手柄对齐到真实边界 */
-body[data-cherry-skin] [data-side="sidebar"] { display: none !important; }
-body[data-cherry-skin] [data-side="rightbar"] { margin-left: -56px !important; }
+body[data-cherry-skin]:not([data-cherry-bot]) [data-side="sidebar"] { display: none !important; }
+body[data-cherry-skin]:not([data-cherry-bot]) [data-side="rightbar"] { margin-left: -56px !important; }
 
 /* ================= 2. 两块内容面板：列表 + 对话，平铺、细分割线 ================= */
-body[data-cherry-skin] [class*="sidebarCol"] {
+body[data-cherry-skin]:not([data-cherry-bot]) [class*="sidebarCol"] {
   margin: 0 !important;
   background: var(--cherry-content-2) !important;
   background-image: none !important;
@@ -360,7 +362,7 @@ body[data-cherry-skin] [class*="sidebarCol"] {
   box-shadow: none !important;
   overflow: hidden !important;
 }
-body[data-cherry-skin] [class*="centerCol"] {
+body[data-cherry-skin]:not([data-cherry-bot]) [class*="centerCol"] {
   margin: 0 !important;
   background: var(--cherry-content) !important;
   border: 0.5px solid var(--cherry-divider) !important;
@@ -625,6 +627,27 @@ body[data-cherry-skin] [class*="pageBar"]::before {
 .cherry-rail__btn--new:hover { color: var(--cherry-accent); }
 .cherry-rail__btn--empty { color: var(--cherry-icon); opacity: 0.72; }
 .cherry-rail__btn--empty:hover { color: var(--cherry-accent); opacity: 1; }
+
+/* 侧栏收起后的左缘拉手：细条贴最左边，平时若隐若现，悬停/聚焦显形加宽；点击展开侧栏 */
+#cherrySidebarPull {
+  position: fixed;
+  left: 0; top: 120px; bottom: 120px;
+  width: 6px;
+  z-index: 40;
+  cursor: pointer;
+  background: color-mix(in srgb, var(--cherry-icon) 10%, transparent);
+  border-radius: 0 3px 3px 0;
+  transition: width 160ms ease-out, background-color 160ms ease-out;
+  -webkit-app-region: no-drag;
+}
+#cherrySidebarPull:hover,
+#cherrySidebarPull:focus-visible {
+  width: 10px;
+  background: color-mix(in srgb, var(--cherry-icon) 28%, transparent);
+  outline: none;
+}
+#cherrySidebarPull:focus-visible,
+#cherrySidebarPull:focus { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cherry-accent) 60%, transparent); }
 .cherry-rail__sep {
   width: 22px; height: 0.5px; margin: 3px 0 5px; flex: 0 0 auto;
   background: color-mix(in srgb, var(--cherry-icon) 24%, transparent);
@@ -765,7 +788,7 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="groupSection"]:first-child
 }
 /* 工作区行当组标题：降一档字号、加粗，前面留出可点的三角 */
 body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] {
-  height: 28px !important;
+  height: 34px !important;
   padding: 0 8px !important;
   border-radius: 7px !important;
   gap: 4px !important;
@@ -818,13 +841,18 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="rowA
   border-radius: 5px !important;
 }
 body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="title"] {
-  font-size: 13px !important;
-  font-weight: 600 !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
   color: var(--dsw-alias-label-primary) !important;
 }
 /* 会话行缩进挂在工作区下，用半像素竖线连起来（去掉宿主那个空图标槽） */
+/* 行与行贴齐：行自身不留上下外边距，外层壳的 2px 上边距也清掉 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="groupSection"] > span:has(> [class*="sessionRow"]) {
+  margin-top: 0 !important;
+}
 body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] {
-  height: 30px !important;
+  height: 34px !important;
+  margin: 0 !important;
   padding: 0 8px 0 21px !important;
   border-radius: 7px !important;
   position: relative !important;
@@ -867,7 +895,7 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]::before {
   pointer-events: none;
 }
 body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] [class*="title"] {
-  font-size: 13px !important;
+  font-size: 14px !important;
   font-weight: 400 !important;
 }
 /* 标题过长时宿主会在悬停时把它向左推着跑；这里改成直接省略号，不动文字 */
@@ -908,12 +936,9 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:hover,
 body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"]:hover {
   background: var(--dsw-alias-interactive-bg-hover) !important;
 }
-/* 当前会话：半透明薄底（不做实心色块）+ 加粗 */
+/* 当前会话：只靠半透明薄底表示，不加粗（会话标题一律常规字重） */
 body[data-cherry-skin] [class*="sidebarCol"] [role="treeitem"][aria-selected="true"] {
   background: var(--cherry-row-active) !important;
-}
-body[data-cherry-skin] [class*="sidebarCol"] [role="treeitem"][aria-selected="true"] [class*="title"] {
-  font-weight: 600 !important;
 }
 
 /* ================= 4. 对话标题：头像 + 名字 ================= */
@@ -929,7 +954,7 @@ body[data-cherry-skin] [class*="titleCluster"] [class*="crumbs"] {
 }
 body[data-cherry-skin] [class*="crumbCurrent"] {
   display: inline-block !important;
-  font-weight: 600 !important;
+  font-weight: 400 !important;
   font-size: 14px !important;
   color: var(--dsw-alias-label-primary) !important;
   letter-spacing: 0.2px;
@@ -1018,10 +1043,10 @@ body[data-cherry-skin] [class*="tabs"]:has(> [data-conversation-tabs]) {
   padding: 0 !important;
 }
 
-/* 会话区标题行：高度 40px，去掉下面的横线（仅会话标题行，避免影响插件页 header） */
+/* 会话区标题行：高度 54px，去掉下面的横线（仅会话标题行，避免影响插件页 header） */
 body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) {
-  min-height: 40px !important;
-  height: 40px !important;
+  min-height: 54px !important;
+  height: 54px !important;
   padding-top: 0 !important;
   padding-bottom: 0 !important;
   align-items: center !important;
@@ -1068,7 +1093,7 @@ body[data-cherry-skin] [data-composer-seat] {
   --dsw-alias-state-business-primary: var(--cherry-accent);
 }
 
-/* 输入框：柔和浅阴影浮起 + 清晰可见的描边（颜色随主题走，深色也看得见）；聚焦时描边变 1px 强调色（不使用光晕） */
+/* 输入框：柔和浅阴影浮起 + 清晰可见的中性描边（颜色随主题走，深色也看得见）；聚焦不改描边颜色 */
 body[data-cherry-skin] [data-composer-card] {
   background: var(--cherry-content) !important;
   border: 1px solid color-mix(in srgb, var(--cherry-icon) 72%, transparent) !important;
@@ -1076,14 +1101,14 @@ body[data-cherry-skin] [data-composer-card] {
   transition: box-shadow 160ms ease-out, border-color 160ms ease-out !important;
 }
 body[data-cherry-skin] [data-composer-card]:focus-within {
-  border-color: var(--cherry-accent) !important;
+  border-color: color-mix(in srgb, var(--cherry-icon) 72%, transparent) !important;
   box-shadow: 0 1px 2px rgba(16, 20, 28, 0.05), 0 6px 16px rgba(16, 20, 28, 0.08) !important;
 }
 body[data-cherry-skin][data-ds-dark-theme] [data-composer-card] {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 22px rgba(0, 0, 0, 0.45) !important;
 }
 body[data-cherry-skin][data-ds-dark-theme] [data-composer-card]:focus-within {
-  border-color: var(--cherry-accent) !important;
+  border-color: color-mix(in srgb, var(--cherry-icon) 72%, transparent) !important;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 22px rgba(0, 0, 0, 0.45) !important;
 }
 
@@ -1179,11 +1204,12 @@ body[data-cherry-skin] [class*="actions"][data-clock] > button[class*="_action"]
 }
 .cherry-pins__title { font-size: 12px; line-height: 20px; font-weight: 600; letter-spacing: 0.02em; color: var(--dsw-alias-label-secondary); }
 .cherry-pins__count { font-size: 12px; line-height: 16px; color: var(--dsw-alias-label-secondary); }
+/* flex 排布：相邻两行的上下外边距不合并，4+4 才是真正的「上下各留 4」 */
 .cherry-pins__list { display: flex; flex-direction: column; gap: 0; padding: 1px 0 0; }
 .cherry-pin {
   position: relative; display: flex; align-items: center; gap: 8px;
-  height: 30px; padding: 0 8px 0 30px; border-radius: 7px;
-  color: var(--dsw-alias-label-primary); font-size: 13px; line-height: 22px;
+  height: 34px; margin: 0; padding: 0 8px 0 30px; border-radius: 7px;
+  color: var(--dsw-alias-label-primary); font-size: 14px; line-height: 22px;
   cursor: pointer; outline: none;
 }
 /* 置顶项并入工作区那条竖线：红点落在线上，行结构与会话行一致 */
@@ -1191,19 +1217,21 @@ body[data-cherry-skin] [class*="actions"][data-clock] > button[class*="_action"]
   content: ""; position: absolute; left: 17px; top: 0; bottom: 0;
   width: 0.5px; background: var(--cherry-tree-line); pointer-events: none;
 }
-.cherry-pin:hover { background: var(--dsw-alias-interactive-bg-hover); }
-.cherry-pin.is-active { background: var(--dsw-alias-interactive-bg-hover); }
+.cherry-pin:hover { background: color-mix(in srgb, var(--cherry-icon) 6%, transparent); }
+/* 当前打开的那条置顶：用强调色淡底，和普通悬停明显区分（宿主 hover 令牌太淡，看不出来） */
+.cherry-pin.is-active,
+.cherry-pin[aria-current="true"] { background: var(--cherry-pin-active); }
 /* 拖动排序：被拖的那行变淡，落点那行上沿画一条强调色，和图标栏一致 */
 .cherry-pin.is-dragging { opacity: 0.4; }
 .cherry-pin.drag-over { box-shadow: inset 0 2px 0 var(--cherry-accent); }
 .cherry-pin.drag-over-below { box-shadow: inset 0 -2px 0 var(--cherry-accent); }
-.cherry-pin.is-active .cherry-pin__label { font-weight: 600; }
+/* 置顶当前项只靠底色区分，不加粗（与会话标题一致） */
 .cherry-pin:focus-visible { background: var(--dsw-alias-interactive-bg-hover); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cherry-accent) 60%, transparent); }
 .cherry-pin__dot { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 6px; height: 6px; border-radius: 50%; background: var(--cherry-accent); flex: 0 0 auto; }
 @keyframes cherry-pin-orbit { to { transform: rotate(360deg); } }
 .cherry-pin.is-running .cherry-pin__dot::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 70%, color-mix(in srgb, var(--cherry-accent) 30%, transparent) 86%, var(--cherry-accent) 100%); -webkit-mask: radial-gradient(circle closest-side, transparent calc(100% - 1.2px), #000 calc(100% - 1.2px)); mask: radial-gradient(circle closest-side, transparent calc(100% - 1.2px), #000 calc(100% - 1.2px)); animation: cherry-pin-orbit 1.4s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .cherry-pin.is-running .cherry-pin__dot::before { animation: none; } }
-.cherry-pin__label { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cherry-pin__label { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
 .cherry-pin__off {
   flex: 0 0 auto; display: none; align-items: center; justify-content: center;
   width: 20px; height: 20px; padding: 0; border: none; border-radius: 5px;
@@ -1258,7 +1286,148 @@ body[data-cherry-skin][data-cherry-tick="off"] [class*="_4if9eW_frame"] { displa
 .cherry-viewtab.is-active { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
 body[data-cherry-skin] [data-rightbar-col] { min-width: 0 !important; }
 body[data-cherry-skin] [data-rightbar-col] * { min-width: 0; }
-/* 输入框聚焦不再单独画聚焦环（整框描边已提供边界；聚焦时整框描边转强调色） */
+/* ================= 10. DS Bot 适配层 =================
+   DS Bot 会把 DSH 的左侧栏替换成它自己的 .bt-leftcol（position:fixed，自带 rail 模式），
+   并把会话区画在 [data-bt-center] 上。此时皮肤的「左图标栏 + 列表 + 对话」三段外壳会和它抢位置：
+   图标栏被压在 .bt-leftcol 下面、对话区被留出 48px 空白。所以 body 一旦带上 data-cherry-bot
+   （由脚本按 .bt-leftcol 是否出现来判定），外壳重排规则全部让位，只保留配色与质感。 */
+body[data-cherry-skin][data-cherry-bot] {
+  --bt-accent: var(--cherry-accent);
+  --bt-accent-soft: color-mix(in srgb, var(--cherry-accent) 14%, transparent);
+  --bt-main: var(--cherry-content);
+  --bt-sidebar: var(--cherry-chrome);
+  --bt-card: var(--cherry-content);
+  --bt-bubble: var(--cherry-bubble);
+  --bt-line: var(--cherry-divider);
+  --bt-font: inherit;
+}
+body[data-cherry-skin][data-cherry-bot][data-ds-dark-theme] {
+  --bt-main: var(--cherry-content);
+  --bt-sidebar: var(--cherry-chrome);
+  --bt-card: var(--cherry-content);
+  --bt-bubble: var(--cherry-bubble);
+  --bt-line: var(--cherry-divider);
+  --bt-accent-soft: color-mix(in srgb, var(--cherry-accent) 18%, transparent);
+}
+/* 外壳重排规则让位：DS Bot 自己算栅格与内边距（它按 pushed - collapsedWidth 写列外边距），
+   皮肤只把自建图标栏与顶栏留出的那 48px / 46px 让给它，其余一律交还宿主。 */
+body[data-cherry-skin][data-cherry-bot] div:has(> [data-rightbar-col]) {
+  box-sizing: border-box !important;
+  padding: var(--cherry-tab-h) var(--cherry-gap) var(--cherry-gap) var(--cherry-rail) !important;
+  gap: 0 !important;
+  background: var(--cherry-chrome) !important;
+  overflow: hidden !important;
+  /* 栅格交回 DS Bot：它按「自己左栏宽度 - 宿主收起宽度」写 [data-bt-center] 的 margin-left，
+     皮肤只要把图标栏/顶栏的留白放在 frame 的 padding 里，它的相对算法就仍然成立。 */
+  grid-template-columns: revert !important;
+}
+body[data-cherry-skin][data-cherry-bot] [class*="sidebarCol"] {
+  margin: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+body[data-cherry-skin][data-cherry-bot] [class*="centerCol"] {
+  background: var(--cherry-chrome) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transition: none !important;
+}
+body[data-cherry-skin][data-cherry-bot] [data-side="sidebar"],
+body[data-cherry-skin][data-cherry-bot] [data-side="rightbar"] {
+  display: revert !important;
+  margin-left: 0 !important;
+}
+/* DS Bot 的加载遮罩（.bt-opening，z-index 30）与对话面板（.bt-pane，z-index 45）都会盖到外壳上，
+   自建图标栏与顶栏在共存模式下抬到它们之上，保证品牌位与图标始终可点。 */
+body[data-cherry-skin][data-cherry-bot] .cherry-rail,
+body[data-cherry-skin][data-cherry-bot] .cherry-tabbar { z-index: 55 !important; }
+
+/* 自建拖宽手柄与置顶区在 DS Bot 模式里没有位置（拖宽交回 DS Bot 自己的 .bt-leftcol-grip） */
+body[data-cherry-skin][data-cherry-bot] .cherry-resizer,
+body[data-cherry-skin][data-cherry-bot] .cherry-rb-resizer,
+body[data-cherry-skin][data-cherry-bot] #cherry-pins { display: none !important; }
+/* DS Bot 的两块面板：团队栏与对话区各成一张卡，正好是 Cherry 的「列表 + 对话」两栏，
+   所以整体右移 48px（让出图标栏）、下移 46px（让出顶栏），并补上皮肤圆角。 */
+body[data-cherry-skin][data-cherry-bot] .bt-leftcol {
+  left: var(--cherry-rail) !important;
+  top: var(--cherry-tab-h) !important;
+  bottom: var(--cherry-gap) !important;
+  background: var(--cherry-content-2) !important;
+  border-right: 0.5px solid var(--cherry-divider) !important;
+  border-radius: var(--cherry-radius) 0 0 var(--cherry-radius) !important;
+  overflow: hidden !important;
+}
+body[data-cherry-skin][data-cherry-bot] .bt-pane {
+  margin-left: var(--cherry-rail) !important;
+  top: var(--cherry-tab-h) !important;
+  right: var(--cherry-gap) !important;
+  bottom: var(--cherry-gap) !important;
+  background: var(--cherry-content) !important;
+  border: 0.5px solid var(--cherry-divider) !important;
+  border-left: 0 !important;
+  border-radius: 0 var(--cherry-radius) var(--cherry-radius) 0 !important;
+  overflow: hidden !important;
+}
+/* 会话标题行：DS Bot 的 .bt-head 就长在这条 header 里，定高会把它的内容挤没 */
+body[data-cherry-skin][data-cherry-bot] header[data-window-drag]:has([class*="titleCluster"]) {
+  height: auto !important;
+  min-height: 0 !important;
+  box-shadow: none !important;
+  border-bottom: 0 !important;
+  background: transparent !important;
+}
+/* 顶栏视图标签行：DS Bot 模式下保留宿主原生行（.bt-head 依赖这一行的布局） */
+body[data-cherry-skin][data-cherry-bot] [class*="tabs"]:has(> [data-conversation-tabs]) {
+  visibility: visible !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  margin: revert !important;
+  padding: revert !important;
+}
+/* 输入区：沿用皮肤的白底 + 描边质感，但不再改宿主的内容宽度变量 */
+body[data-cherry-skin][data-cherry-bot] [data-composer-seat] {
+  background: transparent !important;
+}
+body[data-cherry-skin][data-cherry-bot] [data-composer-card] {
+  background: var(--cherry-content) !important;
+  border: 1px solid color-mix(in srgb, var(--cherry-icon) 55%, transparent) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 1px 2px rgba(16, 20, 28, 0.04), 0 6px 16px rgba(16, 20, 28, 0.06) !important;
+}
+body[data-cherry-skin][data-cherry-bot] [data-composer-card]:focus-within {
+  border-color: color-mix(in srgb, var(--cherry-icon) 55%, transparent) !important;
+  box-shadow: 0 1px 2px rgba(16, 20, 28, 0.04), 0 6px 16px rgba(16, 20, 28, 0.06) !important;
+}
+/* DS Bot 自己的聊天气泡：换成皮肤的气泡色与圆角 */
+body[data-cherry-skin][data-cherry-bot] .bt-bubble {
+  background: var(--cherry-bubble) !important;
+  border-radius: 12px !important;
+}
+body[data-cherry-skin][data-cherry-bot] .bt-ububble {
+  background: color-mix(in srgb, var(--cherry-accent) 12%, var(--cherry-content)) !important;
+  color: var(--dsw-alias-label-primary) !important;
+  border-radius: 12px !important;
+}
+body[data-cherry-skin][data-cherry-bot] .bt-send {
+  background: var(--cherry-accent) !important;
+  color: #fff !important;
+}
+body[data-cherry-skin][data-cherry-bot] .bt-send:not(:disabled):hover {
+  background: var(--cherry-accent-hover) !important;
+}
+body[data-cherry-skin][data-cherry-bot] .bt-row {
+  border-radius: 10px !important;
+}
+body[data-cherry-skin][data-cherry-bot] .bt-row:hover {
+  background: var(--cherry-row-active) !important;
+}
+
+/* 输入框聚焦不再单独画聚焦环（整框描边已提供边界；聚焦不改变描边颜色） */
 body[data-cherry-skin] [data-composer-seat] [contenteditable="true"]:focus-visible,
 body[data-cherry-skin] [data-composer-seat] textarea:focus-visible {
   outline: none !important;
@@ -2316,6 +2485,40 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       });
     }
 
+    // 侧栏收起后的左缘拉手：一条 6px 宽的细条，贴着窗口最左边，悬停变宽并显示提示，
+    // 点击展开侧栏。让「侧栏去哪儿了」在收起状态也有一个看得见的入口。
+    let sidebarPullEl = null;
+    function buildSidebarPull() {
+      if (sidebarPullEl) return sidebarPullEl;
+      const el = document.createElement("div");
+      el.id = "cherrySidebarPull";
+      el.setAttribute("role", "button");
+      el.setAttribute("tabindex", "0");
+      el.setAttribute("aria-label", tx("expand"));
+      el.title = tx("expand");
+      el.addEventListener("click", function (e) {
+        e.preventDefault(); e.stopPropagation();
+        try { toggleSidebar(); } catch (err) { /* ignore */ }
+      });
+      el.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); try { toggleSidebar(); } catch (err) { /* ignore */ } }
+      });
+      document.body.appendChild(el);
+      sidebarPullEl = el;
+      return el;
+    }
+    function syncSidebarPull() {
+      const b = document.body;
+      if (!b) return;
+      const show = b.hasAttribute("data-cherry-sb-closed");
+      if (!show) {
+        if (sidebarPullEl) sidebarPullEl.style.display = "none";
+        return;
+      }
+      const el = buildSidebarPull();
+      el.style.display = "";
+    }
+
     // 折叠/展开会话列表按钮（移植到窄边栏底部，常显）
     function buildColToggle() {
       const btn = document.createElement("button");
@@ -3232,10 +3435,42 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
     // 以宿主真实布局状态为唯一权威：frame 的 data-sidebar-collapsed / data-sidebar-drawer。
     // 收起（含抽屉）时栅格首列归 0，彻底消除窗口收窄过程中的左侧残宽；
     // 展开时宽度由 --cherry-sidebar-w（或响应式默认值）决定，拖宽手感照旧。
+    /* ---------- DS Bot 共存判定 ----------
+       DS Bot 会在 body 下挂一个 .bt-leftcol 作为它自己的左栏，并把会话画在 [data-bt-center] 上；
+       它的 .bt-head 长在 DSH 的会话标题 header 里。只要它出现，皮肤就切成「只上色、不重排」模式：
+       body 打上 data-cherry-bot，CSS 里所有外壳重排规则都对它让位。 */
+    function botMode() {
+      try {
+        const col = document.querySelector(".bt-leftcol");
+        if (col) {
+          // DS Bot 收起成 rail / 隐藏自己左栏（普通 DSH 会话）时不算接管：
+          // 那种情况下 DSH 自己的侧栏会回来，皮肤要继续负责重排。
+          const mode = col.getAttribute("data-left");
+          if (mode === "hidden") return false;
+          if (mode === "rail") return true;
+          const w = col.getBoundingClientRect().width;
+          if (w > 0) return true;
+        }
+        // 左栏节点还没挂上但会话已经画在 Bot 面板上时，也算接管。
+        return !!document.querySelector(".bt-pane") && !!document.querySelector("[data-bt-center]");
+      } catch (e) { return false; }
+    }
+    function syncBotMode() {
+      try {
+        const b = document.body;
+        if (!b) return;
+        const on = botMode();
+        if (on !== b.hasAttribute("data-cherry-bot")) {
+          if (on) b.setAttribute("data-cherry-bot", "");
+          else b.removeAttribute("data-cherry-bot");
+        }
+      } catch (e) { /* ignore */ }
+    }
     function syncSidebar() {
       try {
         const b = document.body;
         if (!b) return;
+        syncBotMode();
         const frame = frameEl();
         if (!frame) { updateColToggle(); return; }
         const drawer = frame.hasAttribute("data-sidebar-drawer");
@@ -3256,6 +3491,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         }
         if (sbFirstSync) sbFirstSync = false;
         updateColToggle();
+        try { syncSidebarPull(); } catch (e) { /* ignore */ }
       } catch (e) { /* ignore */ }
     }
     function placeResizer() {
@@ -3994,7 +4230,16 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
     function openSessionRow(key) {
       const id = rowId(key);
       const uw = svcOf("uiWorkspace");
-      if (uw && typeof uw.openSession === "function") { try { uw.openSession(id); return; } catch (e) { /* fall through */ } }
+      if (uw && typeof uw.openSession === "function") {
+        try {
+          uw.openSession(id);
+          // 切会话后宿主行要晚一拍才更新 aria-selected；只靠 1.2s 轮询会让高亮慢半拍。
+          schedulePinsRender();
+          setTimeout(schedulePinsRender, 80);
+          setTimeout(schedulePinsRender, 240);
+          return;
+        } catch (e) { /* fall through */ }
+      }
       const n = findSessionRow(key);
       if (n) { try { n.click(); } catch (e) { /* ignore */ } }
     }
@@ -4104,12 +4349,20 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       const count = el.querySelector(".cherry-pins__count");
       if (!list) return;
       const rows = orderedPins();
-      // 当前打开的是哪一条：读宿主会话行的 aria-selected（稳定锚点，不依赖哈希类名）
+      // 当前打开的是哪一条：优先读宿主会话行的 aria-selected（稳定锚点，不依赖哈希类名）；
+      // 侧栏折叠、置顶行被收起时那条原生行可能压根不渲染，退回会话区自己的 data-conversation-session。
       let activeKey = "";
       try {
         const activeRow = document.querySelector('[role="treeitem"][data-row-key^="session:"][aria-selected="true"]');
         if (activeRow) activeKey = activeRow.getAttribute("data-row-key") || "";
       } catch (e) { /* ignore */ }
+      if (!activeKey) {
+        try {
+          const conv = document.querySelector('[data-conversation-session]');
+          const sid = conv && conv.getAttribute("data-conversation-session");
+          if (sid) activeKey = "session:" + sid;
+        } catch (e) { /* ignore */ }
+      }
       const metas = [];
       const sigParts = [];
       for (let i = 0; i < rows.length; i++) {

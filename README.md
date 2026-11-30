@@ -69,6 +69,18 @@
 - 窄窗自动收起左侧列表且不留空档；尊重系统「减少动效」。
 - 设置页开关：顶栏视图标签、消息操作按钮、会话导航条、我的头像、置顶区。
 
+## 和 DS Bot 一起用
+
+装了 DS Bot（Bots 团队）之后，DSH 的左侧栏会被它自己的团队栏替换，会话画在它自己的面板上。皮肤会自动识别这种状态：
+
+- 顶部品牌条与最左的图标栏保留，团队栏和对话区整体右移、下移，正好落成「列表 + 对话」两块卡片，圆角与分割线和普通会话一致。
+- 配色接到 DS Bot 自己的颜色变量上：强调色、气泡、输入框、发送键、侧栏行都换成皮肤的色板，深浅两套都跟随。
+- 布局、拖宽、侧栏收放、右侧面板全部交回 DS Bot 自己算，皮肤不插手，避免两边抢同一块位置。
+- 回到普通 DSH 会话时自动切回皮肤自己的三段式布局，不需要刷新。
+
+  <img src="assets/bot-light.png" alt="DS Bot 浅色" width="49%">
+  <img src="assets/bot-dark.png" alt="DS Bot 深色" width="49%">
+
 ## 更多截图
 
 | 顶部视图标签 | 图标右键菜单 | 窄窗 |
@@ -117,8 +129,8 @@ assets/             README 截图
 ```bash
 npm test                    # 语法无关的全套测试：冒烟 + 置顶 + 设置/清理
 node --check client.js      # 语法检查
-node test/smoke.mjs         # 冒烟测试（212 项，静态断言）
-node test/pins.test.mjs     # 置顶区单元测试（10 项）
+node test/smoke.mjs         # 冒烟测试（250 项，静态断言）
+node test/pins.test.mjs     # 置顶区单元测试（32 项）
 node test/settings.test.mjs # 设置与卸载清理行为测试（35 项）
 ```
 

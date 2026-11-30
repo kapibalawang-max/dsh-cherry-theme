@@ -33,6 +33,13 @@ must(/transition:\s*grid-template-columns\s*260ms/.test(src), "左栏开合有 2
 must(src.includes('[data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) { display: flex !important; }'), "只对非全屏右侧面板强制 flex");
 must(src.includes('[data-sidebar-right-panel="fullscreen"][aria-hidden="true"] { display: none !important; }'), "全屏右侧面板收起态交回宿主隐藏（防窄窗白屏）");
 
+// 1b. 左栏字号口径：会话标题与置顶条目统一 14px；置顶当前打开那条加粗
+must(/\[class\*="sessionRow"\] \[class\*="title"\] \{\s*font-size:\s*14px/.test(src), "会话标题 14px");
+must(/\[class\*="projectRow"\] \[class\*="title"\] \{\s*font-size:\s*14px/.test(src), "目录名（工作区名）14px");
+must(/\.cherry-pin__label \{[^}]*font-size:\s*14px/.test(src), "置顶条目 14px");
+must(!/\.cherry-pin__label \{[^}]*font-weight:\s*600/.test(src) && !/cherry-pin__label[^{]*\{[^}]*font-weight:\s*600/.test(src), "置顶条目一律不加粗（当前项只靠底色区分）");
+must(!/aria-selected="true"\] \[class\*="title"\] \{\s*font-weight:\s*600/.test(src), "当前会话标题不再加粗（只靠底色）");
+
 // 2. 主输入框聚焦环：不能裸删 outline，必须给聚焦可见样式
 must(src.includes('[data-composer-seat] textarea:focus-visible'), "主输入框有 focus-visible 聚焦环");
 
@@ -69,7 +76,7 @@ must(/\[data-chat-flow-kind="user"\]\s*\{\s*padding-right:\s*48px/.test(src), "�
 must(src.includes('content: var(--cherry-ws-label, "Workspaces")'), "侧栏标题文案走语言变量（不写死中文）");
 must(src.includes('--cherry-ws-label", JSON.stringify(tx("workspaces"))'), "工作区标题跟随宿主语言");
 must(/\[class\*="sectionLabel"\]::before\s*\{[^}]*font-size:\s*12px[^}]*font-weight:\s*600/.test(src), "侧栏标题 12 号 600");
-must(/\[class\*="sidebarCol"\] \[class\*="projectRow"\]\s*\{[^}]*height:\s*28px/.test(src), "工作区行当组标题（28px）");
+must(/\[class\*="sidebarCol"\] \[class\*="projectRow"\]\s*\{[^}]*height:\s*34px/.test(src), "目录名行与会话行同高（34px）");
 must(/\[class\*="sidebarCol"\] \[class\*="sessionRow"\]\s*\{[^}]*padding:\s*0 8px 0 21px/.test(src), "会话行缩进挂在工作区下（与目录标题左对齐）");
 must(/\[class\*="projectRow"\] \[class\*="chevron"\]\s*\{\s*display:\s*none/.test(src), "工作区行不画展开三角");
 must(/\[class\*="projectRow"\]:hover \[class\*="folder"\][\s\S]*?display:\s*flex/.test(src), "悬停工作区行时文件夹图标不消失");
@@ -77,11 +84,22 @@ must(/\[class\*="projectRow"\] \[class\*="folder"\] > svg\s*\{\s*display:\s*none
 must(src.includes('mask-image: url("data:image/svg+xml,') && src.includes("mask-size: 15px 15px"), "用蒙版画自己的文件夹图标");
 must(src.includes('[class*="folder"]:has(svg[data-icon*="open"])::before'), "展开与收起各用一套文件夹图标");
 must(src.includes("stroke-width%3D%271.25%27"), "文件夹图标是细线描边那一套");
-must(src.includes('body[data-cherry-skin][data-cherry-sb-closed]:not([data-cherry-sb-drawer]) [class*="sidebarCol"]'), "收起态侧栏不再画边框（抽屉浮层除外）");
-must(src.includes('body[data-cherry-skin][data-cherry-sb-closed] div:has(> [data-rightbar-col])'), "收起态栅格首列收为 0");
+must(src.includes('body[data-cherry-skin][data-cherry-sb-closed]:not([data-cherry-bot]):not([data-cherry-sb-drawer]) [class*="sidebarCol"]'), "收起态侧栏不再画边框（抽屉浮层与 DS Bot 模式除外）");
+must(src.includes('body[data-cherry-skin][data-cherry-sb-closed]:not([data-cherry-bot]) div:has(> [data-rightbar-col])'), "收起态栅格首列收为 0（DS Bot 模式除外）");
 must(src.includes("buildRailUtil") === false, "图标栏不再放新建工作区/搜索会话");
 must(src.includes('function syncSidebar()') && src.includes('data-cherry-sb-closed'), "侧栏收放跟随宿主状态");
 must(src.includes("if (was !== closed && !sbFirstSync)") && src.includes("let sbFirstSync = true"), "窗口收窄自动折叠时也走过渡动画（首次加载不闪）");
+// DS Bot 共存：它接管左栏与会话区时，皮肤必须让位而不是两边抢同一块位置
+must(/function\s+syncBotMode\s*\(/.test(src), "含 syncBotMode()（DS Bot 接管判定）");
+must(src.includes('document.querySelector(".bt-leftcol")'), "按 DS Bot 自己的左栏节点判定接管");
+must(src.includes('mode === "hidden"'), "DS Bot 左栏隐藏（普通 DSH 会话）时不算接管");
+must(src.includes('body[data-cherry-skin][data-cherry-bot] .bt-leftcol'), "DS Bot 团队栏套上皮肤圆角与底色");
+must(src.includes('body[data-cherry-skin][data-cherry-bot] .bt-pane'), "DS Bot 对话面板套上皮肤圆角与底色");
+must(src.includes('body[data-cherry-skin][data-cherry-bot] header[data-window-drag]:has([class*="titleCluster"])'), "DS Bot 模式下标题行高度交回宿主");
+must(src.includes("--bt-accent: var(--cherry-accent)"), "DS Bot 强调色接到皮肤色板");
+must(src.includes('body[data-cherry-skin][data-cherry-bot] .bt-send'), "DS Bot 发送键换成皮肤强调色");
+must(src.includes('body[data-cherry-skin][data-cherry-bot] .bt-bubble'), "DS Bot 气泡换成皮肤气泡色");
+must(src.includes("grid-template-columns: revert !important"), "DS Bot 模式下栅格交回它自己算");
 must(!src.includes("cherry-rail__util"), "窄窗图标栏没有多余按钮");
 must(src.includes('--cherry-add-ws", JSON.stringify(tx("addWorkspace"))'), "窄窗两个按钮的文案跟随语言");
 must(/\[class\*="sidebarCol"\] \[data-marquee\]\s*\{[^}]*text-overflow:\s*ellipsis/.test(src), "标题过长用省略号，不向左滚");
@@ -100,8 +118,12 @@ must(/\.cherry-pin\s*\{[^}]*padding:\s*0 8px 0 30px/.test(src), "置顶行文字
 must(/\.cherry-pin::before\s*\{[^}]*left:\s*17px/.test(src), "置顶行并入同一条竖线");
 must(/\.cherry-pin__dot\s*\{[^}]*left:\s*14px/.test(src), "置顶红点落在竖线上");
 must(!/\.cherry-pins__head\s*\{[^}]*background:/.test(src), "「会话置顶」标题头不再加背景");
-must(/\.cherry-pin\.is-active\s*\{[^}]*background:\s*var\(--dsw-alias-interactive-bg-hover\)/.test(src), "置顶行有当前会话高亮样式 .cherry-pin.is-active");
+must(/\.cherry-pin\.is-active,\s*\n\.cherry-pin\[aria-current="true"\] \{ background: var\(--cherry-pin-active\); \}/.test(src), "置顶当前会话用更深的半透明中性底高亮（与普通悬停区分）");
+must(/--cherry-pin-active:\s*rgba\(15, 17, 21, 0\.09\)/.test(src), "浅色置顶高亮底色令牌（与会话选中行同档）");
+must(/--cherry-pin-active:\s*rgba\(255, 255, 255, 0\.13\)/.test(src), "深色置顶高亮底色令牌（与会话选中行同档）");
 must(src.includes('setAttribute("aria-current"'), "置顶行当前项带 aria-current");
+must(src.includes('[data-conversation-session]'), "当前会话识别有会话区兜底锚点（侧栏行未渲染时仍能高亮）");
+must(src.includes("setTimeout(schedulePinsRender, 80)"), "点开置顶会话后立即补渲染高亮");
 must(src.includes("currentSessionKey") === false, "已移除 currentSessionKey() 当前会话识别");
 must(src.includes("__pinsDocClick") === false, "已移除置顶区当前会话点击监听");
 
@@ -115,7 +137,8 @@ must(!src.includes("cherry-pins__caret"), "已去掉置顶折叠箭头");
 must(!src.includes("is-collapsed"), "已去掉折叠状态逻辑");
 must(src.includes('titleSpan.textContent = tx("pinned")'), "置顶区标题走 i18n（tx(\"pinned\")）");
 must(/\.cherry-pins__title\s*\{[^}]*font-size:\s*12px[^}]*font-weight:\s*600/.test(src), "置顶区标题与小标题同规格（12 号 600）");
-must(/\.cherry-pin\s*\{[^}]*height:\s*30px/.test(src) && /\.cherry-pin\s*\{[^}]*line-height:\s*22px/.test(src), "置顶行与工作区会话行同高（30px / 行高 22px）");
+must(/\.cherry-pin\s*\{[^}]*height:\s*34px/.test(src) && /\.cherry-pin\s*\{[^}]*margin:\s*0/.test(src), "置顶行 34 高、无上下外边距");
+must(/\[class\*="sessionRow"\] \{\s*height:\s*34px[^}]*margin:\s*0 !important/.test(src), "会话行 34 高、无上下外边距（与置顶行统一）");
 
 // 10. 置顶区改为读系统数据（收起分组的置顶也能显示、也能打开、即时跟手）
 must(/function\s+storePinnedRows\s*\(/.test(src), "含 storePinnedRows()（读宿主 store）");
