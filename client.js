@@ -791,7 +791,7 @@ body[data-cherry-skin] [class*="sidebarCol"] [role="tree"] {
   padding: 4px 0 12px !important;
 }
 body[data-cherry-skin] [class*="sidebarCol"] [class*="groupSection"] {
-  margin-top: 7px !important;
+  margin-top: 0 !important;
 }
 body[data-cherry-skin] [class*="sidebarCol"] [class*="groupSection"]:first-child {
   margin-top: 0 !important;
