@@ -64,13 +64,13 @@ function ok(cond, msg, extra) {
 // 1) 出厂值包含全部可改字段（新增字段忘了加进默认值会在这里红）
 const D = T.CHERRY_DEFAULTS;
 const required = ["radius", "accent", "tabs", "actions", "tick", "meAvatar", "pins", "convWidth",
-  "runIcon", "runText", "brandName", "brandLogo", "roleName"];
+  "runIcon", "brandName", "brandLogo", "roleName"];
 for (const k of required) ok(Object.prototype.hasOwnProperty.call(D, k), "出厂值含字段 " + k);
 ok(Object.isFrozen(D), "出厂值不可被就地改动");
 
 // 2) 恢复默认：把每个字段都改一遍，再全量回滚，必须逐字段回到出厂值
 const dirty = { ...D, radius: "lg", accent: "indigo", tabs: false, actions: false, tick: false,
-  meAvatar: false, pins: false, convWidth: "full", runIcon: "🍒", runText: "思考中",
+  meAvatar: false, pins: false, convWidth: "full", runIcon: "🍒",
   brandName: "自定义", brandLogo: "data:image/png;base64,AAA", roleName: "小樱" };
 T.saveCherrySettings(dirty);
 const backToDefault = { ...T.CHERRY_DEFAULTS };
@@ -87,7 +87,14 @@ const smallSave = T.saveCherrySettings({ ...D });
 ok(smallSave === true, "正常保存时返回 true");
 
 // 4) 卸载清理：data-cherry-* 与 --cherry-* 全部清掉，非皮肤的 class 保留
+// 侧栏拉手是挂在 body 上的固定层，卸载必须摘掉（否则变成能调宿主折叠的透明按钮）
+let pullRemoved = false;
+const fakePull = { parentNode: { removeChild: () => { pullRemoved = true; } } };
+const origGetById = document.getElementById;
+document.getElementById = (id) => (id === "cherrySidebarPull" ? fakePull : null);
 T.clearPaint();
+document.getElementById = origGetById;
+ok(pullRemoved, "卸载时把侧栏拉手从文档里摘掉");
 ok(attrs.has("class"), "非皮肤属性（class）保留");
 ok(![...attrs.keys()].some((k) => k.startsWith("data-cherry-")), "data-cherry-* 全部清除", [...attrs.keys()].join(","));
 ok(styleProps.size === 0, "--cherry-* 变量全部清除", [...styleProps.keys()].join(","));

@@ -126,6 +126,10 @@ must(src.includes('[data-conversation-session]'), "当前会话识别有会话�
 must(src.includes("setTimeout(schedulePinsRender, 80)"), "点开置顶会话后立即补渲染高亮");
 must(src.includes("currentSessionKey") === false, "已移除 currentSessionKey() 当前会话识别");
 must(src.includes("__pinsDocClick") === false, "已移除置顶区当前会话点击监听");
+// 卸挂载：侧栏拉手与置顶菜单都要有清理出口，别留下能点却没样式的幽灵层
+must(/function removeSidebarPull\(\)/.test(src), "侧栏拉手有卸载出口");
+must((src.match(/removeSidebarPull\(\)/g) || []).length >= 3, "unmountRail 与 clearPaint 都调 removeSidebarPull（定义 + 两处调用）");
+must(/function clearPaint\(\)[\s\S]{0,1400}removeSidebarPull\(\)/.test(src), "clearPaint 会摘掉侧栏拉手");
 
 // 9. 侧栏置顶区：收集置顶会话 + 开关
 must(/function\s+mountPins\s*\(/.test(src), "含 mountPins() 置顶区挂载");
@@ -268,7 +272,7 @@ must(/function\s+orderedPins\s*\(/.test(src), "含 orderedPins()（置顶行 + �
 must(/const rows = orderedPins\(\)/.test(src), "renderPins 用 orderedPins() 渲染");
 must(/function\s+movePin\s*\(/.test(src), "含 movePin()（菜单/拖动共用）");
 must(/function\s+openPinMenu\s*\(/.test(src), "含 openPinMenu()（置顶行右键菜单）");
-must(/pinMenuItems\(\)\.filter\(function \(b\) \{ return !b\.disabled; \}\)/.test(src), "菜单键盘导航跳过置灰项");
+must(/\.filter\(function \(b\) \{ return !b\.disabled; \}\)/.test(src) && /function menuKeyNav/.test(src), "菜单键盘导航跳过置灰项（三处菜单共用）");
 must(/function\s+closePinMenu\s*\(/.test(src), "含 closePinMenu()");
 must(/function\s+refocusPin\s*\(/.test(src), "菜单动作后按 data-key 找回焦点");
 must(src.includes("cherry-pin-menu"), "置顶区菜单复用 .cherry-rail-menu 样式（附加 cherry-pin-menu）");
@@ -318,7 +322,7 @@ must(src.includes("if (label.textContent !== brand) label.textContent = brand;")
 
 // 交互复查（键盘可达、状态一致、不无限重建）
 must(src.includes("function refocusRail"), "图标栏菜单动作后按名字找回焦点");
-must(src.includes('if (e.key === "Tab") { closeRailMenu(); return; }'), "图标栏菜单 Tab 离开即关闭");
+must(/if \(e\.key === "Tab"\) \{ close\(\); return true; \}/.test(src) && /function menuKeyNav/.test(src), "菜单 Tab 离开即关闭（三处菜单共用一份键盘导航）");
 must(src.includes('btns[i].setAttribute("aria-current", "page")'), "图标栏同步 aria-current");
 must(src.includes("function onceRender"), "补渲染用一次性定时器");
 must(src.includes("const expectCount = main.length + (rest.length ? 1 : 0);"), "顶栏早退按实际渲染数量比较");
