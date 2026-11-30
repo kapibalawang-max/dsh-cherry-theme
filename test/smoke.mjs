@@ -236,6 +236,36 @@ must(src.includes('data-sig'), "renderPins 用 data-sig 跳过无变化重渲染
 must(src.includes('existing.get(row.key)'), "renderPins 按 data-key 复用节点");
 must(/list\.insertBefore\(item, list\.children\[i\]/.test(src), "只在顺序变化时重排");
 
+// 19b. 置顶区移动排序：拖动 + 右键菜单，顺序存 localStorage
+must(/function\s+readPinOrder\s*\(/.test(src), "含 readPinOrder()（读置顶自定义顺序）");
+must(src.includes('PINS_ORDER_KEY = "cherryPinsOrder"'), "顺序存在 cherryPinsOrder 键下");
+must(/function\s+orderPinnedRows\s*\(/.test(src), "含 orderPinnedRows()（按自定义顺序排）");
+must(/function\s+movePinOrder\s*\(/.test(src), "含 movePinOrder()（纯函数换位）");
+must(/function\s+orderedPins\s*\(/.test(src), "含 orderedPins()（置顶行 + 自定义顺序）");
+must(/const rows = orderedPins\(\)/.test(src), "renderPins 用 orderedPins() 渲染");
+must(/function\s+movePin\s*\(/.test(src), "含 movePin()（菜单/拖动共用）");
+must(/function\s+openPinMenu\s*\(/.test(src), "含 openPinMenu()（置顶行右键菜单）");
+must(/pinMenuItems\(\)\.filter\(function \(b\) \{ return !b\.disabled; \}\)/.test(src), "菜单键盘导航跳过置灰项");
+must(/function\s+closePinMenu\s*\(/.test(src), "含 closePinMenu()");
+must(/function\s+refocusPin\s*\(/.test(src), "菜单动作后按 data-key 找回焦点");
+must(src.includes("cherry-pin-menu"), "置顶区菜单复用 .cherry-rail-menu 样式（附加 cherry-pin-menu）");
+must(/\[disabled\]/.test(src) || src.includes("row.disabled = true"), "已在最上/最下时对应菜单项置灰");
+must(src.includes(".cherry-rail-menu__item[disabled] { opacity: 0.38; cursor: default; }"), "置灰的菜单项在视觉上看得出来");
+must(/function\s+currentPinIds\s*\(\s*\)\s*\{\s*[\s\S]{0,120}orderedPins\(\)/.test(src), "currentPinIds 以当前显示顺序为基准（连续移动不互相覆盖）");
+must(/spec\.after != null/.test(src), "movePinOrder 支持 after（往下拖插到目标之后）");
+must(src.includes(".cherry-pin.is-dragging { opacity: 0.4; }"), "拖动中的置顶行变淡");
+must(src.includes(".cherry-pin.drag-over { box-shadow: inset 0 2px 0 var(--cherry-accent); }"), "落点行上沿画强调色");
+must(/item\.draggable = true/.test(src) && /item\.addEventListener\("dragstart"/.test(src), "置顶行支持拖动排序");
+must(/item\.addEventListener\("drop"/.test(src), "置顶行接 drop 落位");
+must(/item\.addEventListener\("contextmenu"/.test(src), "置顶行绑定了 contextmenu 右键");
+must(/e\.shiftKey && \(e\.key === "ArrowUp"/.test(src), "置顶行 Shift+方向键可排序（键盘替代）");
+must(/function\s+clearPinDropMarks\s*\(/.test(src) && /function\s+markPinDrop\s*\(/.test(src), "拖动落点标记有清理与去重");
+must(src.includes(".cherry-pin.drag-over-below { box-shadow: inset 0 -2px 0 var(--cherry-accent); }"), "往下拖时落点线画在目标下沿");
+must(/function\s+pinDropsBelow\s*\(/.test(src), "含 pinDropsBelow()（决定线画在上沿还是下沿）");
+must(/pinDropsBelow\(item\) \? \{ after: rowId\(to\) \} : \{ before: rowId\(to\) \}/.test(src), "落点线位置与插入位置一致");
+must(/function\s+unmountPins\s*\(\s*\)\s*\{[\s\S]{0,200}closePinMenu\(\)/.test(src), "卸载置顶区时关掉右键菜单");
+must(/orderPinnedRows: orderPinnedRows/.test(src) && /movePinOrder: movePinOrder/.test(src), "__test__ 暴露排序纯函数");
+
 // 20. 角色图标统一：会话标题 / 助手消息头 / 思考提示共用一个自定义图标
 must(!src.includes('content: "🍑";'), "会话标题图标不再写死 🍑");
 must(src.includes('content: var(--cherry-role-icon, "🍑")'), "会话标题用 --cherry-role-icon");

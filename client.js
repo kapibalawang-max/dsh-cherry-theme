@@ -666,6 +666,8 @@ body[data-cherry-skin][data-ds-dark-theme] .cherry-rail-menu {
   font-family: inherit;
 }
 .cherry-rail-menu__item:hover { background: var(--dsw-alias-interactive-bg-hover); }
+.cherry-rail-menu__item[disabled] { opacity: 0.38; cursor: default; }
+.cherry-rail-menu__item[disabled]:hover { background: transparent; }
 .cherry-rail-menu__sep { height: 1px; margin: 4px 6px; background: var(--cherry-divider); }
 .cherry-rail-menu__item:focus-visible { outline: 2px solid color-mix(in srgb, var(--cherry-accent) 60%, transparent); outline-offset: 1px; }
 /* 鼠标悬停显示图标名称 */
@@ -1191,6 +1193,10 @@ body[data-cherry-skin] [class*="actions"][data-clock] > button[class*="_action"]
 }
 .cherry-pin:hover { background: var(--dsw-alias-interactive-bg-hover); }
 .cherry-pin.is-active { background: var(--dsw-alias-interactive-bg-hover); }
+/* 拖动排序：被拖的那行变淡，落点那行上沿画一条强调色，和图标栏一致 */
+.cherry-pin.is-dragging { opacity: 0.4; }
+.cherry-pin.drag-over { box-shadow: inset 0 2px 0 var(--cherry-accent); }
+.cherry-pin.drag-over-below { box-shadow: inset 0 -2px 0 var(--cherry-accent); }
 .cherry-pin.is-active .cherry-pin__label { font-weight: 600; }
 .cherry-pin:focus-visible { background: var(--dsw-alias-interactive-bg-hover); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cherry-accent) 60%, transparent); }
 .cherry-pin__dot { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 6px; height: 6px; border-radius: 50%; background: var(--cherry-accent); flex: 0 0 auto; }
@@ -3795,6 +3801,196 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       return null;
     }
     function rowId(key) { return (key && key.indexOf("session:") === 0) ? key.slice(8) : key; }
+
+    /* ---- 置顶区「移动排序」：拖动 + 右键菜单，顺序存 localStorage ---- */
+    // 宿主只管「谁被置顶」，不管顺序（置顶名单按置顶时间倒序），自定义顺序得自己记。
+    const PINS_ORDER_KEY = "cherryPinsOrder";
+    let pinDragKey = null;
+    let pinDropMark = null;
+    let pinMenuEl = null;
+    let pinMenuAnchor = null;
+    function readPinOrder() {
+      try {
+        const v = JSON.parse(localStorage.getItem(PINS_ORDER_KEY) || "[]");
+        return Array.isArray(v) ? v : [];
+      } catch (e) { return []; }
+    }
+    function writePinOrder(ids) {
+      try { localStorage.setItem(PINS_ORDER_KEY, JSON.stringify(ids || [])); } catch (e) { /* ignore */ }
+    }
+    /* 按存下来的 id 顺序排；名单里没有的（新置顶的）保持宿主顺序接在后面。 */
+    function orderPinnedRows(rows, order) {
+      if (!Array.isArray(rows) || !rows.length) return [];
+      if (!Array.isArray(order) || !order.length) return rows.slice();
+      const pos = {};
+      for (let i = 0; i < order.length; i++) pos[order[i]] = i;
+      const dec = [];
+      for (let i = 0; i < rows.length; i++) {
+        const id = rowId(rows[i].key);
+        dec.push({ r: rows[i], i: i, p: Object.prototype.hasOwnProperty.call(pos, id) ? pos[id] : (1e6 + i) });
+      }
+      dec.sort(function (a, b) { return a.p - b.p; });
+      return dec.map(function (d) { return d.r; });
+    }
+    /* 把 fromId 挪到 spec 指定的位置，返回新的 id 序列（纯函数，方便单测）。 */
+    function movePinOrder(ids, fromId, spec) {
+      const cur = Array.isArray(ids) ? ids.slice() : [];
+      const i = cur.indexOf(fromId);
+      if (i < 0) return cur;
+      // 落点就是自己：顺序不该变（拖动时目标会瞬时等于来源）。
+      if (spec && (spec.before === fromId || spec.after === fromId)) return cur;
+      cur.splice(i, 1);
+      if (spec && spec.before != null) {
+        const j = cur.indexOf(spec.before);
+        if (j < 0) cur.push(fromId); else cur.splice(j, 0, fromId);
+      } else if (spec && spec.after != null) {
+        const j = cur.indexOf(spec.after);
+        if (j < 0) cur.push(fromId); else cur.splice(j + 1, 0, fromId);
+      } else if (spec && spec.mode === "top") {
+        cur.unshift(fromId);
+      } else if (spec && spec.mode === "bottom") {
+        cur.push(fromId);
+      } else if (spec && spec.mode === "up") {
+        cur.splice(Math.max(0, i - 1), 0, fromId);
+      } else if (spec && spec.mode === "down") {
+        cur.splice(Math.min(cur.length, i + 1), 0, fromId);
+      } else {
+        cur.splice(i, 0, fromId);
+      }
+      return cur;
+    }
+    // 必须以「当前看到的顺序」为基准，否则每次移动都会退回宿主置顶时间序，把上一次的结果抹掉。
+    function currentPinIds() {
+      return orderedPins().map(function (r) { return rowId(r.key); });
+    }
+    function orderedPins() { return orderPinnedRows(pinnedRows(), readPinOrder()); }
+    function applyPinOrder(ids) {
+      writePinOrder(ids);
+      const el = document.getElementById("cherry-pins");
+      if (el) { try { renderPins(el); } catch (e) { /* ignore */ } }
+      schedulePinsRender();
+    }
+    function movePin(key, spec) { applyPinOrder(movePinOrder(currentPinIds(), rowId(key), spec)); }
+    function clearPinDropMarks() {
+      if (pinDropMark) {
+        try { pinDropMark.classList.remove("drag-over"); pinDropMark.classList.remove("drag-over-below"); } catch (e) { /* ignore */ }
+        pinDropMark = null;
+      }
+      const el = document.getElementById("cherry-pins");
+      if (!el) return;
+      const arr = el.querySelectorAll(".cherry-pin.drag-over, .cherry-pin.drag-over-below");
+      for (let i = 0; i < arr.length; i++) { arr[i].classList.remove("drag-over"); arr[i].classList.remove("drag-over-below"); }
+    }
+    // 往下拖时插到目标之后（线画在它下沿），往上拖时插到目标之前（线画在它上沿），线在哪儿就落在哪儿。
+    function pinDropsBelow(item) {
+      if (!item || !pinDragKey) return false;
+      const ids = currentPinIds();
+      const a = ids.indexOf(rowId(pinDragKey));
+      const b = ids.indexOf(rowId(item.getAttribute("data-key")));
+      return a >= 0 && b >= 0 && a < b;
+    }
+    // dragover 每帧都来，只在目标真的换了才改 DOM。
+    function markPinDrop(item) {
+      if (pinDropMark === item) return;
+      clearPinDropMarks();
+      if (!item) return;
+      item.classList.add(pinDropsBelow(item) ? "drag-over-below" : "drag-over");
+      pinDropMark = item;
+    }
+    // 菜单动作会重渲染列表，焦点会掉到 body：按 data-key 把焦点还回那一行。
+    function refocusPin(key) {
+      let target = null;
+      try { target = document.querySelector('#cherry-pins .cherry-pin[data-key="' + key + '"]'); } catch (e) { target = null; }
+      if (target) { try { target.focus(); } catch (e) { /* ignore */ } }
+    }
+    function pinMenuItems() {
+      if (!pinMenuEl) return [];
+      return Array.prototype.slice.call(pinMenuEl.querySelectorAll(".cherry-rail-menu__item"));
+    }
+    function onDocClickPinMenu(e) { if (pinMenuEl && !pinMenuEl.contains(e.target)) closePinMenu(); }
+    function onKeyPinMenu(e) {
+      if (e.key === "Escape" || e.keyCode === 27) {
+        const back = pinMenuAnchor;
+        closePinMenu();
+        if (back) { try { back.focus(); } catch (err) { /* ignore */ } }
+        return;
+      }
+      if (e.key === "Tab") { closePinMenu(); return; }
+      // 只在自己没置灰的项之间走：置灰项无法聚焦，跳过去才不会「按了没反应」。
+      const items = pinMenuItems().filter(function (b) { return !b.disabled; });
+      if (!items.length) return;
+      const cur = items.indexOf(document.activeElement);
+      let next = -1;
+      if (e.key === "ArrowDown" || e.keyCode === 40) next = cur < 0 ? 0 : (cur + 1) % items.length;
+      else if (e.key === "ArrowUp" || e.keyCode === 38) next = cur < 0 ? items.length - 1 : (cur - 1 + items.length) % items.length;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = items.length - 1;
+      if (next < 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      try { items[next].focus(); } catch (err) { /* ignore */ }
+    }
+    function closePinMenu() {
+      if (pinMenuEl && pinMenuEl.parentNode) { try { pinMenuEl.parentNode.removeChild(pinMenuEl); } catch (e) { /* ignore */ } }
+      pinMenuEl = null;
+      pinMenuAnchor = null;
+      try { document.removeEventListener("click", onDocClickPinMenu, true); } catch (e) { /* ignore */ }
+      try { document.removeEventListener("keydown", onKeyPinMenu, true); } catch (e) { /* ignore */ }
+    }
+    function openPinMenu(x, y, key, anchorItem) {
+      closePinMenu();
+      const menu = document.createElement("div");
+      menu.className = "cherry-rail-menu cherry-pin-menu";
+      menu.setAttribute("role", "menu");
+      menu.setAttribute("aria-label", tx("pinned"));
+      pinMenuAnchor = anchorItem || null;
+      const ids = currentPinIds();
+      const at = ids.indexOf(rowId(key));
+      const items = [
+        { t: tx("moveTop"), mode: "top", off: at === 0 },
+        { t: tx("moveUp"), mode: "up", off: at <= 0 },
+        { t: tx("moveDown"), mode: "down", off: at < 0 || at === ids.length - 1 },
+        { t: tx("moveBottom"), mode: "bottom", off: at < 0 || at === ids.length - 1 },
+        { t: tx("unpin"), unpin: true, sep: true }
+      ];
+      for (let k = 0; k < items.length; k++) {
+        const it = items[k];
+        if (it.sep) {
+          const sep = document.createElement("div");
+          sep.className = "cherry-rail-menu__sep";
+          sep.setAttribute("role", "separator");
+          menu.appendChild(sep);
+        }
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = "cherry-rail-menu__item";
+        row.setAttribute("role", "menuitem");
+        row.textContent = it.t;
+        if (it.off) { row.disabled = true; row.setAttribute("aria-disabled", "true"); }
+        row.addEventListener("click", function (e) {
+          e.preventDefault(); e.stopPropagation();
+          if (it.off) return;
+          closePinMenu();
+          if (it.unpin) { unpinSession(key); return; }
+          movePin(key, { mode: it.mode });
+          refocusPin(key);
+        });
+        menu.appendChild(row);
+      }
+      document.body.appendChild(menu);
+      pinMenuEl = menu;
+      const rect = menu.getBoundingClientRect();
+      let left = x, top = y;
+      if (left + rect.width > window.innerWidth - 8) left = window.innerWidth - 8 - rect.width;
+      if (top + rect.height > window.innerHeight - 8) top = window.innerHeight - 8 - rect.height;
+      menu.style.left = Math.max(8, Math.round(left)) + "px";
+      menu.style.top = Math.max(8, Math.round(top)) + "px";
+      const first = menu.querySelector(".cherry-rail-menu__item:not([disabled])") || menu.querySelector(".cherry-rail-menu__item");
+      if (first) { try { first.focus(); } catch (e) { /* ignore */ } }
+      // 同步挂监听：排到 setTimeout(0) 里的话，同 tick 内关闭会漏摘两个 document 监听。
+      document.addEventListener("click", onDocClickPinMenu, true);
+      document.addEventListener("keydown", onKeyPinMenu, true);
+    }
     function openSessionRow(key) {
       const id = rowId(key);
       const uw = svcOf("uiWorkspace");
@@ -3907,7 +4103,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       const list = el.querySelector(".cherry-pins__list");
       const count = el.querySelector(".cherry-pins__count");
       if (!list) return;
-      const rows = pinnedRows();
+      const rows = orderedPins();
       // 当前打开的是哪一条：读宿主会话行的 aria-selected（稳定锚点，不依赖哈希类名）
       let activeKey = "";
       try {
@@ -3958,6 +4154,59 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
             // 一次回车会既跳走又把置顶删掉，还打开了一个刚被取消的会话。
             if (e.target !== item) return;
             if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSessionRow(row.key); }
+            // 键盘排序：Shift+↑/↓ 上移下移，Shift+Home/End 移到最上最下。
+            if (e.shiftKey && (e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "Home" || e.key === "End")) {
+              e.preventDefault();
+              const mode = e.key === "ArrowUp" ? "up" : e.key === "ArrowDown" ? "down" : e.key === "Home" ? "top" : "bottom";
+              movePin(row.key, { mode: mode });
+              refocusPin(row.key);
+            }
+          });
+          // 拖动排序
+          item.draggable = true;
+          item.addEventListener("dragstart", function (ev) {
+            closePinMenu();
+            pinDragKey = item.getAttribute("data-key");
+            item.classList.add("is-dragging");
+            try {
+              if (ev.dataTransfer) { ev.dataTransfer.effectAllowed = "move"; ev.dataTransfer.setData("text/plain", row.key); }
+            } catch (err) { /* ignore */ }
+          });
+          item.addEventListener("dragend", function () {
+            item.classList.remove("is-dragging");
+            clearPinDropMarks();
+            pinDragKey = null;
+          });
+          item.addEventListener("dragover", function (ev) {
+            ev.preventDefault();
+            try { if (ev.dataTransfer) ev.dataTransfer.dropEffect = "move"; } catch (err) { /* ignore */ }
+            markPinDrop(item);
+          });
+          item.addEventListener("drop", function (ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            const from = pinDragKey;
+            clearPinDropMarks();
+            const to = item.getAttribute("data-key");
+            if (from && to && from !== to) {
+              // 落点就是线所在的位置：往下拖插到目标之后，往上拖插到目标之前。
+              movePin(from, pinDropsBelow(item) ? { after: rowId(to) } : { before: rowId(to) });
+            }
+          });
+          // 右键菜单（移动排序 / 取消置顶）
+          item.addEventListener("contextmenu", function (ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            // 键盘触发（Shift+F10 / 菜单键）时 clientX/Y 都是 0，菜单会跑到窗口左上角。
+            let x = ev.clientX, y = ev.clientY;
+            if (!x && !y) {
+              try {
+                const r = item.getBoundingClientRect();
+                x = Math.round(r.left + 8);
+                y = Math.round(r.bottom + 2);
+              } catch (err) { x = 8; y = 8; }
+            }
+            openPinMenu(x, y, item.getAttribute("data-key"), item);
           });
         }
         const cls = "cherry-pin" + (meta.running ? " is-running" : "") + (meta.active ? " is-active" : "");
@@ -4025,6 +4274,9 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
     }
     function unmountPins() {
       teardownPinsSubs();
+      closePinMenu();
+      clearPinDropMarks();
+      pinDragKey = null;
       __pinsCtx = null;
       if (__pinsTickOff) { try { __pinsTickOff(); } catch (e) { /* ignore */ } __pinsTickOff = null; }
       try { document.body.removeAttribute("data-cherry-hide-inline"); } catch (e) { /* ignore */ }
@@ -4132,6 +4384,10 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         domPinnedRows: domPinnedRows,
         rowId: rowId,
         isSessionRunning: isSessionRunning,
+        orderPinnedRows: orderPinnedRows,
+        movePinOrder: movePinOrder,
+        readPinOrder: readPinOrder,
+        writePinOrder: writePinOrder,
         setPinsCtx: function (c) { __pinsCtx = c || null; },
         // 行为测试用的纯逻辑出口（不依赖真实页面）
         CHERRY_DEFAULTS: CHERRY_DEFAULTS,

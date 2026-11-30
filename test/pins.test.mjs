@@ -91,6 +91,43 @@ eq(T.isSessionRunning("r1"), true, "isSessionRunning：running=true 返回 true"
 eq(T.isSessionRunning("r2"), false, "isSessionRunning：running=false 返回 false");
 eq(T.isSessionRunning("nope"), false, "isSessionRunning：未知 id 返回 false");
 
+// --- 用例8：置顶区自定义顺序（orderPinnedRows / movePinOrder，纯函数）
+const rows = [
+  { key: "session:a", title: "甲" },
+  { key: "session:b", title: "乙" },
+  { key: "session:c", title: "丙" },
+];
+eq(T.orderPinnedRows(rows, []).map((r) => r.key), ["session:a", "session:b", "session:c"], "没有自定义顺序时按宿主顺序");
+eq(T.orderPinnedRows(rows, ["c", "a", "b"]).map((r) => r.key), ["session:c", "session:a", "session:b"], "按存下来的 id 顺序重排");
+eq(T.orderPinnedRows(rows, ["c"]).map((r) => r.key), ["session:c", "session:a", "session:b"], "顺序里没出现的保持宿主顺序接在后面");
+eq(T.orderPinnedRows(rows, ["x", "b", "a", "c"]).map((r) => r.key), ["session:b", "session:a", "session:c"], "已不存在的 id 被忽略");
+eq(T.orderPinnedRows([], ["a"]), [], "空名单返回空");
+eq(T.orderPinnedRows(null, ["a"]), [], "null 名单返回空");
+
+eq(T.movePinOrder(["a", "b", "c"], "b", { mode: "top" }), ["b", "a", "c"], "移到最上");
+eq(T.movePinOrder(["a", "b", "c"], "b", { mode: "bottom" }), ["a", "c", "b"], "移到最下");
+eq(T.movePinOrder(["a", "b", "c"], "b", { mode: "up" }), ["b", "a", "c"], "上移一位");
+eq(T.movePinOrder(["a", "b", "c"], "b", { mode: "down" }), ["a", "c", "b"], "下移一位");
+eq(T.movePinOrder(["a", "b", "c"], "a", { mode: "up" }), ["a", "b", "c"], "已在最上时上移不变");
+eq(T.movePinOrder(["a", "b", "c"], "c", { mode: "down" }), ["a", "b", "c"], "已在最下时下移不变");
+eq(T.movePinOrder(["a", "b", "c"], "c", { before: "a" }), ["c", "a", "b"], "拖到某行之前（before）");
+eq(T.movePinOrder(["a", "b", "c"], "a", { before: "c" }), ["b", "a", "c"], "拖到某行之前插在它前面");
+eq(T.movePinOrder(["a", "b", "c"], "a", { after: "c" }), ["b", "c", "a"], "拖到某行之后（after）");
+eq(T.movePinOrder(["a", "b", "c"], "c", { after: "a" }), ["a", "c", "b"], "拖到某行之后插在它后面");
+eq(T.movePinOrder(["a", "b", "c"], "a", { after: "a" }), ["a", "b", "c"], "after 指向自己时顺序不变");
+eq(T.movePinOrder(["a", "b", "c"], "b", { before: "b" }), ["a", "b", "c"], "before 指向自己时顺序不变");
+eq(T.movePinOrder(["a", "b", "c"], "zzz", { mode: "top" }), ["a", "b", "c"], "未知 id 不改顺序");
+eq(T.movePinOrder(null, "a", { mode: "top" }), [], "null 输入返回空数组");
+
+// 存/读顺序：localStorage stub 不存值，这里换成能存的假实现验证往返
+const store = {};
+const realLS = globalThis.localStorage;
+globalThis.localStorage = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
+T.writePinOrder(["b", "a"]);
+eq(T.readPinOrder(), ["b", "a"], "顺序写入后能读回（键 cherryPinsOrder）");
+eq(Object.keys(store), ["cherryPinsOrder"], "顺序存在 cherryPinsOrder 键下");
+globalThis.localStorage = realLS;
+
 T.setPinsCtx(null);
 
 console.log(`\n置顶区单元测试：${pass} 通过 / ${fail} 失败`);
