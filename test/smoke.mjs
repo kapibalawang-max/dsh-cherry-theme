@@ -168,6 +168,10 @@ must(/\.cherry-pin\.is-failed \.cherry-pin__dot\s*\{[^}]*background:\s*var\(--ch
 must(/\.cherry-pin\.is-failed \.cherry-pin__label\s*\{[^}]*color:\s*var\(--cherry-accent\)/.test(src), "失败态标题用强调色区分，不加粗");
 must(!/\.cherry-pin__label\s*\{[^}]*font-weight:\s*[56]00/.test(src), "置顶标题不因未读/失败加粗");
 
+// 10b-2. 会话区顶部标题：16px / 600（2026-12-01 定稿，别按左栏「14 号常规」口径回退）
+must(/\[class\*="crumbCurrent"\]\s*\{[^}]*font-size:\s*16px/.test(src), "会话区顶部标题 16px");
+must(/\[class\*="crumbCurrent"\]\s*\{[^}]*font-weight:\s*600/.test(src), "会话区顶部标题加粗 600");
+
 // 10c. 会话标题行是磨砂浮层：高度、滚动区让位、代码块吸顶点三处共用一个变量
 must(src.includes("--cherry-header-h:"), "标题行高度抽成 --cherry-header-h");
 must(/header\[data-window-drag\]:has\(\[class\*="titleCluster"\]\)\s*\{[^}]*height:\s*var\(--cherry-header-h\)/.test(src), "标题行高度用变量");

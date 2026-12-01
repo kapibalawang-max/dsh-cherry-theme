@@ -949,6 +949,9 @@ body[data-cherry-skin] [class*="titleCluster"] [class*="crumbs"] {
   padding: 0 !important;
   gap: 0 !important;
 }
+/* 会话区顶部标题：16px / 600。
+   2026-12-01 定稿——顶栏（会话区顶端）的会话名要比左栏目录名大一号并加粗，
+   和左栏「目录名与会话标题统一 14px 常规」是两处不同的位置，别再拿左栏口径回退这里。 */
 body[data-cherry-skin] [class*="crumbCurrent"] {
   display: inline-block !important;
   font-weight: 600 !important;
