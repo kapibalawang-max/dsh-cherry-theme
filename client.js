@@ -49,6 +49,7 @@ window.__ModuleLoader__.load({
         hideIcon: "隐藏图标", restoreIcons: "恢复隐藏的图标（{n}）",
         resizeSidebar: "调整会话列表宽度", resizeRightbar: "调整右侧栏宽度",
         pinned: "置顶区", unpin: "取消置顶", workspaces: "工作区",
+        runningHint: "，正在运行", unreadHint: "，已跑完，未查看",
         addWorkspace: "新建工作区", searchSessions: "搜索会话",
         more: "更多", moreViews: "更多视图", convViews: "会话视图",
         appearance: "外观", radius: "圆角", accent: "强调色", convWidth: "会话区宽度",
@@ -76,6 +77,7 @@ window.__ModuleLoader__.load({
         hideIcon: "Hide icon", restoreIcons: "Restore hidden icons ({n})",
         resizeSidebar: "Resize session list", resizeRightbar: "Resize right panel",
         pinned: "Pinned", unpin: "Unpin", workspaces: "Workspaces",
+        runningHint: ", running", unreadHint: ", finished, not read yet",
         addWorkspace: "New workspace", searchSessions: "Search sessions",
         more: "More", moreViews: "More views", convViews: "Conversation views",
         appearance: "Appearance", radius: "Corner radius", accent: "Accent color", convWidth: "Conversation width",
@@ -122,6 +124,8 @@ window.__ModuleLoader__.load({
 body[data-cherry-skin] {
   --cherry-rail: 48px;
   --cherry-tab-h: 46px;
+  /* 会话区标题行高度：header 本身、滚动区顶部让位、代码块吸顶点三处共用，别再各写一个数 */
+  --cherry-header-h: 54px;
   --cherry-gap: 10px;
   --cherry-radius: 12px;
   --cherry-chrome: #f1f1f1;
@@ -433,10 +437,8 @@ body[data-cherry-skin][data-ds-dark-theme] [data-rightbar-col] [data-sidebar-rig
   box-shadow: none !important;
 }
 
-/* 右侧栏页签标题：
-   ① 可关闭的页签（打开文件 / 图片后的「标题 + ×」）保留宿主自带的右侧渐隐遮罩 ——
-      去掉遮罩后长标题会一直画到页签右边缘，直接压在 × 关闭按钮上，按钮就"被遮挡"看不清；
-   ② 只有不可关闭的引导页签（「开始 / Start」，无 × 按钮）才去掉遮罩，保证标题完整不被淡出裁掉。 */
+/* 右侧栏页签标题：可关闭页签（打开文件 / 图片后的「标题 + ×」）保留宿主自带的右侧渐隐，
+   否则长标题会一直画到页签右边缘、压住 × 关闭按钮；只有不可关闭的引导页签（「开始」）才去掉遮罩 */
 body[data-cherry-skin] [data-rightbar-col] [data-dockkit-tab-quiet] [class*="tabTitle"] {
   -webkit-mask-image: none !important;
   mask-image: none !important;
@@ -799,29 +801,33 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"]:hover [class*
 body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"]:focus-within [class*="folder"] {
   display: flex !important;
 }
-/* 换一套文件夹图标：藏掉宿主 svg，用系统表情画（收起 📁 / 展开 📂，深浅主题都不挑色） */
+/* 目录图标：立方体一套。收起是完整方块盒子，展开顶盖抬起分开；
+   走 mask，颜色自动跟随 currentColor（悬停/展开时宿主给的强调色） */
 body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="folder"] > svg {
   display: none !important;
 }
 body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="folder"]::before {
-  content: "📁" !important;
+  content: "" !important;
   display: block !important;
   width: 15px !important;
   height: 15px !important;
-  line-height: 15px !important;
-  font-size: 13px !important;
-  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif !important;
-  text-align: center !important;
-  background: none !important;
-  -webkit-mask-image: none !important;
-  mask-image: none !important;
+  background-color: currentColor !important;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.85'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M12%203.4%2020.4%208.2v7.7L12%2020.6%203.6%2015.9V8.2Z'%2F%3E%3Cpath%20d%3D'M3.6%208.2%2012%2012.9l8.4-4.7'%2F%3E%3Cpath%20d%3D'M12%2012.9v7.7'%2F%3E%3C%2Fsvg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.85'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M12%203.4%2020.4%208.2v7.7L12%2020.6%203.6%2015.9V8.2Z'%2F%3E%3Cpath%20d%3D'M3.6%208.2%2012%2012.9l8.4-4.7'%2F%3E%3Cpath%20d%3D'M12%2012.9v7.7'%2F%3E%3C%2Fsvg%3E") !important;
+  -webkit-mask-size: 15px 15px !important;
+  mask-size: 15px 15px !important;
+  -webkit-mask-repeat: no-repeat !important;
+  mask-repeat: no-repeat !important;
+  -webkit-mask-position: center !important;
+  mask-position: center !important;
 }
-/* 展开态：宿主可能用 svg 换图，也可能只在行上标 aria-expanded，两条都认 */
+/* 展开态：宿主可能换 svg 图，也可能只在行上标 aria-expanded，几条都认 */
 body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="folder"]:has(svg[data-icon*="open"])::before,
 body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"][aria-expanded="true"] [class*="folder"]::before,
 body[data-cherry-skin] [class*="sidebarCol"] [role="treeitem"][aria-expanded="true"] [class*="folder"]::before,
 body[data-cherry-skin] [class*="sidebarCol"] [class*="folderActive"]::before {
-  content: "📂" !important;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.85'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M12%202.4%2020.4%207.2%2012%2012%203.6%207.2Z'%2F%3E%3Cpath%20d%3D'M3.6%209.6v6.3L12%2020.6l8.4-4.7V9.6'%2F%3E%3C%2Fsvg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.85'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M12%202.4%2020.4%207.2%2012%2012%203.6%207.2Z'%2F%3E%3Cpath%20d%3D'M3.6%209.6v6.3L12%2020.6l8.4-4.7V9.6'%2F%3E%3C%2Fsvg%3E") !important;
 }
 body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="rowActions"] {
   gap: 2px !important;
@@ -939,14 +945,14 @@ body[data-cherry-skin] [class*="titleCluster"] {
   gap: 0 !important;
 }
 body[data-cherry-skin] [class*="titleCluster"] [class*="crumbs"] {
-  margin: 0 0 0 -2px !important;
+  margin: 0 !important;
   padding: 0 !important;
   gap: 0 !important;
 }
 body[data-cherry-skin] [class*="crumbCurrent"] {
   display: inline-block !important;
-  font-weight: 400 !important;
-  font-size: 14px !important;
+  font-weight: 600 !important;
+  font-size: 16px !important;
   color: var(--dsw-alias-label-primary) !important;
   letter-spacing: 0.2px;
   white-space: nowrap;
@@ -1036,17 +1042,44 @@ body[data-cherry-skin] [class*="tabs"]:has(> [data-conversation-tabs]) {
 
 /* 会话区标题行：高度 54px，去掉下面的横线（仅会话标题行，避免影响插件页 header） */
 body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) {
-  min-height: 54px !important;
-  height: 54px !important;
+  min-height: var(--cherry-header-h) !important;
+  height: var(--cherry-header-h) !important;
   padding-top: 0 !important;
   padding-bottom: 0 !important;
   align-items: center !important;
   align-content: center !important;
   border-bottom: none !important;
-  background: var(--cherry-content) !important;
-  position: relative !important;
-  z-index: 6 !important;
+  /* 磨砂要够实：底色 74% 时滚过去的正文还能看出笔画，糊在标题下面像重影 */
+  background: color-mix(in srgb, var(--cherry-content) 92%, transparent) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(26px) !important;
+  backdrop-filter: saturate(180%) blur(26px) !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  z-index: 7 !important;
   box-shadow: 0 5px 10px -10px rgba(20, 20, 25, 0.16) !important;
+}
+/* 标题行下沿再垫一段同色渐变：内容滚进来时不会在边界处被切出一条硬线 */
+body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"])::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: 100% !important;
+  height: 10px !important;
+  pointer-events: none !important;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--cherry-content) 92%, transparent), transparent) !important;
+}
+/* 标题行改为浮层后不再占位：滚动区顶部让出 54px，内容滚到标题行下方时透过磨砂可见 */
+body[data-cherry-skin] [data-conversation-content] [class*="scrollBody"] {
+  padding-top: var(--cherry-header-h) !important;
+}
+/* 代码块顶部标题栏（语言名 + 复制按钮）天生 sticky top:0 z-index:6：
+   吸附点下移到标题行下沿，避免它钻进标题行区域把标题盖住 */
+body[data-cherry-skin] [data-conversation-content] [class*="bannerWrap"] {
+  top: var(--cherry-header-h) !important;
 }
 body[data-cherry-skin][data-ds-dark-theme] header[data-window-drag]:has([class*="titleCluster"]) {
   border-bottom: 0.5px solid rgba(255, 255, 255, 0.18) !important;
@@ -1218,7 +1251,26 @@ body[data-cherry-skin] [class*="actions"][data-clock] > button[class*="_action"]
 .cherry-pin.drag-over-below { box-shadow: inset 0 -2px 0 var(--cherry-accent); }
 /* 置顶当前项只靠底色区分，不加粗（与会话标题一致） */
 .cherry-pin:focus-visible { background: var(--dsw-alias-interactive-bg-hover); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cherry-accent) 60%, transparent); }
-.cherry-pin__dot { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 6px; height: 6px; border-radius: 50%; background: var(--cherry-accent); flex: 0 0 auto; }
+.cherry-pin__dot {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--cherry-icon); opacity: 0.32; flex: 0 0 auto;
+  transition: opacity 140ms ease-out, background-color 140ms ease-out, box-shadow 140ms ease-out;
+}
+/* 运行中：红点在转；跑完没看过：红点常亮并带一圈光晕；跑完且出错：再深一档 */
+.cherry-pin.is-running .cherry-pin__dot { background: var(--cherry-accent); opacity: 1; }
+.cherry-pin.is-unread .cherry-pin__dot {
+  background: var(--cherry-accent); opacity: 1;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cherry-accent) 16%, transparent);
+}
+.cherry-pin.is-failed .cherry-pin__dot {
+  background: var(--cherry-accent);
+  opacity: 1;
+  /* 失败要一眼分得出来：实心点外面再套一圈断开感的环，比「更淡的红」醒目 */
+  box-shadow: 0 0 0 2px var(--cherry-content), 0 0 0 4px color-mix(in srgb, var(--cherry-accent) 46%, transparent);
+}
+/* 置顶条目一律不加粗（既定口径：当前项只靠底色区分）；失败态靠标题色 + 双环点区分 */
+.cherry-pin.is-failed .cherry-pin__label { color: var(--cherry-accent); }
 @keyframes cherry-pin-orbit { to { transform: rotate(360deg); } }
 .cherry-pin.is-running .cherry-pin__dot::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 70%, color-mix(in srgb, var(--cherry-accent) 30%, transparent) 86%, var(--cherry-accent) 100%); -webkit-mask: radial-gradient(circle closest-side, transparent calc(100% - 1.2px), #000 calc(100% - 1.2px)); mask: radial-gradient(circle closest-side, transparent calc(100% - 1.2px), #000 calc(100% - 1.2px)); animation: cherry-pin-orbit 1.4s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .cherry-pin.is-running .cherry-pin__dot::before { animation: none; } }
@@ -4208,6 +4260,13 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
     }
     // 运行状态：从 uiSession.sessionStatus 的 snapshot（Map<id,{running}>) 读取；缺失时退回原生行 DOM 的 ongoing 指示。
     function sessionStatusSnapshot() {
+      // 优先按服务全名取：uiSession.sessionStatus 是独立服务，从 uiSession 上读属性
+      // 在部分宿主版本里会抛错（访问受保护成员），异常被 try 吞掉后整块状态就永远读不到，
+      // 表现为「跑完没看」的红点从不出现。
+      try {
+        const st = svcOf("uiSession.sessionStatus");
+        if (st && typeof st.getSnapshot === "function") return st.getSnapshot();
+      } catch (e) { /* ignore */ }
       try {
         const ui = svcOf("uiSession");
         const st = (ui && ui.sessionStatus) || svcOf("uiSession.sessionStatus");
@@ -4215,13 +4274,17 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       } catch (e) { /* ignore */ }
       return null;
     }
+    // 取单个会话的宿主状态对象：{ running, pendingInteraction, completionUnread, completionFailed }
+    function sessionStatusOf(id) {
+      if (!id) return null;
+      const m = sessionStatusSnapshot();
+      if (m && typeof m.get === "function") return m.get(id) || null;
+      return null;
+    }
     function isSessionRunning(id) {
       if (!id) return false;
-      const m = sessionStatusSnapshot();
-      if (m && typeof m.get === "function") {
-        const s = m.get(id);
-        if (s) return s.running === true;
-      }
+      const st = sessionStatusOf(id);
+      if (st) return st.running === true;
       try {
         const row = document.querySelector('[role="treeitem"][data-row-key="session:' + id + '"]');
         if (row) return !!row.querySelector('[data-state="ongoing"], [class*="spinner"], [class*="ongoing"]');
@@ -4250,10 +4313,15 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       const metas = [];
       const sigParts = [];
       for (let i = 0; i < rows.length; i++) {
-        const running = isSessionRunning(rowId(rows[i].key));
+        const id = rowId(rows[i].key);
+        const running = isSessionRunning(id);
+        const st = sessionStatusOf(id);
+        // 跑完还没看过（宿主按「完成轮次 > 已读轮次」算），运行中不算未读
+        const unread = !running && !!(st && st.completionUnread);
+        const failed = unread && !!(st && st.completionFailed);
         const active = !!activeKey && rows[i].key === activeKey;
-        metas.push({ row: rows[i], running: running, active: active });
-        sigParts.push(rows[i].key + "|" + (running ? "1" : "0") + (active ? "|a" : "") + "|" + rows[i].title);
+        metas.push({ row: rows[i], running: running, unread: unread, failed: failed, active: active });
+        sigParts.push(rows[i].key + "|" + (running ? "1" : "0") + (unread ? "|u" : "") + (failed ? "|f" : "") + (active ? "|a" : "") + "|" + rows[i].title);
       }
       const sig = sigParts.join("\u0001");
       const kids = Array.prototype.slice.call(list.children);
@@ -4346,10 +4414,17 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
             openPinMenu(x, y, item.getAttribute("data-key"), item);
           });
         }
-        const cls = "cherry-pin" + (meta.running ? " is-running" : "") + (meta.active ? " is-active" : "");
+        const cls = "cherry-pin" + (meta.running ? " is-running" : "") +
+          (meta.unread ? " is-unread" : "") + (meta.failed ? " is-failed" : "") +
+          (meta.active ? " is-active" : "");
         if (item.className !== cls) item.className = cls;
         if (meta.running) item.setAttribute("data-running", "1");
         else item.removeAttribute("data-running");
+        if (meta.unread) item.setAttribute("data-unread", "1");
+        else item.removeAttribute("data-unread");
+        // 读屏也要听得出「跑完了还没看」，而不是只有一个色点
+        const wantAria = row.title + (meta.running ? tx("runningHint") : meta.unread ? tx("unreadHint") : "");
+        if (item.getAttribute("aria-label") !== wantAria) item.setAttribute("aria-label", wantAria);
         if (meta.active) item.setAttribute("aria-current", "true");
         else item.removeAttribute("aria-current");
         if (item.title !== row.title) item.title = row.title;

@@ -81,9 +81,9 @@ must(/\[class\*="sidebarCol"\] \[class\*="sessionRow"\]\s*\{[^}]*padding:\s*0 8p
 must(/\[class\*="projectRow"\] \[class\*="chevron"\]\s*\{\s*display:\s*none/.test(src), "工作区行不画展开三角");
 must(/\[class\*="projectRow"\]:hover \[class\*="folder"\][\s\S]*?display:\s*flex/.test(src), "悬停工作区行时文件夹图标不消失");
 must(/\[class\*="projectRow"\] \[class\*="folder"\] > svg\s*\{\s*display:\s*none/.test(src), "藏掉宿主的文件夹图标");
-must(src.includes('content: "📁"') && src.includes("Apple Color Emoji"), "工作区目录图标用表情画（收起 📁）");
-must(src.includes('content: "📂"') && src.includes('[aria-expanded="true"]'), "展开态换成打开的表情（📂），aria-expanded 也算展开");
-must(!src.includes("stroke-width%3D%271.25%27"), "文件夹不再用蒙版细线，改为表情");
+must(src.includes('mask-image: url("data:image/svg+xml,') && src.includes("mask-size: 15px 15px"), "目录图标用蒙版画自己的立方体");
+must(/folder"\]:has\(svg\[data-icon\*="open"\]\)::before[\s\S]{0,400}mask-image/.test(src) && src.includes('[aria-expanded="true"]'), "展开态换成顶盖抬起的立方体，aria-expanded 也算展开");
+must(src.indexOf("stroke-width%3D'1.85'") !== -1, "立方体用 1.85 描边，缩到 15px 才不虚");
 must(src.includes('body[data-cherry-skin][data-cherry-sb-closed]:not([data-cherry-bot]):not([data-cherry-sb-drawer]) [class*="sidebarCol"]'), "收起态侧栏不再画边框（抽屉浮层与 DS Bot 模式除外）");
 must(src.includes('body[data-cherry-skin][data-cherry-sb-closed]:not([data-cherry-bot]) div:has(> [data-rightbar-col])'), "收起态栅格首列收为 0（DS Bot 模式除外）");
 // 右侧栏页签：可关闭页签（打开文件/图片后的「标题 + ×」）必须保留宿主渐隐，否则长标题压住 × 关闭按钮
@@ -156,6 +156,25 @@ must(/\.unpinSession\s*\(/.test(src), "用 unpinSession 取消置顶");
 must(/function\s+ensurePinsSubscribed\s*\(/.test(src), "含 ensurePinsSubscribed()（订阅 store 即时刷新）");
 must(/function\s+domPinnedRows\s*\(/.test(src), "保留 domPinnedRows() 兜底");
 must(/function\s+teardownPinsSubs\s*\(/.test(src), "含 teardownPinsSubs()（卸载时解绑）");
+// 10b. 置顶区「跑完未读 / 跑完失败」要有可见状态
+must(/function\s+sessionStatusOf\s*\(/.test(src), "含 sessionStatusOf()（读单个会话状态）");
+must(src.includes("completionUnread") && src.includes("completionFailed"), "读宿主的完成未读与失败标志");
+must(src.includes('" is-unread"') && src.includes('" is-failed"'), "置顶行带 is-unread / is-failed 类");
+must(/\.cherry-pin\.is-unread \.cherry-pin__dot\s*\{[^}]*background:\s*var\(--cherry-accent\)/.test(src), "未读时圆点变实心红点");
+must(/\.cherry-pin\.is-running \.cherry-pin__dot\s*\{[^}]*var\(--cherry-accent\)/.test(src), "运行中圆点也是红点（与未读区分在光晕）");
+must(src.includes("unreadHint") && src.includes("已跑完，未查看"), "未读状态有读屏文案");
+must(/const unread = !running/.test(src), "运行中不算未读");
+must(/\.cherry-pin\.is-failed \.cherry-pin__dot\s*\{[^}]*background:\s*var\(--cherry-accent\)/.test(src), "失败是实心红点（不是更淡的红）");
+must(/\.cherry-pin\.is-failed \.cherry-pin__label\s*\{[^}]*color:\s*var\(--cherry-accent\)/.test(src), "失败态标题用强调色区分，不加粗");
+must(!/\.cherry-pin__label\s*\{[^}]*font-weight:\s*[56]00/.test(src), "置顶标题不因未读/失败加粗");
+
+// 10c. 会话标题行是磨砂浮层：高度、滚动区让位、代码块吸顶点三处共用一个变量
+must(src.includes("--cherry-header-h:"), "标题行高度抽成 --cherry-header-h");
+must(/header\[data-window-drag\]:has\(\[class\*="titleCluster"\]\)\s*\{[^}]*height:\s*var\(--cherry-header-h\)/.test(src), "标题行高度用变量");
+must(/\[class\*="scrollBody"\]\s*\{\s*padding-top:\s*var\(--cherry-header-h\)/.test(src), "滚动区顶部让位用同一个变量");
+must(/\[class\*="bannerWrap"\]\s*\{\s*top:\s*var\(--cherry-header-h\)/.test(src), "代码块吸顶点用同一个变量");
+must(/header\[data-window-drag\]:has\(\[class\*="titleCluster"\]\)\s*\{[^}]*--cherry-content\) 9[0-9]%/.test(src), "标题行底色够实（≥90%），滚过正文不会糊成重影");
+must(src.includes('header[data-window-drag]:has([class*="titleCluster"])::after'), "标题行下沿有渐变过渡，内容不被切出硬边");
 
 // 11. 窄边栏「更多」菜单：先在图标旁定位再显示，不在右下角闪一下再跳
 must(src.includes('data-cherry-railmenu'), "含 data-cherry-railmenu（先藏后显示，消除跳位）");

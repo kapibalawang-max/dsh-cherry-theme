@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>工作区目录图标 新一轮五套</title>
+<style>
+  :root{
+    --page:#f4f4f5; --card:#ffffff; --line:rgba(20,20,25,.10);
+    --ink:#17171a; --ink-2:#5f5f68; --ink-3:#8a8a93;
+    --accent:#ee5a4d;
+    --chrome:#f1f1f1; --icon:#6b6b73; --row-hover:rgba(15,17,21,.06);
+    --chrome-d:#17171a; --icon-d:#a6a6ac; --accent-d:#ff5a4d; --row-hover-d:rgba(255,255,255,.07);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--page); color:var(--ink);
+    font:400 13px/1.5 -apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; padding:34px 36px 40px;
+  }
+  .head{display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:22px}
+  .head h1{margin:0; font-size:19px; font-weight:600}
+  .head p{margin:6px 0 0; font-size:12.5px; color:var(--ink-3)}
+  .head .hint{font-size:12px; color:var(--ink-3); padding-bottom:3px}
+  .grid{display:grid; grid-template-columns:repeat(5,1fr); gap:14px; align-items:start}
+  .col{background:var(--card); border:.5px solid var(--line); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:12px}
+  .col__top{display:flex; align-items:baseline; gap:8px}
+  .col__no{font-size:11px; font-weight:600; color:var(--accent); letter-spacing:.6px}
+  .col__name{font-size:14px; font-weight:600}
+  .col__desc{margin:-6px 0 0; font-size:11.5px; color:var(--ink-3); min-height:32px}
+
+  .view{background:var(--chrome); border-radius:10px; padding:10px 8px; display:flex; flex-direction:column; gap:1px}
+  .view--dark{background:var(--chrome-d)}
+  .sect{font-size:11px; font-weight:600; color:var(--ink-3); padding:2px 6px 6px; letter-spacing:.3px}
+  .view--dark .sect{color:#7d7d86}
+  .row{display:flex; align-items:center; gap:7px; height:28px; padding:0 6px; border-radius:7px; font-size:13px; color:var(--ink)}
+  .view--dark .row{color:#e6e6ea}
+  .row.is-hover{background:var(--row-hover)}
+  .view--dark .row.is-hover{background:var(--row-hover-d)}
+  .row.is-sub{height:26px; font-size:12.5px; color:var(--ink-2); padding-left:24px}
+  .view--dark .row.is-sub{color:#9d9da5}
+  .row .fi{flex:none; display:flex; align-items:center; justify-content:center; width:16px; height:16px}
+  .row .fi svg{width:16px; height:16px; display:block}
+  .row .dot{width:6px; height:6px; border-radius:99px; background:var(--accent); flex:none; opacity:.9}
+  .view--dark .row .dot{background:var(--accent-d)}
+  .row .name{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+
+  .states{display:grid; grid-template-columns:1fr 1fr; gap:7px 6px; padding-top:2px}
+  .st{display:flex; align-items:center; gap:7px; font-size:11.5px; color:var(--ink-2)}
+  .st i{display:flex; width:20px; height:20px; align-items:center; justify-content:center; color:var(--ink); font-style:normal; flex:none}
+  .st i svg{width:17px; height:17px}
+  .st.on i{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="head">
+  <div>
+    <h1>目录图标 五套新方案</h1>
+    <p>整套换掉图形语言，不再画文件夹：书签、方块、书本、点阵、堆叠，每套收起与展开各一个样子。</p>
+  </div>
+  <div class="hint">挑一套，我替换到皮肤里</div>
+</div>
+<div class="grid" id="grid"></div>
+
+<script>
+/* ---------- 五套全新画法（24 网格，1.5 描边，圆头）---------- */
+const SETS = [
+  {
+    no:'01', name:'书签',
+    desc:'竖向书签，底部一道凹口，展开时里面多一条内容线',
+    closed:'<path d="M6.6 4.4h10.8a2.2 2.2 0 0 1 2.2 2.2v13.2l-7.6-4.4-7.6 4.4V6.6a2.2 2.2 0 0 1 2.2-2.2Z"/>',
+    open:'<path d="M6.6 4.4h10.8a2.2 2.2 0 0 1 2.2 2.2v13.2l-7.6-4.4-7.6 4.4V6.6a2.2 2.2 0 0 1 2.2-2.2Z"/><path d="M9.4 9.2h5.2"/>'
+  },
+  {
+    no:'02', name:'立方体',
+    desc:'一整个方块盒子，展开时顶盖抬起、和罐体分开',
+    closed:'<path d="M12 3.6 20.2 8.2v7.6L12 20.4 3.8 15.8V8.2Z"/><path d="M3.8 8.2 12 12.8l8.2-4.6"/><path d="M12 12.8v7.6"/>',
+    open:'<path d="M12 2.6 20.2 7.2 12 11.8 3.8 7.2Z"/><path d="M3.8 9.6v6.2L12 20.4l8.2-4.6V9.6"/>'
+  },
+  {
+    no:'03', name:'书本',
+    desc:'合起是一本书，展开时翻成左右两页',
+    closed:'<path d="M5.2 4.6h11.2a2.4 2.4 0 0 1 2.4 2.4v12.4H7.6A2.4 2.4 0 0 1 5.2 17V4.6Z"/><path d="M5.2 17a2.4 2.4 0 0 1 2.4-2.4h11.2"/>',
+    open:'<path d="M12 6.8c-1.9-1.5-4.4-2.2-6.8-2.2v12.2c2.4 0 4.9.7 6.8 2.2 1.9-1.5 4.4-2.2 6.8-2.2V4.6c-2.4 0-4.9.7-6.8 2.2Z"/><path d="M12 6.8v12.2"/>'
+  },
+  {
+    no:'04', name:'点阵框',
+    desc:'方框里四个点代表里面的条目，展开后点变成两行',
+    closed:'<rect x="3.8" y="3.8" width="16.4" height="16.4" rx="4.6"/><circle cx="9.6" cy="9.6" r="1.6" fill="currentColor" stroke="none"/><circle cx="14.4" cy="9.6" r="1.6" fill="currentColor" stroke="none"/><circle cx="9.6" cy="14.4" r="1.6" fill="currentColor" stroke="none"/><circle cx="14.4" cy="14.4" r="1.6" fill="currentColor" stroke="none"/>',
+    open:'<rect x="3.8" y="3.8" width="16.4" height="16.4" rx="4.6"/><path d="M8 10h8"/><path d="M8 14.2h5.2"/>'
+  },
+  {
+    no:'05', name:'堆叠条',
+    desc:'三条从宽到窄叠在一起，展开时散得更开，像掀开一叠',
+    closed:'<rect x="4.2" y="4.6" width="15.6" height="4" rx="2"/><rect x="6" y="10.2" width="12" height="4" rx="2"/><rect x="7.8" y="15.8" width="8.4" height="4" rx="2"/>',
+    open:'<rect x="3.4" y="4.2" width="15.6" height="4" rx="2"/><rect x="6.6" y="10" width="12" height="4" rx="2"/><rect x="9.8" y="15.8" width="8.4" height="4" rx="2"/>'
+  }
+];
+
+function svg(set, state, size){
+  const inner = state === 'open' ? set.open : set.closed;
+  return '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+inner+'</svg>';
+}
+
+function rowHtml(set, opts){
+  const color = opts.open ? 'color:var(--accent)' : '';
+  return '<div class="row'+(opts.hover?' is-hover':'')+'">'
+    + '<span class="fi" style="'+color+'">'+svg(set, opts.open ? 'open' : 'closed', 16)+'</span>'
+    + '<span class="name">'+opts.name+'</span>'
+    + (opts.dot ? '<span class="dot"></span>' : '')
+    + '</div>';
+}
+
+function view(set, dark){
+  return '<div class="view'+(dark?' view--dark':'')+'">'
+    + '<div class="sect">工作区</div>'
+    + rowHtml(set, {name:'原生皮肤'})
+    + rowHtml(set, {name:'樱桃皮肤', open:true, dot:true})
+    + '<div class="row is-sub"><span class="name">左边栏图标改版</span></div>'
+    + '<div class="row is-sub"><span class="name">皮肤细节调整</span></div>'
+    + rowHtml(set, {name:'补贴看板', hover:true})
+    + '</div>';
+}
+
+const grid = document.getElementById('grid');
+SETS.forEach(function(set){
+  const col = document.createElement('div');
+  col.className = 'col';
+  col.innerHTML =
+    '<div class="col__top"><span class="col__no">'+set.no+'</span><span class="col__name">'+set.name+'</span></div>'
+    + '<p class="col__desc">'+set.desc+'</p>'
+    + view(set, false) + view(set, true)
+    + '<div class="states">'
+      + '<div class="st"><i>'+svg(set,'closed',17)+'</i><span>收起</span></div>'
+      + '<div class="st on"><i>'+svg(set,'open',17)+'</i><span>展开</span></div>'
+    + '</div>';
+  grid.appendChild(col);
+});
+</script>
+</body>
+</html>
