@@ -1686,6 +1686,16 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         const lr = document.getElementById("cherry-live");
         if (lr && lr.parentNode) lr.parentNode.removeChild(lr);
       } catch (e) { /* ignore */ }
+      // 关掉皮肤时把还在排队的播报与正在进行的朗读一起收掉：
+      // 否则播报区被摘掉后定时器仍会写一次，朗读则会继续把这一段读完。
+      // 这两个变量声明在本函数之后，早期调用会撞 TDZ，所以整段包 try。
+      try {
+        if (announceTimer) { clearTimeout(announceTimer); announceTimer = 0; }
+      } catch (e) { /* ignore */ }
+      try {
+        if (speakUtter && window.speechSynthesis) window.speechSynthesis.cancel();
+        speakUtter = null;
+      } catch (e) { /* ignore */ }
     }
 
     function pickLocale(services) {
@@ -3297,7 +3307,20 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         try { const lr = ensureLiveRegion(); lr.textContent = tx("copied"); setTimeout(function () { if (lr.textContent === tx("copied")) lr.textContent = ""; }, 1200); } catch (e) { /* ignore */ }
       };
       const fallback = function () {
-        try { const ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); flash(); } catch (e) { }
+        // 临时输入框必须在 finally 里摘掉：execCommand 在部分环境会抛错，
+        // 原来的写法一抛就跳过 removeChild，在 body 上留一个不可见的 textarea。
+        let ta = null;
+        try {
+          ta = document.createElement("textarea");
+          ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          document.execCommand("copy");
+          flash();
+        } catch (e) {
+          /* ignore */
+        } finally {
+          if (ta && ta.parentNode) { try { ta.parentNode.removeChild(ta); } catch (e) { /* ignore */ } }
+        }
       };
       try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(flash, fallback); return; } } catch (e) { }
       fallback();
@@ -3545,6 +3568,12 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       const r = sc.getBoundingClientRect();
       if (r.width < 4) { resizerEl.style.display = "none"; return; }
       resizerEl.style.display = "block";
+      // 读屏要能报出当前宽度：只在与上次不同时才写，避免每 600ms 抖一次无障碍事件。
+      const wNow = String(Math.round(r.width));
+      if (resizerEl.getAttribute("aria-valuenow") !== wNow) {
+        resizerEl.setAttribute("aria-valuenow", wNow);
+        resizerEl.setAttribute("aria-valuetext", wNow + "px");
+      }
       // 位置没变就不写，省掉每 600ms 一次的无谓样式重算。
       const left = (r.right - 5) + "px";
       const top = r.top + "px";
@@ -3615,6 +3644,10 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       el.setAttribute("role", "separator");
       el.setAttribute("aria-orientation", "vertical");
       el.setAttribute("aria-label", tx("resizeSidebar"));
+      // separator 光有 role 不够：读屏要能说出「现在多宽、可调范围多大」。
+      // 宽度由 placeResizer 每次实测后写回，键盘调宽时也能立刻听到变化。
+      el.setAttribute("aria-valuemin", String(SIDEBAR_MIN));
+      el.setAttribute("aria-valuemax", String(SIDEBAR_MAX));
       el.addEventListener("keydown", function (e) {
         let cur = sidebarWidthPx(); let nw = cur;
         if (e.key === "ArrowLeft") nw = cur - 16;

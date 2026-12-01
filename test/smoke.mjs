@@ -180,6 +180,13 @@ must(/\[class\*="bannerWrap"\]\s*\{\s*top:\s*var\(--cherry-header-h\)/.test(src)
 must(/header\[data-window-drag\]:has\(\[class\*="titleCluster"\]\)\s*\{[^}]*--cherry-content\) 9[0-9]%/.test(src), "标题行底色够实（≥90%），滚过正文不会糊成重影");
 must(src.includes('header[data-window-drag]:has([class*="titleCluster"])::after'), "标题行下沿有渐变过渡，内容不被切出硬边");
 
+// 10d. 读屏与收尾（2026-12-01 审查补）
+must(src.includes('setAttribute("aria-valuemin", String(SIDEBAR_MIN))'), "拖宽手柄声明可调范围下限");
+must(src.includes('setAttribute("aria-valuemax", String(SIDEBAR_MAX))'), "拖宽手柄声明可调范围上限");
+must(/aria-valuenow", wNow/.test(src), "拖宽手柄随实测宽度更新当前值");
+must(/finally \{[\s\S]{0,200}removeChild\(ta\)/.test(src), "复制兜底的临时输入框在 finally 里摘掉");
+must(/clearTimeout\(announceTimer\)/.test(src) && /speechSynthesis\.cancel\(\)/.test(src), "关皮肤时收掉排队播报与正在进行的朗读");
+
 // 11. 窄边栏「更多」菜单：先在图标旁定位再显示，不在右下角闪一下再跳
 must(src.includes('data-cherry-railmenu'), "含 data-cherry-railmenu（先藏后显示，消除跳位）");
 must(/function\s+railMenuCandidates\s*\(includeHidden\)/.test(src), "railMenuCandidates 支持 includeHidden");
