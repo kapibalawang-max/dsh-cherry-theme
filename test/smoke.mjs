@@ -81,9 +81,9 @@ must(/\[class\*="sidebarCol"\] \[class\*="sessionRow"\]\s*\{[^}]*padding:\s*0 8p
 must(/\[class\*="projectRow"\] \[class\*="chevron"\]\s*\{\s*display:\s*none/.test(src), "工作区行不画展开三角");
 must(/\[class\*="projectRow"\]:hover \[class\*="folder"\][\s\S]*?display:\s*flex/.test(src), "悬停工作区行时文件夹图标不消失");
 must(/\[class\*="projectRow"\] \[class\*="folder"\] > svg\s*\{\s*display:\s*none/.test(src), "藏掉宿主的文件夹图标");
-must(src.includes('mask-image: url("data:image/svg+xml,') && src.includes("mask-size: 15px 15px"), "目录图标用蒙版画自己的立方体");
-must(/folder"\]:has\(svg\[data-icon\*="open"\]\)::before[\s\S]{0,400}mask-image/.test(src) && src.includes('[aria-expanded="true"]'), "展开态换成顶盖抬起的立方体，aria-expanded 也算展开");
-must(src.indexOf("stroke-width%3D'1.85'") !== -1, "立方体用 1.85 描边，缩到 15px 才不虚");
+must(src.includes('mask-image: url("data:image/svg+xml,') && src.includes("mask-size: 15px 15px"), "目录图标用蒙版画自己的粗边文件夹");
+must(/folder"\]:has\(svg\[data-icon\*="open"\]\)::before[\s\S]{0,400}mask-image/.test(src) && src.includes('[aria-expanded="true"]'), "展开态换成分离前板的粗边文件夹，aria-expanded 也算展开");
+must(src.indexOf("stroke-width%3D'2.5'") !== -1, "粗边文件夹用 2.5 描边，缩到 15px 才不虚");
 must(src.includes('body[data-cherry-skin][data-cherry-sb-closed]:not([data-cherry-bot]):not([data-cherry-sb-drawer]) [class*="sidebarCol"]'), "收起态侧栏不再画边框（抽屉浮层与 DS Bot 模式除外）");
 must(src.includes('body[data-cherry-skin][data-cherry-sb-closed]:not([data-cherry-bot]) div:has(> [data-rightbar-col])'), "收起态栅格首列收为 0（DS Bot 模式除外）");
 // 右侧栏页签：可关闭页签（打开文件/图片后的「标题 + ×」）必须保留宿主渐隐，否则长标题压住 × 关闭按钮

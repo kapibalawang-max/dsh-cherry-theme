@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>文件夹图标 第三轮五套</title>
+<style>
+  :root{
+    --page:#f4f4f5; --card:#ffffff; --line:rgba(20,20,25,.10);
+    --ink:#17171a; --ink-2:#5f5f68; --ink-3:#8a8a93;
+    --accent:#ee5a4d; --chrome:#f1f1f1; --icon:#6b6b73;
+    --chrome-d:#17171a; --icon-d:#a6a6ac; --accent-d:#ff5a4d;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--page); color:var(--ink);
+    font:400 13px/1.5 -apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; padding:30px 28px 34px;
+  }
+  .head{display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:20px}
+  .head h1{margin:0; font-size:19px; font-weight:600}
+  .head p{margin:6px 0 0; font-size:12.5px; color:var(--ink-3)}
+  .head .hint{font-size:12px; color:var(--ink-3); padding-bottom:3px}
+  .grid{display:grid; grid-template-columns:repeat(5,1fr); gap:14px; align-items:start}
+  .col{background:var(--card); border:.5px solid var(--line); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:10px}
+  .col__top{display:flex; align-items:baseline; gap:8px}
+  .col__no{font-size:11px; font-weight:600; color:var(--accent); letter-spacing:.6px}
+  .col__name{font-size:14px; font-weight:600}
+  .col__desc{margin:-4px 0 0; font-size:11.5px; color:var(--ink-3); min-height:30px}
+
+  /* 大图：浅色底 + 深色底，各放收起/展开两态 */
+  .big{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .big .cell{border-radius:10px; display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px 6px 8px; background:var(--chrome)}
+  .big .cell.dark{background:var(--chrome-d)}
+  .big .pair{display:flex; align-items:center; gap:12px; height:64px}
+  .big .pair i{display:flex; align-items:center; justify-content:center; width:64px; height:64px; font-style:normal; color:var(--ink)}
+  .big .cell.dark .pair i{color:#e6e6ea}
+  .big .cap{font-size:10.5px; color:var(--ink-3); letter-spacing:.2px}
+  .big .cell.dark .cap{color:#7d7d86}
+
+  /* 行内：16px 小尺寸的真实样子 */
+  .view{background:var(--chrome); border-radius:10px; padding:8px; display:flex; flex-direction:column; gap:1px}
+  .view--dark{background:var(--chrome-d)}
+  .row{display:flex; align-items:center; gap:7px; height:28px; padding:0 6px; border-radius:7px; font-size:13px; color:var(--ink)}
+  .view--dark .row{color:#e6e6ea}
+  .row.is-sub{height:24px; font-size:12.5px; color:var(--ink-2); padding-left:26px}
+  .view--dark .row.is-sub{color:#9d9da5}
+  .row .fi{flex:none; display:flex; align-items:center; justify-content:center; width:16px; height:16px}
+  .row .fi svg{width:16px; height:16px; display:block}
+  .row .nm{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .tagline{font-size:10.5px; color:var(--ink-3); display:flex; justify-content:space-between}
+</style>
+</head>
+<body>
+<div class="head">
+  <div>
+    <h1>文件夹图标 第三轮五套</h1>
+    <p>还是“文件夹”，但画法全部换过：粗线、叠层、斜切、折纸、双色阶实心。左边是大图看细节，下面是小尺寸在真实行里的样子。</p>
+  </div>
+  <div class="hint">挑一套，我替换到皮肤里</div>
+</div>
+<div class="grid" id="grid"></div>
+
+<script>
+/* 五套全新画法。kind: line=描边, fill=实心块 */
+const SETS = [
+  {
+    no:'01', name:'粗边圆角', kind:'line', sw:2.5, cap:'2.5 线',
+    desc:'比现在粗一倍的线条、更大的圆角，缩到 15 像素也不糊',
+    closed:'<path d="M4.4 18.6V7.2a2.8 2.8 0 0 1 2.8-2.8h3.4c.68 0 1.33.26 1.8.73l1.24 1.2c.48.46 1.12.72 1.8.72h3.16a2.8 2.8 0 0 1 2.8 2.8v8.75c0 1.44-1.16 2.6-2.6 2.6H7a2.6 2.6 0 0 1-2.6-2.6Z"/>',
+    open:'<path d="M4.4 17.4V7.2a2.8 2.8 0 0 1 2.8-2.8h3.4c.68 0 1.33.26 1.8.73l1.24 1.2c.48.46 1.12.72 1.8.72h2.9a2.8 2.8 0 0 1 2.8 2.8v1.4"/><path d="M4.6 17.3l1.75-4.35A2.9 2.9 0 0 1 9.06 11.2h11.5a2.3 2.3 0 0 1 2.2 2.95l-1.45 4.1a2.9 2.9 0 0 1-2.74 1.87H7.05a2.5 2.5 0 0 1-2.45-2.82Z"/>'
+  },
+  {
+    no:'02', name:'双联叠层', kind:'line', sw:1.9, cap:'双夹',
+    desc:'前后两个文件夹叠着，后一个只露一道上沿，像有一组项目',
+    closed:'<path d="M4.2 11.4V8.8a2.4 2.4 0 0 1 2.4-2.4h3c.6 0 1.16.24 1.57.67l.92.98c.4.43.97.67 1.56.67h3.4a2.4 2.4 0 0 1 2.4 2.4v.4"/><rect x="4.2" y="11.4" width="15.6" height="8.2" rx="2.8"/>',
+    open:'<path d="M6.8 8.6V7a2.4 2.4 0 0 1 2.4-2.4h2.8c.6 0 1.16.24 1.57.67l.9.96c.4.43.97.67 1.56.67h2.6a2.4 2.4 0 0 1 2.4 2.4v.6"/><rect x="3.8" y="12.6" width="16.4" height="8" rx="2.8"/>'
+  },
+  {
+    no:'03', name:'斜切梯形', kind:'line', sw:2.2, cap:'45° 切角', cap0:'butt',
+    desc:'顶部斜切一刀、四角全是直角，硬朗有斜度，和圆角那套一眼分得开',
+    closed:'<path d="M3.8 18.8V10.6L8.8 5.6h5l2.4 2.8h4v10.4Z"/>',
+    open:'<path d="M3.8 18.6V10.6L8.8 5.6h4.6l2.2 2.8h4.6v2.4"/><path d="M4.4 18.2 8.2 13.2h13.2L17.8 18.2Z"/>'
+  },
+  {
+    no:'04', name:'圆环目录', kind:'line', sw:2.2, cap:'圆环',
+    desc:'一个圆圈里放几行条目，展开多一行，圆形在一列方图标里最容易一眼找到',
+    closed:'<circle cx="12" cy="12" r="8.9"/><path d="M8.6 10.4h6.8"/><path d="M8.6 13.6h6.8"/>',
+    open:'<circle cx="12" cy="12" r="8.9"/><path d="M8.6 8.9h6.8"/><path d="M8.6 12h6.8"/><path d="M8.6 15.1h4.4"/>'
+  },
+  {
+    no:'05', name:'双色阶实心', kind:'fill', cap:'两层实心',
+    desc:'不要线条，靠深浅两层实心块分前后，最现代，也最清楚',
+    closed:'<path d="M3.8 18.8V7.6c0-1.25 1-2.25 2.25-2.25h3.3c.62 0 1.2.25 1.63.7l1.15 1.2c.42.45 1 .7 1.62.7h4.05c1.25 0 2.25 1 2.25 2.25v8.6Z" opacity=".46"/><path d="M3.8 12.6h16.4v6.2c0 1.35-1.1 2.45-2.45 2.45H6.25A2.45 2.45 0 0 1 3.8 18.8Z"/>',
+    open:'<path d="M5.6 11.6V6.6c0-1.25 1-2.25 2.25-2.25h3.3c.62 0 1.2.25 1.63.7l1.15 1.2c.42.45 1 .7 1.62.7h3.05c1.25 0 2.25 1 2.25 2.25v2.5Z" opacity=".46"/><path d="M3.6 13.2h16.8v5.4c0 1.35-1.1 2.45-2.45 2.45H6.05A2.45 2.45 0 0 1 3.6 18.6Z"/>'
+  }
+];
+
+function icon(set, state, size){
+  const inner = state === 'open' ? set.open : set.closed;
+  if (set.kind === 'fill'){
+    return '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="currentColor" stroke="none">'+inner+'</svg>';
+  }
+  const cap = set.cap0 || 'round';
+  return '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" stroke-width="'+set.sw+'" stroke-linecap="'+cap+'" stroke-linejoin="'+(set.cap0||'round')+'">'+inner+'</svg>';
+}
+
+function bigCells(set){
+  return '<div class="big">'
+    + '<div class="cell"><div class="pair"><i>'+icon(set,'closed',52)+'</i><i>'+icon(set,'open',52)+'</i></div><div class="cap">浅色 · 收起 / 展开</div></div>'
+    + '<div class="cell dark"><div class="pair"><i>'+icon(set,'closed',52)+'</i><i>'+icon(set,'open',52)+'</i></div><div class="cap">深色 · 收起 / 展开</div></div>'
+    + '</div>';
+}
+
+function view(set, dark){
+  const color = 'color:var(--accent)';
+  return '<div class="view'+(dark?' view--dark':'')+'">'
+    + '<div class="row"><span class="fi">'+icon(set,'closed',16)+'</span><span class="nm">原生皮肤</span></div>'
+    + '<div class="row"><span class="fi" style="'+color+'">'+icon(set,'open',16)+'</span><span class="nm">樱桃皮肤</span></div>'
+    + '<div class="row is-sub"><span class="nm">左边栏图标改版</span></div>'
+    + '<div class="row"><span class="fi">'+icon(set,'closed',16)+'</span><span class="nm">个人项目</span></div>'
+    + '</div>';
+}
+
+const grid = document.getElementById('grid');
+SETS.forEach(function(set){
+  const col = document.createElement('div');
+  col.className = 'col';
+  col.innerHTML =
+    '<div class="col__top"><span class="col__no">'+set.no+'</span><span class="col__name">'+set.name+'</span></div>'
+    + '<p class="col__desc">'+set.desc+'</p>'
+    + bigCells(set)
+    + view(set, false) + view(set, true)
+    + '<div class="tagline"><span>'+set.cap+'</span><span>下行 16 像素实测</span></div>';
+  grid.appendChild(col);
+});
+</script>
+</body>
+</html>
