@@ -828,7 +828,7 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"]:hover [class*
 body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"]:focus-within [class*="folder"] {
   display: flex !important;
 }
-/* 目录图标：立方体一套。收起是完整方块盒子，展开顶盖抬起分开；
+/* 目录图标：粗边圆角一套。2.5 的线比宿主粗一倍，缩到 15 像素也不虚；
    走 mask，颜色自动跟随 currentColor（悬停/展开时宿主给的强调色） */
 body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="folder"] > svg {
   display: none !important;
@@ -839,8 +839,8 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="fold
   width: 15px !important;
   height: 15px !important;
   background-color: currentColor !important;
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.85'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M12%203.4%2020.4%208.2v7.7L12%2020.6%203.6%2015.9V8.2Z'%2F%3E%3Cpath%20d%3D'M3.6%208.2%2012%2012.9l8.4-4.7'%2F%3E%3Cpath%20d%3D'M12%2012.9v7.7'%2F%3E%3C%2Fsvg%3E") !important;
-  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.85'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M12%203.4%2020.4%208.2v7.7L12%2020.6%203.6%2015.9V8.2Z'%2F%3E%3Cpath%20d%3D'M3.6%208.2%2012%2012.9l8.4-4.7'%2F%3E%3Cpath%20d%3D'M12%2012.9v7.7'%2F%3E%3C%2Fsvg%3E") !important;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'2.5'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M4.6%2018.6V7.6a2.9%202.9%200%200%201%202.9-2.9h3.3c.7%200%201.37.27%201.86.75l1.2%201.17c.48.47%201.14.73%201.83.73h3.1a2.9%202.9%200%200%201%202.9%202.9v8.35c0%201.5-1.2%202.7-2.7%202.7H7.3a2.7%202.7%200%200%201-2.7-2.7Z'%2F%3E%3C%2Fsvg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'2.5'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M4.6%2018.6V7.6a2.9%202.9%200%200%201%202.9-2.9h3.3c.7%200%201.37.27%201.86.75l1.2%201.17c.48.47%201.14.73%201.83.73h3.1a2.9%202.9%200%200%201%202.9%202.9v8.35c0%201.5-1.2%202.7-2.7%202.7H7.3a2.7%202.7%200%200%201-2.7-2.7Z'%2F%3E%3C%2Fsvg%3E") !important;
   -webkit-mask-size: 15px 15px !important;
   mask-size: 15px 15px !important;
   -webkit-mask-repeat: no-repeat !important;
@@ -853,8 +853,8 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="fold
 body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"][aria-expanded="true"] [class*="folder"]::before,
 body[data-cherry-skin] [class*="sidebarCol"] [role="treeitem"][aria-expanded="true"] [class*="folder"]::before,
 body[data-cherry-skin] [class*="sidebarCol"] [class*="folderActive"]::before {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.85'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M12%202.4%2020.4%207.2%2012%2012%203.6%207.2Z'%2F%3E%3Cpath%20d%3D'M3.6%209.6v6.3L12%2020.6l8.4-4.7V9.6'%2F%3E%3C%2Fsvg%3E") !important;
-  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.85'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M12%202.4%2020.4%207.2%2012%2012%203.6%207.2Z'%2F%3E%3Cpath%20d%3D'M3.6%209.6v6.3L12%2020.6l8.4-4.7V9.6'%2F%3E%3C%2Fsvg%3E") !important;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'2.5'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M4.6%2017.2V7.6a2.9%202.9%200%200%201%202.9-2.9h3.3c.7%200%201.37.27%201.86.75l1.2%201.17c.48.47%201.14.73%201.83.73h2.6a2.9%202.9%200%200%201%202.9%202.9v1.5'%2F%3E%3Cpath%20d%3D'M4.8%2017.4l1.9-4.4a3%203%200%200%201%202.77-1.87h11.1a2.35%202.35%200%200%201%202.24%203.03l-1.5%204.1a3%203%200%200%201-2.82%201.94H7.3a2.6%202.6%200%200%201-2.5-2.8Z'%2F%3E%3C%2Fsvg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'2.5'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M4.6%2017.2V7.6a2.9%202.9%200%200%201%202.9-2.9h3.3c.7%200%201.37.27%201.86.75l1.2%201.17c.48.47%201.14.73%201.83.73h2.6a2.9%202.9%200%200%201%202.9%202.9v1.5'%2F%3E%3Cpath%20d%3D'M4.8%2017.4l1.9-4.4a3%203%200%200%201%202.77-1.87h11.1a2.35%202.35%200%200%201%202.24%203.03l-1.5%204.1a3%203%200%200%201-2.82%201.94H7.3a2.6%202.6%200%200%201-2.5-2.8Z'%2F%3E%3C%2Fsvg%3E") !important;
 }
 body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="rowActions"] {
   gap: 2px !important;
