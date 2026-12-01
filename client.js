@@ -698,9 +698,8 @@ body[data-cherry-skin][data-ds-dark-theme] .cherry-rail-menu {
 }
 body[data-cherry-skin][data-ds-dark-theme] .cherry-rail-tip { background: rgba(60, 60, 64, 0.96); }
 
-/* 头像已搬到图标栏底部，隐藏侧栏底部重复的账户行（含 settingsArea 里的账户头像）。
-   注意不能用 display:none：账户菜单的锚点在这块里面，盒子一塌，弹层就跑到左上角。
-   保留几何、只让它看不见也点不到。 */
+/* 侧栏底部的插件动作条：跟着账户行一起隐形。这里没有插件在用，藏了看不出影响；
+   真要有插件往 sidebar.footer.action 放按钮，会连按钮一起看不见——属于已知取舍。 */
 body[data-cherry-skin] [class*="sidebarCol"] [class*="footerActions"] {
   position: absolute; right: 6px; bottom: 6px; width: auto; height: auto;
   visibility: hidden !important; pointer-events: none !important;
@@ -708,6 +707,9 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="footerActions"] {
 body[data-cherry-skin] [class*="sidebarCol"] [class*="footerActions"] > * {
   visibility: hidden !important; pointer-events: none !important;
 }
+/* 头像已搬到图标栏底部，隐藏侧栏底部重复的账户行（含 settingsArea 里的账户头像）。
+   注意不能用 display:none：账户菜单的锚点在这块里面，盒子一塌，弹层就跑到左上角。
+   保留几何、只让它看不见也点不到。 */
 body[data-cherry-skin] [class*="sidebarCol"] [class*="anchor"]:has([class*="avatar"]) {
   /* 同样保留盒子：这层可能就是账户菜单的锚点（anchor-name 挂在它身上），
      display:none 会让弹层贴到窗口左上角。 */
@@ -762,10 +764,35 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="scrollArea"] {
   grid-template-rows: 2px max-content 2px max-content !important;
 }
 
-/* 去掉工作区标题行右侧的搜索图标 */
-body[data-cherry-skin] [data-sidebar-workspace-header] [class*="searchSlot"],
-body[data-cherry-skin] [data-sidebar-workspace-header] [class*="searchButton"] {
-  display: none !important;
+/* 工作区标题行右侧的搜索：入口必须留着。
+   宿主这行没有别的搜索入口，宽栏下只靠这颗按钮（窄栏那套 36px 控件是另一条分支），
+   藏了它鼠标用户就只剩快捷键。这里只把尺寸和色收进皮肤的圆角小按钮，不再隐藏。 */
+body[data-cherry-skin] [data-sidebar-workspace-header] [class*="searchSlot"] {
+  display: flex !important;
+  align-items: center !important;
+  /* 这一格宿主只给了 flex:1 + max-width:28px + min-width:0，标题一占满它就被压成
+     1px 宽——按钮还在、AX 里能量到 1×26、屏幕上就是一个点。必须把宽度锁死、不参与收缩。 */
+  flex: 0 0 28px !important;
+  min-width: 28px !important;
+  max-width: 28px !important;
+}
+body[data-cherry-skin] [data-sidebar-workspace-header] [class*="searchSlot"]:not([class*="Expanded"]) [class*="searchButton"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  /* 宽度必须连 flex 基准一起定死：只写 width 时它作为 flex 子项会被压到 1px，
+     按钮还在、点不到也看不见。 */
+  flex: 0 0 26px !important;
+  min-width: 26px !important;
+  width: 26px !important;
+  height: 26px !important;
+  padding: 0 !important;
+  border-radius: 7px !important;
+  color: var(--cherry-icon) !important;
+}
+body[data-cherry-skin] [data-sidebar-workspace-header] [class*="searchSlot"]:not([class*="Expanded"]) [class*="searchButton"]:hover {
+  background: var(--dsw-alias-interactive-bg-hover) !important;
+  color: var(--cherry-accent) !important;
 }
 
 /* ================= 3.1 工作区列表：文件树（缩进 + 折线 + 组间距） ================= */
@@ -961,7 +988,21 @@ body[data-cherry-skin] [class*="crumbCurrent"] {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 62vw;
+  /* 不能再写死视口比例：桌面宽屏下这一簇被压成内容宽，标题只拿到两百来像素就
+     被 overflow 硬切（省略号根本没机会出现），右边一大片空白。改成吃满容器宽度，
+     由 flex 决定能伸多长，超出才交给省略号。 */
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+/* 宿主 .titleCluster 的 flex:1 单独不够：外层 grid 列按内容宽算，整簇被挤成内容宽。
+   这一簇和它的面包屑容器都要显式撑开，标题才拿得到整条剩余宽度。 */
+body[data-cherry-skin] [class*="titleCluster"] {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+body[data-cherry-skin] [class*="titleCluster"] [class*="crumbs"] {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
 }
 body[data-cherry-skin] [class*="titleCluster"]::before {
   content: var(--cherry-role-icon, "🍑");
@@ -1127,6 +1168,33 @@ body[data-cherry-skin] [data-composer-card] {
   box-shadow: 0 1px 2px rgba(16, 20, 28, 0.05), 0 6px 16px rgba(16, 20, 28, 0.08) !important;
   transition: box-shadow 160ms ease-out, border-color 160ms ease-out !important;
 }
+
+/* 底部状态读数：宿主给每一项的标签加了 overflow:hidden + 省略号，空间一紧就把数字
+   吃掉，只剩「缓存命中 …」这种读不懂的残句。读数本身不能被截，把这部分改成不收缩，
+   窄屏先牺牲图标和内边距，数字留全。 */
+body[data-cherry-skin] [data-composer-dock] [class*="label"] {
+  overflow: visible !important;
+  text-overflow: clip !important;
+  min-width: max-content !important;
+}
+body[data-cherry-skin] [data-composer-dock] [class*="pill"] {
+  flex: none !important;
+}
+@media (max-width: 720px) {
+  body[data-cherry-skin] [data-composer-dock] [class*="pill"] svg { display: none !important; }
+  body[data-cherry-skin] [data-composer-dock] [class*="pill"] { padding: 0 2px !important; gap: 0 !important; }
+  body[data-cherry-skin] [data-composer-dock] [class*="sep"] { margin: 0 4px !important; }
+  /* 权限级别属于点错要出事的状态，不能只剩一个没有文字的图形。
+     窄屏保留文字，压到 11px 并限宽，宁可挤掉模型名也不让档位消失。 */
+  body[data-cherry-skin] [data-composer-card] [class*="triggerIcon"] ~ [class*="triggerLabel"] {
+    display: inline !important;
+    font-size: 11px !important;
+    max-width: 4.6em !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+}
 body[data-cherry-skin] [data-composer-card]:focus-within {
   border-color: color-mix(in srgb, var(--cherry-icon) 72%, transparent) !important;
   box-shadow: 0 1px 2px rgba(16, 20, 28, 0.05), 0 6px 16px rgba(16, 20, 28, 0.08) !important;
@@ -1215,9 +1283,12 @@ body[data-cherry-skin] .cherry-act:hover {
 }
 body[data-cherry-skin] .cherry-act svg { width: 16px; height: 16px; }
 body[data-cherry-skin] .cherry-act.is-on { color: var(--cherry-accent); }
-/* 只隐藏已经被皮肤接管的「复制 / 分支」两颗，宿主和别的插件追加的动作保持可见 */
-body[data-cherry-skin] [class*="actions"][data-clock] > button[class*="_action"]:has(svg[data-icon*="copy"]),
-body[data-cherry-skin] [class*="actions"][data-clock] > button[class*="_action"]:has(svg[data-icon*="branch"]) { display: none !important; }
+/* 只隐藏已经被皮肤接管的「复制 / 分支」两颗，宿主和别的插件追加的动作保持可见。
+   关键条件 sw=on：皮肤自绘的那两颗只在「消息操作按钮」开关打开时才画，开关关着的时候
+   这两条如果照样生效，就等于把宿主原生的复制与分支藏了、自绘的又不画——整排只剩别的
+   插件插进来的「朗读」，看上去就是「分支按钮消失了」。开关关掉时必须把原生还给宿主。 */
+body[data-cherry-skin][data-cherry-actions="on"] [class*="actions"][data-clock] > button[class*="_action"]:has(svg[data-icon*="copy"]),
+body[data-cherry-skin][data-cherry-actions="on"] [class*="actions"][data-clock] > button[class*="_action"]:has(svg[data-icon*="branch"]) { display: none !important; }
 
 /* ================= 7e. 侧栏置顶区（工作区上方） ================= */
 .cherry-pins { display: flex; flex-direction: column; padding: 2px 0 4px; }
@@ -3249,7 +3320,10 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       const rows = document.querySelectorAll('[class*="actions"][data-clock]');
       for (let i = 0; i < rows.length; i++) {
         const row = rows[i];
-        if (row.getAttribute("data-cherry-act") === "1") continue;
+        // 幂等判据必须看「按钮还在不在」，不能只看一次性标记：宿主会复用同一个行元素，
+        // 重渲染时把 children 整个换掉。只认标记的话，皮肤补的按钮被 React 清掉后再也补不回来，
+        // 而行里的原生复制/分支已被下面的 CSS 藏掉，整排就只剩别的插件插进来的那颗。
+        if (row.querySelector(".cherry-act")) { row.setAttribute("data-cherry-act", "1"); continue; }
         row.setAttribute("data-cherry-act", "1");
         const txt = rowText(row);
         const mk = function (title, svg, handler) {
@@ -3258,8 +3332,9 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
           b.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); handler(b); });
           return b;
         };
-        const natives = row.querySelectorAll('button[class*="_action"]');
-        const nativeBranch = natives.length >= 2 ? natives[1] : null;
+        // 原生「分支」按图标认，不按位置猜：宿主把其它插件的动作插在复制与分支之间，
+        // 第 2 颗不一定是分支；宿主在某些状态下干脆不给分支，那就跟着不给。
+        const nativeBranch = row.querySelector('button[class*="_action"]:has(svg[data-icon*="branch"])');
         const copyB = mk(tx("copy"), COPY_SVG, function (b) { copyTextToClipboard(txt, b); });
         const spkB = mk(tx("speak"), SPK_SVG, function (b) { speakText(txt, b); });
         row.appendChild(copyB);
