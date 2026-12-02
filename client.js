@@ -1180,6 +1180,16 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:hover [class*
 body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:focus-within [class*="rowResting"] {
   display: flex !important;
 }
+/* 会话行时间戳：默认压得很淡，悬停/选中时提亮，行内文字始终是主角 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] [class*="time"] {
+  /* 默认压淡但别压到看不清：0.78 下对比约 3.5:1，悬停/选中到 1 */
+  opacity: 0.78;
+  transition: opacity var(--cherry-dur-fast) var(--cherry-ease-out);
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:hover [class*="time"],
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"][aria-selected="true"] [class*="time"] {
+  opacity: 1;
+}
 /* 会话行 / 工作区行：悬停浮起一片玻璃（半透明、透出岛面色，不贴成实心块） */
 body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"],
 body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] {
@@ -1193,11 +1203,23 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"]:hover {
 body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:active {
   transform: scale(0.985);
 }
-/* 当前会话：玻璃底 + 内高光（半透明，透出岛面色），不加粗 */
+/* 当前会话：玻璃底 + 内高光 + 左侧强调色细条（半透明，透出岛面色），不加粗。
+   细条用 ::after 画在行左缘，比整块色块轻，扫读时一眼能定位「现在在哪」。 */
 body[data-cherry-skin] [class*="sidebarCol"] [role="treeitem"][aria-selected="true"] {
   background: var(--cherry-glass-strong) !important;
-  /* 选中只用玻璃底 + 内高光，不加投影：和置顶行同一口径，避免像浮起的小卡片 */
   box-shadow: var(--cherry-glass-sheen) !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2.5px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--cherry-accent);
+  pointer-events: none;
 }
 
 /* ================= 4. 对话标题：头像 + 名字 ================= */
@@ -1604,8 +1626,23 @@ body[data-cherry-skin][data-cherry-actions="on"] [class*="actions"][data-clock] 
   border-radius: var(--cherry-radius-xs); color: var(--dsw-alias-label-secondary);
   user-select: none;
 }
-.cherry-pins__title { font-size: var(--cherry-fs-caption); line-height: 20px; font-weight: 600; letter-spacing: 0.02em; color: var(--dsw-alias-label-secondary); }
-.cherry-pins__count { font-size: var(--cherry-fs-caption); line-height: 16px; color: var(--dsw-alias-label-secondary); }
+.cherry-pins__title { font-size: var(--cherry-fs-caption); line-height: 20px; font-weight: 600; letter-spacing: 0.02em; color: var(--dsw-alias-label-secondary); display: inline-flex; align-items: center; gap: 5px; }
+/* 置顶区标题前加一枚强调色小点，和工作区的纯文字标题区分开，扫读时两块区域一眼分开 */
+.cherry-pins__title::before {
+  content: "";
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--cherry-accent);
+  flex: 0 0 auto;
+}
+.cherry-pins__count {
+  font-size: var(--cherry-fs-badge); line-height: 1;
+  min-width: 16px; height: 16px; padding: 0 5px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cherry-icon) 14%, transparent);
+  color: var(--dsw-alias-label-secondary);
+}
+.cherry-pins__count:empty { display: none; }
 /* flex 排布：相邻两行的上下外边距不合并，4+4 才是真正的「上下各留 4」 */
 .cherry-pins__list { display: flex; flex-direction: column; gap: 0; padding: 1px 0 0; }
 .cherry-pin {
