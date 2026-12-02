@@ -150,9 +150,9 @@ body[data-cherry-skin] {
      玻璃 = 半透明底（够透，能看见后面的光）+ 强磨砂 + 饱和度提升 + 内高光 + 外柔影。
      三层高光：顶边一道亮线、左上角一团柔光、底边一道内阴影，做出「有厚度的玻璃」。 */
   /* 浅色底上玻璃最容易「看不见」：白玻璃压浅底 = 没有对比。
-     所以浅色这档：底更透（彩色光透上来）、加一圈冷色描边立住轮廓、投影压深。 */
-  --cherry-glass: color-mix(in srgb, #ffffff 34%, transparent);
-  --cherry-glass-strong: color-mix(in srgb, #ffffff 58%, transparent);
+     窗口透明后背后是桌面，玻璃要够透才能看见桌面被磨砂；靠冷色描边立住轮廓、投影压深。 */
+  --cherry-glass: color-mix(in srgb, #ffffff 22%, transparent);
+  --cherry-glass-strong: color-mix(in srgb, #ffffff 42%, transparent);
   --cherry-glass-edge: rgba(255, 255, 255, 0.95);
   --cherry-glass-rim: rgba(120, 132, 158, 0.30);
   --cherry-glass-shadow: rgba(20, 20, 25, 0.22);
@@ -186,9 +186,9 @@ body[data-cherry-skin][data-ds-dark-theme] {
   --cherry-tree-line: rgba(255, 255, 255, 0.16);
   --cherry-row-active: rgba(255, 255, 255, 0.13);
   --cherry-composer-fill: #26262a;
-  /* 液态玻璃（深色）：更暗的半透明底 + 冷白顶边高光 */
-  --cherry-glass: color-mix(in srgb, #1b1b1f 46%, transparent);
-  --cherry-glass-strong: color-mix(in srgb, #1b1b1f 66%, transparent);
+  /* 液态玻璃（深色）：更暗的半透明底 + 冷白顶边高光；同样要够透，能看见桌面 */
+  --cherry-glass: color-mix(in srgb, #1b1b1f 30%, transparent);
+  --cherry-glass-strong: color-mix(in srgb, #1b1b1f 52%, transparent);
   --cherry-glass-edge: rgba(255, 255, 255, 0.30);
   --cherry-glass-rim: rgba(255, 255, 255, 0.14);
   --cherry-glass-shadow: rgba(0, 0, 0, 0.62);
@@ -243,7 +243,8 @@ body[data-cherry-skin]:not([data-cherry-bot]) div:has(> [data-rightbar-col]) {
   padding: calc(var(--cherry-tab-h) + var(--cherry-gap)) var(--cherry-gap) var(--cherry-gap) calc(var(--cherry-gap) * 2 + var(--cherry-rail)) !important;
   /* 列间不留 gap：缝隙改由列内 padding 造，左右两侧和中间那道缝才能一样宽 */
   gap: 0 !important;
-  background: var(--cherry-shell) !important;
+  /* 外框透明：缝隙里透出的就是 macOS 桌面（窗口本身是原生 vibrancy） */
+  background: transparent !important;
   overflow: hidden !important;
   grid-template-columns: var(--cherry-sidebar-w, 280px) minmax(0px, 1fr) 0px !important;
 }
@@ -254,23 +255,19 @@ body[data-cherry-skin] { position: relative; }
 body[data-cherry-skin]::before {
   content: "";
   position: fixed;
-  /* 光只铺在外壳上：左图标栏 + 顶栏这一圈，正文面板是实色盖在上面，
-     光跑到正文里会让白底泛色、过渡发脏 */
+  /* 窗口透明后，背后就是 macOS 桌面，不需要再用彩色光假装背景；
+     只留一层极淡的暖色，让玻璃有轻微色偏，不挡桌面 */
   inset: 0;
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(44% 42% at 2% 0%, color-mix(in srgb, var(--cherry-accent) 72%, transparent), transparent 68%),
-    radial-gradient(50% 48% at 98% 4%, color-mix(in srgb, #4f8cff 66%, transparent), transparent 70%),
-    radial-gradient(58% 56% at 46% 106%, color-mix(in srgb, #7a5cff 56%, transparent), transparent 68%),
-    radial-gradient(36% 32% at 78% 88%, color-mix(in srgb, #ffb347 40%, transparent), transparent 70%);
+    radial-gradient(60% 50% at 8% 0%, color-mix(in srgb, var(--cherry-accent) 14%, transparent), transparent 70%),
+    radial-gradient(60% 50% at 92% 100%, color-mix(in srgb, #4f8cff 12%, transparent), transparent 70%);
 }
 body[data-cherry-skin][data-ds-dark-theme]::before {
   background:
-    radial-gradient(42% 40% at 2% 0%, color-mix(in srgb, var(--cherry-accent) 52%, transparent), transparent 68%),
-    radial-gradient(48% 46% at 98% 4%, color-mix(in srgb, #4f8cff 48%, transparent), transparent 70%),
-    radial-gradient(56% 54% at 46% 106%, color-mix(in srgb, #7a5cff 42%, transparent), transparent 68%),
-    radial-gradient(34% 30% at 78% 88%, color-mix(in srgb, #ffb347 24%, transparent), transparent 70%);
+    radial-gradient(60% 50% at 8% 0%, color-mix(in srgb, var(--cherry-accent) 16%, transparent), transparent 70%),
+    radial-gradient(60% 50% at 92% 100%, color-mix(in srgb, #4f8cff 14%, transparent), transparent 70%);
 }
 /* 折叠/展开瞬态过渡：仅由用户点折叠按钮触发（窗口缩放/自动收起不加类，保持实时跟手） */
 body[data-cherry-skin][data-cherry-anim]:not([data-cherry-bot]) div:has(> [data-rightbar-col]) {
