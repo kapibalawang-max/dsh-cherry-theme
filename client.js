@@ -216,10 +216,11 @@ body[data-cherry-skin][data-ds-dark-theme] {
 /* ================= 1. 外框：留出左侧图标栏，底色用 chrome ================= */
 body[data-cherry-skin]:not([data-cherry-bot]) div:has(> [data-rightbar-col]) {
   box-sizing: border-box !important;
-  /* 顶部条贴窗口上沿，内容从它下面 + 一道缝开始；左侧让出图标栏宽度 + 两侧缝 + 与面板之间那道 */
-  padding: calc(var(--cherry-tab-h) + var(--cherry-gap)) var(--cherry-gap) var(--cherry-gap) calc(var(--cherry-rail) + var(--cherry-gap) * 3) !important;
-  /* 浮岛之间的缝隙：外壳本身铺一层柔和渐变，两块玻璃浮在上面才看得出「浮起来」 */
-  gap: var(--cherry-gap) !important;
+  /* 顶部条贴窗口上沿，内容从它下面 + 一道缝开始；
+     左侧让出「左边距一道缝 + 图标栏宽度 + 图标栏与列表之间一道缝」，和顶部那道缝等宽 */
+  padding: calc(var(--cherry-tab-h) + var(--cherry-gap)) var(--cherry-gap) var(--cherry-gap) calc(var(--cherry-gap) * 2 + var(--cherry-rail)) !important;
+  /* 列间不留 gap：缝隙改由列内 padding 造，左右两侧和中间那道缝才能一样宽 */
+  gap: 0 !important;
   background: var(--cherry-shell) !important;
   overflow: hidden !important;
   grid-template-columns: var(--cherry-sidebar-w, 280px) minmax(0px, 1fr) 0px !important;
@@ -441,7 +442,8 @@ body[data-cherry-skin]:not([data-cherry-bot]) [data-side="rightbar"] { margin-le
 
 /* ================= 2. 两块内容面板：列表 + 对话，平铺、细分割线 ================= */
 body[data-cherry-skin]:not([data-cherry-bot]) [class*="sidebarCol"] {
-  margin: 0 !important;
+  /* 右边留一道缝，与对话区隔开；缝宽和外壳其它缝一致 */
+  margin: 0 var(--cherry-gap) 0 0 !important;
   /* 液态玻璃：列表面板是外壳的一部分，半透明 + 磨砂，让底光透上来 */
   background: var(--cherry-glass) !important;
   background-image: none !important;
@@ -3597,6 +3599,15 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       for (let i = 0; i < dones.length; i++) dones[i].removeAttribute("data-cherry-done");
     }
 
+    // 读外壳缝隙宽度（--cherry-gap），用于把列表面板的实测宽度换算回栅格列宽
+    function SIDEBAR_GAP_PX() {
+      try {
+        const v = getComputedStyle(document.body).getPropertyValue("--cherry-gap").trim();
+        const n = parseFloat(v);
+        if (!isNaN(n)) return n;
+      } catch (e) { /* ignore */ }
+      return 10;
+    }
     function sidebarWidthPx() {
       const v = getComputedStyle(document.body).getPropertyValue("--cherry-sidebar-w").trim();
       if (v && v.slice(-2) === "px") { const n = parseFloat(v); if (!isNaN(n)) return n; }
@@ -3816,7 +3827,8 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       el.addEventListener("pointerdown", function (e) {
         e.preventDefault();
         const sc = document.querySelector('[class*="sidebarCol"]');
-        const startW = sc ? sc.getBoundingClientRect().width : sidebarWidthPx();
+        // 列表面板右侧留了 gap 的 margin，实测宽度比栅格列窄 gap，补回来才是真实列宽
+        const startW = sc ? sc.getBoundingClientRect().width + SIDEBAR_GAP_PX() : sidebarWidthPx();
         try { el.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
         beginPointerDrag(el, e, function (ev, startX) {
           let w = startW + (ev.clientX - startX);
