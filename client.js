@@ -157,6 +157,8 @@ body[data-cherry-skin] {
   --cherry-glass-rim: rgba(120, 132, 158, 0.30);
   --cherry-glass-shadow: rgba(20, 20, 25, 0.22);
   --cherry-glass-blur: 34px;
+  /* 小控件（页签、选项、输入框、头像）用更小的模糊半径：视觉几乎一样，GPU 便宜很多 */
+  --cherry-glass-blur-sm: 14px;
   --cherry-glass-sat: 200%;
   /* 玻璃内高光：顶边亮线 + 左上柔光 + 底边内阴影，外面再套一圈冷色描边 */
   --cherry-glass-sheen:
@@ -407,7 +409,7 @@ body[data-cherry-skin][data-cherry-sb-closed][data-cherry-rb-open]:not([data-che
   flex: 0 1 auto;
 }
 .cherry-viewtab:hover { background: color-mix(in srgb, var(--cherry-icon) 12%, transparent); color: var(--dsw-alias-label-primary); }
-.cherry-viewtab.is-active { background: var(--cherry-glass-strong); -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(20px); backdrop-filter: saturate(var(--cherry-glass-sat)) blur(20px); box-shadow: var(--cherry-glass-sheen), 0 1px 3px var(--cherry-glass-shadow); color: var(--dsw-alias-label-primary); font-weight: 600; }
+.cherry-viewtab.is-active { background: var(--cherry-glass-strong); -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm)); backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm)); box-shadow: var(--cherry-glass-sheen), 0 1px 3px var(--cherry-glass-shadow); color: var(--dsw-alias-label-primary); font-weight: 600; }
 .cherry-viewtab.is-active::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--cherry-accent); margin-right: 6px; flex: 0 0 auto; }
 .cherry-badge { margin-left: 5px; min-width: 16px; height: 16px; padding: 0 5px; border-radius: 8px; background: var(--cherry-accent); color: #fff; font-size: 10px; line-height: 16px; font-weight: 700; text-align: center; flex: 0 0 auto; }
 .cherry-viewtablist { display: flex; align-items: center; gap: 2px; min-width: 0; }
@@ -498,12 +500,13 @@ body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel]:not([data-
   overflow: hidden !important;
   transform: translateX(calc(100% + var(--cherry-gap)));
   transition: transform 260ms cubic-bezier(0.4, 0, 0.2, 1);
-  will-change: transform;
   pointer-events: none;
 }
 body[data-cherry-skin][data-cherry-rb-open] [data-rightbar-col] [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) {
   transform: translateX(0);
   pointer-events: auto;
+  /* 只在展开时提升为合成层（滑入动画用），收起后不再常驻占一层 */
+  will-change: transform;
 }
 @media (prefers-reduced-motion: reduce) {
   body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) {
@@ -573,9 +576,11 @@ body[data-cherry-skin] [data-dockkit-host="dock"] {
   outline: 2px solid var(--cherry-accent);
   outline-offset: -2px;
 }
-/* 右侧栏抽屉展开时，把中间内容整体左让出抽屉宽度，避免输入框/发送键被抽屉盖住（随抽屉滑入同步过渡） */
+/* 右侧栏抽屉展开时，把中间内容整体左让出抽屉宽度，避免输入框/发送键被抽屉盖住。
+   不做 padding 过渡：padding 变化每帧触发整块会话区重排，代价高；抽屉本身有 transform 滑入，
+   内容同步让位视觉上几乎无差。 */
 body[data-cherry-skin] [class*="centerCol"] {
-  transition: padding-right 260ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition: none;
 }
 body[data-cherry-skin][data-cherry-rb-open] [class*="centerCol"] {
   padding-right: var(--cherry-rb-pad, 0px) !important;
@@ -649,8 +654,8 @@ body[data-cherry-skin] [data-chat-running] [class*="runningContent"]::before {
   border: 0.5px solid var(--dsw-alias-border-l2, rgba(0,0,0,0.12));
   border-radius: 9px;
   background: var(--cherry-glass-strong);
-  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(20px);
-  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(20px);
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm));
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm));
   box-shadow: var(--cherry-glass-sheen);
   color: inherit;
   font-size: 13px;
@@ -694,8 +699,8 @@ body[data-cherry-skin] [data-chat-running] [class*="runningContent"]::before {
   flex: 0 0 auto; height: 28px; padding: 0 10px; border-radius: 9px; cursor: pointer;
   border: 0.5px solid var(--dsw-alias-border-l2, rgba(0,0,0,0.12));
   background: var(--cherry-glass-strong); color: inherit; font-size: 12px;
-  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(20px);
-  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(20px);
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm));
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm));
   box-shadow: var(--cherry-glass-sheen);
   transition: transform 140ms ease-out, box-shadow 140ms ease-out;
 }
@@ -793,8 +798,8 @@ body[data-cherry-skin] [class*="pageBar"]::before {
   border-radius: 9999px !important; overflow: hidden; border: 0; padding: 0;
   display: grid; place-items: center; cursor: pointer;
   background: var(--cherry-glass-strong);
-  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(20px);
-  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(20px);
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm));
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm));
   box-shadow: var(--cherry-glass-sheen), 0 2px 8px -3px var(--cherry-glass-shadow);
   color: var(--dsw-alias-label-primary); font-size: 13px; font-weight: 600;
   transition: transform 140ms ease-out, box-shadow 140ms ease-out;
@@ -1182,8 +1187,8 @@ body[data-cherry-skin] header[data-window-drag] [class*="headerActions"] [class*
   padding: 0 8px 0 5px !important;
   border-radius: 999px !important;
   background: var(--cherry-glass-strong) !important;
-  -webkit-backdrop-filter: saturate(180%) blur(20px) !important;
-  backdrop-filter: saturate(180%) blur(20px) !important;
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm)) !important;
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm)) !important;
   box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge) !important;
   color: var(--cherry-icon) !important;
   font-size: 12px !important;
@@ -1537,7 +1542,7 @@ body[data-cherry-skin] [role="treeitem"][aria-expanded="true"] [class*="folder"]
 .cherry-set__label { font-size: 13px; color: var(--dsw-alias-label-primary, #111); }
 .cherry-set__seg { display: inline-flex; gap: 2px; background: color-mix(in srgb, var(--cherry-icon) 10%, transparent); border-radius: 10px; padding: 2px; box-shadow: inset 0 1px 2px rgba(20,20,25,0.10); }
 .cherry-set__opt { font-size: 12px; line-height: 24px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--dsw-alias-label-secondary, #666); cursor: pointer; transition: background-color 160ms ease-out, color 160ms ease-out, box-shadow 160ms ease-out; }
-.cherry-set__opt.is-on { background: var(--cherry-glass-strong); color: var(--dsw-alias-label-primary, #111); -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(20px); backdrop-filter: saturate(var(--cherry-glass-sat)) blur(20px); box-shadow: var(--cherry-glass-sheen), 0 1px 3px rgba(0,0,0,0.12); }
+.cherry-set__opt.is-on { background: var(--cherry-glass-strong); color: var(--dsw-alias-label-primary, #111); -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm)); backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm)); box-shadow: var(--cherry-glass-sheen), 0 1px 3px rgba(0,0,0,0.12); }
 .cherry-set__switch { position: relative; width: 40px; height: 22px; border-radius: 11px; border: 0; background: color-mix(in srgb, var(--cherry-icon) 24%, transparent); cursor: pointer; transition: background-color 200ms ease-out; padding: 0; flex: 0 0 auto; box-shadow: inset 0 1px 2px rgba(20,20,25,0.14); }
 .cherry-set__switch.is-on { background: var(--cherry-accent, #ee5a4d); }
 .cherry-set__knob { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(20,20,25,0.28), inset 0 0.5px 0 rgba(255,255,255,0.9); transition: transform 200ms cubic-bezier(.34,1.4,.64,1); }
@@ -1635,8 +1640,8 @@ body[data-cherry-skin][data-cherry-bot] .bt-leftcol {
   top: var(--cherry-tab-h) !important;
   bottom: var(--cherry-gap) !important;
   background: var(--cherry-glass) !important;
-  -webkit-backdrop-filter: saturate(180%) blur(30px) !important;
-  backdrop-filter: saturate(180%) blur(30px) !important;
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
   border-right: 0.5px solid var(--cherry-divider) !important;
   border-radius: var(--cherry-radius) 0 0 var(--cherry-radius) !important;
   overflow: hidden !important;
@@ -1930,6 +1935,9 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       if (__tickTimer || typeof window === "undefined") return;
       __tickTimer = setInterval(function () {
         __tickCount++;
+        // 窗口在后台 / 最小化时整轮跳过：这些 tick 全是「对齐宿主 DOM」的活，
+        // 看不见的时候做没有意义，白烧 CPU 和电量。
+        if (typeof document !== "undefined" && document.hidden) return;
         for (let i = 0; i < __tickTasks.length; i++) {
           const task = __tickTasks[i];
           if (__tickCount % task.every === 0) { try { task.fn(); } catch (e) { /* ignore */ } }
@@ -2090,8 +2098,8 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
     function glassStyle(extra) {
       const base = {
         background: "var(--cherry-glass)",
-        WebkitBackdropFilter: "saturate(180%) blur(30px)",
-        backdropFilter: "saturate(180%) blur(30px)",
+        WebkitBackdropFilter: "saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur))",
+        backdropFilter: "saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur))",
         boxShadow: GLASS_EDGE
       };
       if (extra) Object.assign(base, extra);
@@ -2100,8 +2108,8 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
     function glassStrongStyle(extra) {
       const base = {
         background: "var(--cherry-glass-strong)",
-        WebkitBackdropFilter: "saturate(180%) blur(30px)",
-        backdropFilter: "saturate(180%) blur(30px)",
+        WebkitBackdropFilter: "saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur))",
+        backdropFilter: "saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur))",
         boxShadow: GLASS_EDGE + ", 0 8px 24px var(--cherry-glass-shadow)"
       };
       if (extra) Object.assign(base, extra);
@@ -2187,11 +2195,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
           React.createElement("button", {
             className: "cherry-set__switch" + (s[field] ? " is-on" : ""),
             role: "switch", "aria-checked": s[field] ? "true" : "false", "aria-label": label,
-            style: {
-              WebkitBackdropFilter: "saturate(180%) blur(24px)",
-              backdropFilter: "saturate(180%) blur(24px)",
-              boxShadow: GLASS_EDGE
-            },
+            style: { boxShadow: GLASS_EDGE },
             onClick: function () { const p = {}; p[field] = !s[field]; update(p); }
           }, React.createElement("span", { className: "cherry-set__knob" }))
         );
@@ -2203,10 +2207,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
             className: "cherry-set__input", type: "text", "aria-label": label,
             value: s[field] == null ? "" : s[field],
             placeholder: placeholder || "",
-            style: {
-              WebkitBackdropFilter: "saturate(180%) blur(24px)",
-              backdropFilter: "saturate(180%) blur(24px)"
-            },
+            style: null,
             onChange: function (e) { const p = {}; p[field] = e.target.value; update(p); }
           })
         );
@@ -3042,9 +3043,9 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         if (buildRail()) {
           syncRailActive();
           attachRailObserver();
-          railSyncTickOff = addTick(railSync, 4);
+          railSyncTickOff = addTick(railSync, 8);
           try { syncSidebar(); } catch (e) { /* ignore */ }
-          compactTickOff = addTick(syncSidebar, 2);
+          compactTickOff = addTick(syncSidebar, 4);
           setTimeout(refreshFootAvatar, 600);
           setTimeout(refreshFootAvatar, 1600);
           setTimeout(refreshFootAvatar, 3200);
@@ -3907,7 +3908,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       document.body.appendChild(el);
       resizerEl = el;
       placeResizer();
-      resizerPlaceTickOff = addTick(placeResizer, 1);
+      resizerPlaceTickOff = addTick(placeResizer, 2);
       window.addEventListener("resize", onWinResize);
       // 右侧栏开合/拖宽时宿主会改 frame 内联 grid，实时镜像到 --cherry-rb-w
       syncFrameObserver();
@@ -4152,7 +4153,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       document.body.appendChild(el);
       rbResizerEl = el;
       placeRbResizer();
-      rbResizerTickOff = addTick(placeRbResizer, 1);
+      rbResizerTickOff = addTick(placeRbResizer, 2);
       try { window.addEventListener("resize", placeRbResizer); } catch (e) { /* ignore */ }
     }
     function unmountRbResizer() {
@@ -4821,7 +4822,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         } catch (e) { /* ignore */ }
       };
       tick();
-      __pinsTickOff = addTick(tick, 2);
+      __pinsTickOff = addTick(tick, 4);
     }
     function unmountPins() {
       teardownPinsSubs();
@@ -4900,7 +4901,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       eff(function () { mountTabBar(); return function () { unmountTabBar(); }; });
       eff(function () {
         mountContentHooks();
-        contentHooksTickOff = addTick(function () { try { ensureContentHooks(); } catch (e) { /* ignore */ } }, 2);
+        contentHooksTickOff = addTick(function () { try { ensureContentHooks(); } catch (e) { /* ignore */ } }, 4);
         return function () { unmountContentHooks(); };
       });
       eff(function () { mountResizer(); return function () { unmountResizer(); }; });
