@@ -1247,9 +1247,10 @@ body[data-cherry-skin] [class*="sidebarCol"] [role="treeitem"][aria-selected="tr
 body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"][aria-selected="true"]::after {
   content: "";
   position: absolute;
-  left: 3px;
+  /* 落在灰色树线上（树线 left:14px、宽 0.5px）：细条中心对齐树线中心 */
+  left: 14px;
   top: 50%;
-  transform: translateY(-50%);
+  transform: translate(-50%, -50%);
   width: 2.5px;
   height: 16px;
   border-radius: 2px;
