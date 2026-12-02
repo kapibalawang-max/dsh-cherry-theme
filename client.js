@@ -148,11 +148,12 @@ body[data-cherry-skin] {
   /* 输入卡片不画边框：靠一层比内容底稍深的填充色分区；聚焦不改变外观 */
   --cherry-composer-fill: #f2f2f2;
   /* 液态玻璃：外壳与浮层用的半透明底 + 高光/描边；阅读面（内容面板）保持实色 */
-  --cherry-glass: color-mix(in srgb, #ffffff 58%, transparent);
-  --cherry-glass-strong: color-mix(in srgb, #ffffff 74%, transparent);
-  --cherry-glass-edge: rgba(255, 255, 255, 0.62);
-  --cherry-glass-shadow: rgba(20, 20, 25, 0.10);
-  background: var(--cherry-chrome) !important;
+  --cherry-glass: color-mix(in srgb, #ffffff 46%, transparent);
+  --cherry-glass-strong: color-mix(in srgb, #ffffff 66%, transparent);
+  --cherry-glass-edge: rgba(255, 255, 255, 0.85);
+  --cherry-glass-shadow: rgba(20, 20, 25, 0.14);
+  /* body 底色交给底光层：实色会把 ::before 的光团整个盖住 */
+  background: transparent !important;
 }
 body[data-cherry-skin][data-ds-dark-theme] {
   --cherry-chrome: #17171a;
@@ -170,10 +171,10 @@ body[data-cherry-skin][data-ds-dark-theme] {
   --cherry-pin-active: rgba(255, 255, 255, 0.13);
   --cherry-composer-fill: #26262a;
   /* 液态玻璃（深色）：更暗的半透明底 + 一道冷白顶边高光 */
-  --cherry-glass: color-mix(in srgb, #1b1b1f 62%, transparent);
-  --cherry-glass-strong: color-mix(in srgb, #1b1b1f 78%, transparent);
-  --cherry-glass-edge: rgba(255, 255, 255, 0.16);
-  --cherry-glass-shadow: rgba(0, 0, 0, 0.55);
+  --cherry-glass: color-mix(in srgb, #1b1b1f 48%, transparent);
+  --cherry-glass-strong: color-mix(in srgb, #1b1b1f 68%, transparent);
+  --cherry-glass-edge: rgba(255, 255, 255, 0.26);
+  --cherry-glass-shadow: rgba(0, 0, 0, 0.6);
   /* 自足深色令牌：即使宿主主题引擎未及时切换，皮肤也强制整套深色（跟随系统兜底） */
   --dsw-alias-bg-base: var(--dsw-static-neutral-bluish-950);
   --dsw-alias-bg-layer-1: var(--dsw-static-neutral-bluish-875);
@@ -207,6 +208,7 @@ body[data-cherry-skin][data-ds-dark-theme] {
   --dsw-specific-bubble: var(--dsw-static-neutral-bluish-850);
   --dsw-specific-sidebar-nav-item-active: var(--dsw-static-neutral-bluish-750);
   --dsw-elevation-stroke-color: var(--dsw-alias-border-l4);
+  background: var(--cherry-chrome) !important;
 }
 
 /* ================= 1. 外框：留出左侧图标栏，底色用 chrome ================= */
@@ -214,7 +216,8 @@ body[data-cherry-skin]:not([data-cherry-bot]) div:has(> [data-rightbar-col]) {
   box-sizing: border-box !important;
   padding: var(--cherry-tab-h) var(--cherry-gap) var(--cherry-gap) var(--cherry-rail) !important;
   gap: 0 !important;
-  background: var(--cherry-chrome) !important;
+  /* 外框底色透明：底光在 body 上，外壳半透明才能透出光来；写实色等于把光盖死 */
+  background: transparent !important;
   overflow: hidden !important;
   grid-template-columns: var(--cherry-sidebar-w, 280px) minmax(0px, 1fr) 0px !important;
 }
@@ -229,17 +232,17 @@ body[data-cherry-skin]::before {
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(46% 42% at 16% 6%, color-mix(in srgb, var(--cherry-accent) 26%, transparent), transparent 72%),
-    radial-gradient(52% 48% at 92% 14%, color-mix(in srgb, #4f8cff 24%, transparent), transparent 74%),
-    radial-gradient(60% 60% at 62% 100%, color-mix(in srgb, #7a5cff 18%, transparent), transparent 70%);
-  opacity: 0.9;
+    radial-gradient(38% 34% at 12% 4%, color-mix(in srgb, var(--cherry-accent) 62%, transparent), transparent 70%),
+    radial-gradient(44% 40% at 94% 10%, color-mix(in srgb, #4f8cff 58%, transparent), transparent 72%),
+    radial-gradient(52% 52% at 58% 104%, color-mix(in srgb, #7a5cff 46%, transparent), transparent 70%),
+    radial-gradient(30% 30% at 82% 78%, color-mix(in srgb, #ffb347 34%, transparent), transparent 72%);
 }
 body[data-cherry-skin][data-ds-dark-theme]::before {
   background:
-    radial-gradient(46% 42% at 16% 6%, color-mix(in srgb, var(--cherry-accent) 30%, transparent), transparent 72%),
-    radial-gradient(52% 48% at 92% 14%, color-mix(in srgb, #4f8cff 26%, transparent), transparent 74%),
-    radial-gradient(60% 60% at 62% 100%, color-mix(in srgb, #7a5cff 22%, transparent), transparent 70%);
-  opacity: 0.75;
+    radial-gradient(38% 34% at 12% 4%, color-mix(in srgb, var(--cherry-accent) 56%, transparent), transparent 70%),
+    radial-gradient(44% 40% at 94% 10%, color-mix(in srgb, #4f8cff 52%, transparent), transparent 72%),
+    radial-gradient(52% 52% at 58% 104%, color-mix(in srgb, #7a5cff 44%, transparent), transparent 70%),
+    radial-gradient(30% 30% at 82% 78%, color-mix(in srgb, #ffb347 26%, transparent), transparent 72%);
 }
 /* 折叠/展开瞬态过渡：仅由用户点折叠按钮触发（窗口缩放/自动收起不加类，保持实时跟手） */
 body[data-cherry-skin][data-cherry-anim]:not([data-cherry-bot]) div:has(> [data-rightbar-col]) {
@@ -302,8 +305,8 @@ body[data-cherry-skin][data-cherry-sb-closed][data-cherry-rb-open]:not([data-che
   padding: 0 12px 0 38px;
   box-sizing: border-box;
   background: var(--cherry-glass);
-  -webkit-backdrop-filter: saturate(180%) blur(22px);
-  backdrop-filter: saturate(180%) blur(22px);
+  -webkit-backdrop-filter: saturate(180%) blur(30px);
+  backdrop-filter: saturate(180%) blur(30px);
   box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge);
   -webkit-app-region: drag;
   font-family: inherit;
@@ -340,8 +343,8 @@ body[data-cherry-skin][data-cherry-sb-closed][data-cherry-rb-open]:not([data-che
 }
 .cherry-tab--active {
   background: var(--cherry-glass-strong);
-  -webkit-backdrop-filter: saturate(180%) blur(14px);
-  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
   color: var(--dsw-alias-label-primary);
   box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge), 0 1px 2px rgba(0, 0, 0, 0.06);
 }
@@ -375,7 +378,7 @@ body[data-cherry-skin][data-cherry-sb-closed][data-cherry-rb-open]:not([data-che
   border: 0; padding: 0; border-radius: 8px;
   background: transparent; color: var(--cherry-icon); cursor: pointer;
 }
-.cherry-tabbar__btn:hover { background: var(--cherry-glass-strong); -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px); box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge); color: var(--dsw-alias-label-primary); }
+.cherry-tabbar__btn:hover { background: var(--cherry-glass-strong); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge); color: var(--dsw-alias-label-primary); }
 /* 会话区原来的「对话/记忆/技能…」视图行，移植到顶栏：镜像按钮，点击转派到原生标签 */
 .cherry-viewtabs {
   display: flex; align-items: center; gap: 2px; justify-content: flex-end;
@@ -393,7 +396,7 @@ body[data-cherry-skin][data-cherry-sb-closed][data-cherry-rb-open]:not([data-che
   flex: 0 1 auto;
 }
 .cherry-viewtab:hover { background: color-mix(in srgb, var(--cherry-icon) 12%, transparent); color: var(--dsw-alias-label-primary); }
-.cherry-viewtab.is-active { background: var(--cherry-glass-strong); -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px); box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge), 0 1px 2px var(--cherry-glass-shadow); color: var(--dsw-alias-label-primary); font-weight: 600; }
+.cherry-viewtab.is-active { background: var(--cherry-glass-strong); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge), 0 1px 2px var(--cherry-glass-shadow); color: var(--dsw-alias-label-primary); font-weight: 600; }
 .cherry-viewtab.is-active::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--cherry-accent); margin-right: 6px; flex: 0 0 auto; }
 .cherry-badge { margin-left: 5px; min-width: 16px; height: 16px; padding: 0 5px; border-radius: 8px; background: var(--cherry-accent); color: #fff; font-size: 10px; line-height: 16px; font-weight: 700; text-align: center; flex: 0 0 auto; }
 .cherry-viewtablist { display: flex; align-items: center; gap: 2px; min-width: 0; }
@@ -401,8 +404,8 @@ body[data-cherry-skin][data-cherry-sb-closed][data-cherry-rb-open]:not([data-che
 .cherry-menu {
   min-width: 148px; padding: 6px;
   background: var(--cherry-glass-strong);
-  -webkit-backdrop-filter: saturate(180%) blur(22px);
-  backdrop-filter: saturate(180%) blur(22px);
+  -webkit-backdrop-filter: saturate(180%) blur(30px);
+  backdrop-filter: saturate(180%) blur(30px);
   border: 0.5px solid var(--dsw-alias-border-l2);
   border-radius: 10px;
   box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge), 0 8px 24px var(--cherry-glass-shadow);
@@ -437,8 +440,8 @@ body[data-cherry-skin]:not([data-cherry-bot]) [class*="sidebarCol"] {
   /* 液态玻璃：列表面板是外壳的一部分，半透明 + 磨砂，让底光透上来 */
   background: var(--cherry-glass) !important;
   background-image: none !important;
-  -webkit-backdrop-filter: saturate(180%) blur(22px) !important;
-  backdrop-filter: saturate(180%) blur(22px) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(30px) !important;
+  backdrop-filter: saturate(180%) blur(30px) !important;
   border: 0.5px solid var(--cherry-divider) !important;
   border-radius: var(--cherry-radius) 0 0 var(--cherry-radius) !important;
   box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge) !important;
@@ -604,8 +607,8 @@ body[data-cherry-skin] [data-chat-running] [class*="runningContent"]::before {
   border: 0.5px solid var(--dsw-alias-border-l2, rgba(0,0,0,0.12));
   border-radius: 8px;
   background: var(--cherry-glass);
-  -webkit-backdrop-filter: saturate(180%) blur(14px);
-  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
   box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge);
   color: inherit;
   font-size: 13px;
@@ -647,15 +650,15 @@ body[data-cherry-skin] [data-chat-running] [class*="runningContent"]::before {
   flex: 0 0 auto; height: 28px; padding: 0 8px; border-radius: 6px; cursor: pointer;
   border: 0.5px solid var(--dsw-alias-border-l2, rgba(0,0,0,0.12));
   background: var(--cherry-glass); color: inherit; font-size: 12px;
-  -webkit-backdrop-filter: saturate(180%) blur(14px);
-  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
   box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge);
 }
 .cherry-set__logo-btn:hover { background: var(--cherry-glass-strong); }
 .cherry-set__file { display: none !important; }
 .cherry-set-group { display: flex; flex-direction: column; gap: 8px; }
 .cherry-set-group__title { font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: var(--dsw-alias-label-secondary, #666); padding-left: 2px; }
-.cherry-set-group__body { display: flex; flex-direction: column; border: 0.5px solid var(--dsw-alias-border-l2, rgba(0,0,0,0.1)); border-radius: 12px; overflow: hidden; background: var(--cherry-glass); -webkit-backdrop-filter: saturate(180%) blur(22px); backdrop-filter: saturate(180%) blur(22px); box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge); }
+.cherry-set-group__body { display: flex; flex-direction: column; border: 0.5px solid var(--dsw-alias-border-l2, rgba(0,0,0,0.1)); border-radius: 12px; overflow: hidden; background: var(--cherry-glass); -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px); box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge); }
 .cherry-set-group__body > .cherry-set__row { padding: 9px 12px; min-height: 42px; }
 .cherry-set-group__body > .cherry-set__row + .cherry-set__row { border-top: 0.5px solid var(--dsw-alias-border-l2, rgba(0,0,0,0.07)); }
 body[data-cherry-skin] [class*="sidebarCol"] [class*="_root"] {
@@ -684,8 +687,8 @@ body[data-cherry-skin] [class*="pageBar"]::before {
   padding: 56px 0 14px;
   box-sizing: border-box;
   background: var(--cherry-glass);
-  -webkit-backdrop-filter: saturate(180%) blur(22px);
-  backdrop-filter: saturate(180%) blur(22px);
+  -webkit-backdrop-filter: saturate(180%) blur(30px);
+  backdrop-filter: saturate(180%) blur(30px);
   box-shadow: inset -0.5px 0 0 var(--cherry-glass-edge);
   color: var(--cherry-icon);
   -webkit-app-region: no-drag;
@@ -711,8 +714,8 @@ body[data-cherry-skin] [class*="pageBar"]::before {
 }
 .cherry-rail__btn:hover {
   background: var(--cherry-glass-strong);
-  -webkit-backdrop-filter: saturate(180%) blur(14px);
-  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
   box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge);
   color: var(--dsw-alias-label-primary);
 }
@@ -743,8 +746,8 @@ body[data-cherry-skin] [class*="pageBar"]::before {
   border-radius: 9999px !important; overflow: hidden; border: 0; padding: 0;
   display: grid; place-items: center; cursor: pointer;
   background: var(--cherry-glass-strong);
-  -webkit-backdrop-filter: saturate(180%) blur(14px);
-  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
   box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge);
   color: var(--dsw-alias-label-primary); font-size: 13px; font-weight: 600;
   transition: transform 120ms ease-out;
@@ -759,8 +762,8 @@ body[data-cherry-skin] [class*="pageBar"]::before {
   position: fixed; z-index: 9999; min-width: 132px;
   padding: 4px; margin: 0;
   background: var(--cherry-glass-strong);
-  -webkit-backdrop-filter: saturate(180%) blur(22px);
-  backdrop-filter: saturate(180%) blur(22px);
+  -webkit-backdrop-filter: saturate(180%) blur(30px);
+  backdrop-filter: saturate(180%) blur(30px);
   border: 0.5px solid var(--cherry-divider);
   border-radius: 8px;
   box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge), 0 8px 24px var(--cherry-glass-shadow);
@@ -1120,8 +1123,8 @@ body[data-cherry-skin] header[data-window-drag] [class*="headerActions"] [class*
   padding: 0 8px 0 5px !important;
   border-radius: 999px !important;
   background: var(--cherry-glass-strong) !important;
-  -webkit-backdrop-filter: saturate(180%) blur(14px) !important;
-  backdrop-filter: saturate(180%) blur(14px) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(20px) !important;
+  backdrop-filter: saturate(180%) blur(20px) !important;
   box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge) !important;
   color: var(--cherry-icon) !important;
   font-size: 12px !important;
@@ -1166,7 +1169,7 @@ body[data-cherry-skin] [data-conversation-tabs] [role="tab"][aria-selected="true
 }
 
 .cherry-viewtab--more { font-weight: 500; }
-.cherry-moremenu { z-index: 60; min-width: 132px; padding: 6px; border-radius: 10px; background: var(--cherry-glass-strong, #fff); -webkit-backdrop-filter: saturate(180%) blur(22px); backdrop-filter: saturate(180%) blur(22px); box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge, transparent), 0 8px 28px var(--cherry-glass-shadow, rgba(0,0,0,0.16)); border: 0.5px solid var(--cherry-divider, rgba(0,0,0,0.12)); }
+.cherry-moremenu { z-index: 60; min-width: 132px; padding: 6px; border-radius: 10px; background: var(--cherry-glass-strong, #fff); -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px); box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge, transparent), 0 8px 28px var(--cherry-glass-shadow, rgba(0,0,0,0.16)); border: 0.5px solid var(--cherry-divider, rgba(0,0,0,0.12)); }
 .cherry-moremenu__item { display: block; width: 100%; text-align: left; padding: 8px 10px; border: 0; background: transparent; color: var(--cherry-icon, #333); font-size: 13px; border-radius: 6px; cursor: pointer; }
 .cherry-moremenu__item:hover, .cherry-moremenu__item:focus-visible { background: var(--cherry-glass-strong); box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge); outline: none; }
 .cherry-moremenu__item:focus-visible { outline: 2px solid color-mix(in srgb, var(--cherry-accent) 65%, transparent); outline-offset: -2px; background: var(--dsw-alias-interactive-bg-hover, rgba(0,0,0,0.06)); }
@@ -1375,8 +1378,8 @@ body[data-cherry-skin] .cherry-act {
 }
 body[data-cherry-skin] .cherry-act:hover {
   background: var(--cherry-glass-strong);
-  -webkit-backdrop-filter: saturate(180%) blur(14px);
-  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
   box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge);
   color: var(--cherry-accent);
 }
@@ -1475,7 +1478,7 @@ body[data-cherry-skin] [role="treeitem"][aria-expanded="true"] [class*="folder"]
 .cherry-set__label { font-size: 13px; color: var(--dsw-alias-label-primary, #111); }
 .cherry-set__seg { display: inline-flex; gap: 2px; background: color-mix(in srgb, var(--cherry-icon) 12%, transparent); border-radius: 8px; padding: 2px; }
 .cherry-set__opt { font-size: 12px; line-height: 24px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: var(--dsw-alias-label-secondary, #666); cursor: pointer; transition: background-color 160ms ease-out, color 160ms ease-out; }
-.cherry-set__opt.is-on { background: var(--cherry-glass-strong); -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px); color: var(--dsw-alias-label-primary, #111); box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge), 0 1px 3px rgba(0,0,0,0.12); }
+.cherry-set__opt.is-on { background: var(--cherry-glass-strong); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); color: var(--dsw-alias-label-primary, #111); box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge), 0 1px 3px rgba(0,0,0,0.12); }
 .cherry-set__switch { position: relative; width: 40px; height: 22px; border-radius: 11px; border: 0; background: color-mix(in srgb, var(--cherry-icon) 26%, transparent); cursor: pointer; transition: background-color 160ms ease-out; padding: 0; flex: 0 0 auto; }
 .cherry-set__switch.is-on { background: var(--cherry-accent, #ee5a4d); }
 .cherry-set__knob { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 160ms ease-out; }
@@ -1573,8 +1576,8 @@ body[data-cherry-skin][data-cherry-bot] .bt-leftcol {
   top: var(--cherry-tab-h) !important;
   bottom: var(--cherry-gap) !important;
   background: var(--cherry-glass) !important;
-  -webkit-backdrop-filter: saturate(180%) blur(22px) !important;
-  backdrop-filter: saturate(180%) blur(22px) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(30px) !important;
+  backdrop-filter: saturate(180%) blur(30px) !important;
   border-right: 0.5px solid var(--cherry-divider) !important;
   border-radius: var(--cherry-radius) 0 0 var(--cherry-radius) !important;
   overflow: hidden !important;
@@ -1720,8 +1723,8 @@ body[data-cherry-skin][data-cherry-conv-width="full"] [class*="widthHandle"] {
   position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
   z-index: 9999; border: 0.5px solid var(--dsw-alias-border-l2);
   background: var(--cherry-glass-strong);
-  -webkit-backdrop-filter: saturate(180%) blur(22px);
-  backdrop-filter: saturate(180%) blur(22px);
+  -webkit-backdrop-filter: saturate(180%) blur(30px);
+  backdrop-filter: saturate(180%) blur(30px);
   color: var(--dsw-alias-label-primary);
   font-size: 13px; line-height: 1; padding: 10px 16px; border-radius: 9999px;
   box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge), 0 8px 24px var(--cherry-glass-shadow); cursor: pointer;
@@ -2024,8 +2027,8 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
     function glassStyle(extra) {
       const base = {
         background: "var(--cherry-glass)",
-        WebkitBackdropFilter: "saturate(180%) blur(22px)",
-        backdropFilter: "saturate(180%) blur(22px)",
+        WebkitBackdropFilter: "saturate(180%) blur(30px)",
+        backdropFilter: "saturate(180%) blur(30px)",
         boxShadow: GLASS_EDGE
       };
       if (extra) Object.assign(base, extra);
@@ -2034,8 +2037,8 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
     function glassStrongStyle(extra) {
       const base = {
         background: "var(--cherry-glass-strong)",
-        WebkitBackdropFilter: "saturate(180%) blur(22px)",
-        backdropFilter: "saturate(180%) blur(22px)",
+        WebkitBackdropFilter: "saturate(180%) blur(30px)",
+        backdropFilter: "saturate(180%) blur(30px)",
         boxShadow: GLASS_EDGE + ", 0 8px 24px var(--cherry-glass-shadow)"
       };
       if (extra) Object.assign(base, extra);
@@ -2122,8 +2125,8 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
             className: "cherry-set__switch" + (s[field] ? " is-on" : ""),
             role: "switch", "aria-checked": s[field] ? "true" : "false", "aria-label": label,
             style: {
-              WebkitBackdropFilter: "saturate(180%) blur(18px)",
-              backdropFilter: "saturate(180%) blur(18px)",
+              WebkitBackdropFilter: "saturate(180%) blur(24px)",
+              backdropFilter: "saturate(180%) blur(24px)",
               boxShadow: GLASS_EDGE
             },
             onClick: function () { const p = {}; p[field] = !s[field]; update(p); }
@@ -2138,8 +2141,8 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
             value: s[field] == null ? "" : s[field],
             placeholder: placeholder || "",
             style: {
-              WebkitBackdropFilter: "saturate(180%) blur(18px)",
-              backdropFilter: "saturate(180%) blur(18px)"
+              WebkitBackdropFilter: "saturate(180%) blur(24px)",
+              backdropFilter: "saturate(180%) blur(24px)"
             },
             onChange: function (e) { const p = {}; p[field] = e.target.value; update(p); }
           })
@@ -4799,7 +4802,17 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
 
       eff(function () {
         document.body.setAttribute(SKIN_ATTR, "");
-        return function () { clearPaint(); };
+        // 底光层挂在 body 上，而 body 之上的应用根节点（#root 等）通常自带不透明底色，
+        // 会把光整个盖住。把根节点底色清空，光才透得上来（卸载时还原）。
+        const rootEl = document.getElementById("root") || (document.body && document.body.firstElementChild);
+        let prevRootBg = "";
+        if (rootEl) {
+          try { prevRootBg = rootEl.style.background || ""; rootEl.style.background = "transparent"; } catch (e) { /* ignore */ }
+        }
+        return function () {
+          if (rootEl) { try { rootEl.style.background = prevRootBg; } catch (e) { /* ignore */ } }
+          clearPaint();
+        };
       });
       eff(function () {
         applyCherrySettings(loadCherrySettings());
