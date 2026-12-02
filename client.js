@@ -64,7 +64,9 @@ window.__ModuleLoader__.load({
         swTabs: "顶栏视图标签", swActions: "消息操作按钮", swTick: "会话导航条",
         swMe: "我的头像", swPins: "置顶区",
         rad_sm: "小", rad_md: "中", rad_lg: "大",
-        acc_cherry: "樱桃红", acc_coral: "珊瑚", acc_rose: "玫红", acc_indigo: "靛蓝",
+        acc_blue: "系统蓝", acc_mint: "薄荷绿", acc_purple: "紫罗兰",
+        acc_pink: "玫瑰粉", acc_orange: "琥珀橙", acc_graphite: "石墨灰",
+        acc_cherry: "樱桃红", acc_indigo: "靛蓝",
         w_official: "官方", w_full: "全屏",
         copy: "复制", speak: "朗读", branch: "在新对话中分支", copied: "已复制",
         saveFailed: "改动已生效，但没能记住（本地存储空间不足），刷新后会恢复原样",
@@ -94,7 +96,9 @@ window.__ModuleLoader__.load({
         swTabs: "Top bar view tabs", swActions: "Message action buttons", swTick: "Conversation navigator",
         swMe: "My avatar", swPins: "Pinned section",
         rad_sm: "Small", rad_md: "Medium", rad_lg: "Large",
-        acc_cherry: "Cherry", acc_coral: "Coral", acc_rose: "Rose", acc_indigo: "Indigo",
+        acc_blue: "Blue", acc_mint: "Mint", acc_purple: "Purple",
+        acc_pink: "Pink", acc_orange: "Orange", acc_graphite: "Graphite",
+        acc_cherry: "Cherry", acc_indigo: "Indigo",
         w_official: "Official", w_full: "Full width",
         copy: "Copy", speak: "Read aloud", branch: "Branch into new chat", copied: "Copied",
         saveFailed: "Applied, but not saved (local storage is full). It will reset after a refresh.",
@@ -1946,7 +1950,18 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
 
     const CHERRY_SETTINGS_KEY = "cherrySettings";
     const CHERRY_RADIUS = { sm: "8px", md: "12px", lg: "16px" };
-    const CHERRY_ACCENTS = { cherry: "#ee5a4d", coral: "#ff7a59", rose: "#e0457b", indigo: "#4f7cff" };
+    /* 主题色预设：以苹果液态风（iOS / macOS Tahoe）的系统色为基准。
+       每个色给浅深两档：浅色下用稍深一档保证对比，深色下用更亮一档。 */
+    const CHERRY_ACCENTS = {
+      blue: "#0a84ff", mint: "#30d158", purple: "#bf5af2",
+      pink: "#ff375f", orange: "#ff9f0a", graphite: "#8e8e93",
+      cherry: "#ee5a4d", indigo: "#4f7cff"
+    };
+    const CHERRY_ACCENTS_DARK = {
+      blue: "#409cff", mint: "#4ade80", purple: "#d07bff",
+      pink: "#ff5f7e", orange: "#ffb340", graphite: "#aeaeb2",
+      cherry: "#ff5a4d", indigo: "#6f93ff"
+    };
 
     /* ---------- 布局魔法数集中定义 ---------- */
     const SIDEBAR_MIN = 200;
@@ -2038,7 +2053,10 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         b.setAttribute("data-cherry-body-weight", s.bodyWeight === "medium" || s.bodyWeight === "bold" ? s.bodyWeight : "normal");
         b.setAttribute("data-cherry-conv-width", s.convWidth === "full" ? "full" : "official");
         b.style.setProperty("--cherry-radius", CHERRY_RADIUS[s.radius] || CHERRY_RADIUS.md);
-        b.style.setProperty("--cherry-accent", CHERRY_ACCENTS[s.accent] || CHERRY_ACCENTS.cherry);
+        const accentKey = CHERRY_ACCENTS[s.accent] ? s.accent : "cherry";
+        const dark = b.hasAttribute("data-ds-dark-theme");
+        b.style.setProperty("--cherry-accent", (dark ? CHERRY_ACCENTS_DARK : CHERRY_ACCENTS)[accentKey]);
+        b.setAttribute("data-cherry-accent", accentKey);
         const runIcon = String(s.runIcon == null ? "" : s.runIcon).replace(/["\\]/g, "").trim() || "🍑";
         b.style.setProperty("--cherry-run-icon", JSON.stringify(runIcon));
         b.style.setProperty("--cherry-role-icon", JSON.stringify(runIcon));
@@ -2302,7 +2320,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         ),
         group(tx("appearance"), [
           seg(tx("radius"), "radius", ["sm", "md", "lg"], function (o) { return tx("rad_" + o); }),
-          seg(tx("accent"), "accent", ["cherry", "coral", "rose", "indigo"], function (o) { return tx("acc_" + o); }),
+          seg(tx("accent"), "accent", ["blue", "mint", "purple", "pink", "orange", "graphite", "cherry", "indigo"], function (o) { return tx("acc_" + o); }),
           seg(tx("convWidth"), "convWidth", ["official", "full"], function (o) { return tx("w_" + o); }),
           seg(tx("bodyWeight"), "bodyWeight", ["normal", "medium", "bold"], function (o) { return tx("wt_" + o); })
         ]),
@@ -3996,6 +4014,8 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         if (!body) return;
         if (body.hasAttribute("data-ds-dark-theme") !== want) {
           body.toggleAttribute("data-ds-dark-theme", want);
+          // 深浅切了，强调色要按新档重算（浅色档 / 深色档两套色值）
+          try { if (__cherrySettings) applyCherrySettings(__cherrySettings); } catch (e2) { /* ignore */ }
         }
       } catch (e) { /* ignore */ }
     }
