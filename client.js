@@ -1148,15 +1148,18 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="sl
   color: var(--cherry-accent) !important;
 }
 /* 隐藏宿主原来的转圈 svg / 圆点（含空闲态那颗），只留我们自己画的点。
-   用 visibility 而不是 display:none —— 保留元素参与 :has() 判定，
-   否则 :has([data-state="idle"]) 永远不成立。
-   注意排除「定时任务标记」[data-session-schedule-mark]：那是另一个插件注入到
-   同一槽位的时钟图标，不属于状态点，必须放出来，否则定时会话的图标会消失。 */
-body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] > *:not([data-session-schedule-mark]) {
+   注意：slot 里的内容被 slot 渲染器包了一层 div（display:contents），
+   所以真正要藏的是「包裹层里的内容」，选择器用 > * > *，不能只写 > *。
+   用 visibility 而不是 display:none —— 保留元素参与 :has() 判定。
+   排除「定时任务标记」[data-session-schedule-mark]：那是另一个插件注入到
+   同一槽位的时钟图标，不属于状态点，必须放出来。 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] > * > *:not([data-session-schedule-mark]),
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] > *:not([data-session-schedule-mark]):not(:has(*)) {
   visibility: hidden !important;
   display: none !important;
 }
 /* 定时任务标记：放出来，用次级文字色，和状态点并列显示 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] > * > [data-session-schedule-mark],
 body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] > [data-session-schedule-mark] {
   visibility: visible !important;
   display: inline-flex !important;

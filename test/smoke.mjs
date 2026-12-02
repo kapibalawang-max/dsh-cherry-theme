@@ -123,7 +123,7 @@ must(src.includes('[class*="sessionRow"]::before'), "会话行左侧折线");
 must(src.includes("--cherry-tree-line"), "折线用令牌，深浅各一套");
 must(/\[class\*="sessionRow"\] > \[class\*="slot"\]\s*\{[^}]*position:\s*absolute[^}]*left:\s*14px[^}]*translate\(-50%, -50%\)/.test(src), "会话状态点挂在竖线上（不占位、不挤压标题）");
 must(/\[class\*="slot"\]:has\(\[data-state="ongoing"\], \[data-state="done"\], \[data-state="warning"\], \[data-state="error"\]\)::after[^}]*background:\s*var\(--cherry-accent\)/.test(src), "运行状态点用强调色");
-must(/\[class\*="slot"\] > \*:not\(\[data-session-schedule-mark\]\)\s*\{[^}]*visibility:\s*hidden[^}]*display:\s*none/.test(src), "隐藏宿主原转圈/圆点（排除定时标记），只留自绘的点");
+must(/\[class\*="slot"\] > \* > \*:not\(\[data-session-schedule-mark\]\)[^{]*\{[^}]*visibility:\s*hidden[^}]*display:\s*none/.test(src), "隐藏宿主原转圈/圆点（穿透 slot 包裹层，排除定时标记）");
 must(/\[data-session-schedule-mark\][^}]*visibility:\s*visible/.test(src), "定时任务时钟图标保持可见");
 must(/@keyframes cherry-run-slide[\s\S]{0,200}translateY/.test(src), "运行点沿竖线上下滑动");
 must(/\[data-state="ongoing"\]\)::after[^}]*animation:\s*cherry-run-slide/.test(src), "运行中状态点滑动");
