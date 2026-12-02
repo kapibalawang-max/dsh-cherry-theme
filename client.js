@@ -148,8 +148,8 @@ body[data-cherry-skin] {
   /* 输入卡片不画边框：靠一层比内容底稍深的填充色分区；聚焦不改变外观 */
   --cherry-composer-fill: #f2f2f2;
   /* 液态玻璃：外壳与浮层用的半透明底 + 高光/描边；阅读面（内容面板）保持实色 */
-  --cherry-glass: color-mix(in srgb, #ffffff 46%, transparent);
-  --cherry-glass-strong: color-mix(in srgb, #ffffff 66%, transparent);
+  --cherry-glass: color-mix(in srgb, #ffffff 72%, transparent);
+  --cherry-glass-strong: color-mix(in srgb, #ffffff 88%, transparent);
   --cherry-glass-edge: rgba(255, 255, 255, 0.85);
   --cherry-glass-shadow: rgba(20, 20, 25, 0.14);
   /* body 底色交给底光层：实色会把 ::before 的光团整个盖住 */
@@ -171,9 +171,9 @@ body[data-cherry-skin][data-ds-dark-theme] {
   --cherry-pin-active: rgba(255, 255, 255, 0.13);
   --cherry-composer-fill: #26262a;
   /* 液态玻璃（深色）：更暗的半透明底 + 一道冷白顶边高光 */
-  --cherry-glass: color-mix(in srgb, #1b1b1f 48%, transparent);
-  --cherry-glass-strong: color-mix(in srgb, #1b1b1f 68%, transparent);
-  --cherry-glass-edge: rgba(255, 255, 255, 0.26);
+  --cherry-glass: color-mix(in srgb, #1b1b1f 72%, transparent);
+  --cherry-glass-strong: color-mix(in srgb, #1b1b1f 88%, transparent);
+  --cherry-glass-edge: rgba(255, 255, 255, 0.22);
   --cherry-glass-shadow: rgba(0, 0, 0, 0.6);
   /* 自足深色令牌：即使宿主主题引擎未及时切换，皮肤也强制整套深色（跟随系统兜底） */
   --dsw-alias-bg-base: var(--dsw-static-neutral-bluish-950);
@@ -228,21 +228,21 @@ body[data-cherry-skin] { position: relative; }
 body[data-cherry-skin]::before {
   content: "";
   position: fixed;
+  /* 光只铺在外壳上：左图标栏 + 顶栏这一圈，正文面板是实色盖在上面，
+     光跑到正文里会让白底泛色、过渡发脏 */
   inset: 0;
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(38% 34% at 12% 4%, color-mix(in srgb, var(--cherry-accent) 62%, transparent), transparent 70%),
-    radial-gradient(44% 40% at 94% 10%, color-mix(in srgb, #4f8cff 58%, transparent), transparent 72%),
-    radial-gradient(52% 52% at 58% 104%, color-mix(in srgb, #7a5cff 46%, transparent), transparent 70%),
-    radial-gradient(30% 30% at 82% 78%, color-mix(in srgb, #ffb347 34%, transparent), transparent 72%);
+    radial-gradient(30% 26% at 6% 2%, color-mix(in srgb, var(--cherry-accent) 42%, transparent), transparent 70%),
+    radial-gradient(34% 30% at 20% 96%, color-mix(in srgb, #4f8cff 34%, transparent), transparent 72%),
+    radial-gradient(26% 22% at 50% 0%, color-mix(in srgb, #7a5cff 26%, transparent), transparent 70%);
 }
 body[data-cherry-skin][data-ds-dark-theme]::before {
   background:
-    radial-gradient(38% 34% at 12% 4%, color-mix(in srgb, var(--cherry-accent) 56%, transparent), transparent 70%),
-    radial-gradient(44% 40% at 94% 10%, color-mix(in srgb, #4f8cff 52%, transparent), transparent 72%),
-    radial-gradient(52% 52% at 58% 104%, color-mix(in srgb, #7a5cff 44%, transparent), transparent 70%),
-    radial-gradient(30% 30% at 82% 78%, color-mix(in srgb, #ffb347 26%, transparent), transparent 72%);
+    radial-gradient(30% 26% at 6% 2%, color-mix(in srgb, var(--cherry-accent) 40%, transparent), transparent 70%),
+    radial-gradient(34% 30% at 20% 96%, color-mix(in srgb, #4f8cff 32%, transparent), transparent 72%),
+    radial-gradient(26% 22% at 50% 0%, color-mix(in srgb, #7a5cff 26%, transparent), transparent 70%);
 }
 /* 折叠/展开瞬态过渡：仅由用户点折叠按钮触发（窗口缩放/自动收起不加类，保持实时跟手） */
 body[data-cherry-skin][data-cherry-anim]:not([data-cherry-bot]) div:has(> [data-rightbar-col]) {
@@ -290,10 +290,10 @@ body[data-cherry-skin][data-cherry-sb-closed]:not([data-cherry-bot]):not([data-c
 body[data-cherry-skin][data-cherry-sb-closed] .cherry-resizer { display: none !important; }
 body[data-cherry-skin][data-cherry-sb-closed]:not([data-cherry-bot]) [class*="centerCol"] {
   border-left: 0 !important;
-  border-radius: var(--cherry-radius) !important;
+  border-radius: 0 0 var(--cherry-radius) var(--cherry-radius) !important;
 }
 body[data-cherry-skin][data-cherry-sb-closed][data-cherry-rb-open]:not([data-cherry-bot]) [class*="centerCol"] {
-  border-radius: var(--cherry-radius) 0 0 var(--cherry-radius) !important;
+  border-radius: 0 0 0 var(--cherry-radius) !important;
 }
 
 /* ================= 1b. 顶部浏览器式标签栏（外壳） ================= */
@@ -307,6 +307,8 @@ body[data-cherry-skin][data-cherry-sb-closed][data-cherry-rb-open]:not([data-che
   background: var(--cherry-glass);
   -webkit-backdrop-filter: saturate(180%) blur(30px);
   backdrop-filter: saturate(180%) blur(30px);
+  /* 右上角与右侧面板同心；左上角贴着图标栏，直角 */
+  border-radius: 0 var(--cherry-radius) 0 0;
   -webkit-app-region: drag;
   font-family: inherit;
 }
@@ -342,8 +344,6 @@ body[data-cherry-skin][data-cherry-sb-closed][data-cherry-rb-open]:not([data-che
 }
 .cherry-tab--active {
   background: var(--cherry-glass-strong);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
   color: var(--dsw-alias-label-primary);
   box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge), 0 1px 2px rgba(0, 0, 0, 0.06);
 }
@@ -377,7 +377,7 @@ body[data-cherry-skin][data-cherry-sb-closed][data-cherry-rb-open]:not([data-che
   border: 0; padding: 0; border-radius: 8px;
   background: transparent; color: var(--cherry-icon); cursor: pointer;
 }
-.cherry-tabbar__btn:hover { background: var(--cherry-glass-strong); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge); color: var(--dsw-alias-label-primary); }
+.cherry-tabbar__btn:hover { background: var(--cherry-glass-strong); box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge); color: var(--dsw-alias-label-primary); }
 /* 会话区原来的「对话/记忆/技能…」视图行，移植到顶栏：镜像按钮，点击转派到原生标签 */
 .cherry-viewtabs {
   display: flex; align-items: center; gap: 2px; justify-content: flex-end;
@@ -395,7 +395,7 @@ body[data-cherry-skin][data-cherry-sb-closed][data-cherry-rb-open]:not([data-che
   flex: 0 1 auto;
 }
 .cherry-viewtab:hover { background: color-mix(in srgb, var(--cherry-icon) 12%, transparent); color: var(--dsw-alias-label-primary); }
-.cherry-viewtab.is-active { background: var(--cherry-glass-strong); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge), 0 1px 2px var(--cherry-glass-shadow); color: var(--dsw-alias-label-primary); font-weight: 600; }
+.cherry-viewtab.is-active { background: var(--cherry-glass-strong); box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge), 0 1px 2px var(--cherry-glass-shadow); color: var(--dsw-alias-label-primary); font-weight: 600; }
 .cherry-viewtab.is-active::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--cherry-accent); margin-right: 6px; flex: 0 0 auto; }
 .cherry-badge { margin-left: 5px; min-width: 16px; height: 16px; padding: 0 5px; border-radius: 8px; background: var(--cherry-accent); color: #fff; font-size: 10px; line-height: 16px; font-weight: 700; text-align: center; flex: 0 0 auto; }
 .cherry-viewtablist { display: flex; align-items: center; gap: 2px; min-width: 0; }
@@ -442,7 +442,8 @@ body[data-cherry-skin]:not([data-cherry-bot]) [class*="sidebarCol"] {
   -webkit-backdrop-filter: saturate(180%) blur(30px) !important;
   backdrop-filter: saturate(180%) blur(30px) !important;
   border: 0 !important;
-  border-radius: var(--cherry-radius) 0 0 var(--cherry-radius) !important;
+  /* 左上角贴着图标栏与顶栏，直角；其余三角圆角 */
+  border-radius: 0 var(--cherry-radius) 0 var(--cherry-radius) !important;
   box-shadow: none !important;
   overflow: hidden !important;
 }
@@ -451,7 +452,8 @@ body[data-cherry-skin]:not([data-cherry-bot]) [class*="centerCol"] {
   /* 阅读面保持实色：正文要清晰，玻璃只给外壳与浮层 */
   background: var(--cherry-content) !important;
   border: 0 !important;
-  border-radius: 0 var(--cherry-radius) var(--cherry-radius) 0 !important;
+  /* 右上角贴着顶栏，直角；右下角圆角 */
+  border-radius: 0 0 var(--cherry-radius) 0 !important;
   box-shadow: none !important;
   overflow: hidden !important;
   --dsw-alias-bg-base: var(--cherry-content);
@@ -604,9 +606,7 @@ body[data-cherry-skin] [data-chat-running] [class*="runningContent"]::before {
   padding: 0 8px;
   border: 0.5px solid var(--dsw-alias-border-l2, rgba(0,0,0,0.12));
   border-radius: 8px;
-  background: var(--cherry-glass);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
+  background: var(--cherry-glass-strong);
   box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge);
   color: inherit;
   font-size: 13px;
@@ -647,9 +647,7 @@ body[data-cherry-skin] [data-chat-running] [class*="runningContent"]::before {
 .cherry-set__logo-btn {
   flex: 0 0 auto; height: 28px; padding: 0 8px; border-radius: 6px; cursor: pointer;
   border: 0.5px solid var(--dsw-alias-border-l2, rgba(0,0,0,0.12));
-  background: var(--cherry-glass); color: inherit; font-size: 12px;
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
+  background: var(--cherry-glass-strong); color: inherit; font-size: 12px;
   box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge);
 }
 .cherry-set__logo-btn:hover { background: var(--cherry-glass-strong); }
@@ -687,6 +685,8 @@ body[data-cherry-skin] [class*="pageBar"]::before {
   background: var(--cherry-glass);
   -webkit-backdrop-filter: saturate(180%) blur(30px);
   backdrop-filter: saturate(180%) blur(30px);
+  /* 左下角与列表面板同心；左上角与顶栏一致，直角 */
+  border-radius: 0 0 0 var(--cherry-radius);
   color: var(--cherry-icon);
   -webkit-app-region: no-drag;
   font-family: inherit;
@@ -710,17 +710,12 @@ body[data-cherry-skin] [class*="pageBar"]::before {
   transition: transform 120ms ease-out, opacity 120ms ease-out, background-color 160ms ease-out, box-shadow 160ms ease-out;
 }
 .cherry-rail__btn:hover {
-  background: var(--cherry-glass-strong);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
-  box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge);
+  background: color-mix(in srgb, var(--cherry-icon) 14%, transparent);
   color: var(--dsw-alias-label-primary);
 }
 .cherry-rail__btn.is-active {
-  /* 当前面板：一片被点亮的玻璃，顶边高光 + 一圈柔光 */
+  /* 当前面板：一片被点亮的玻璃 */
   background: var(--cherry-glass-strong);
-  -webkit-backdrop-filter: saturate(180%) blur(16px);
-  backdrop-filter: saturate(180%) blur(16px);
   box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge), 0 1px 3px var(--cherry-glass-shadow);
   color: var(--dsw-alias-label-primary);
 }
@@ -1375,8 +1370,6 @@ body[data-cherry-skin] .cherry-act {
 }
 body[data-cherry-skin] .cherry-act:hover {
   background: var(--cherry-glass-strong);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
   box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge);
   color: var(--cherry-accent);
 }
@@ -1475,7 +1468,7 @@ body[data-cherry-skin] [role="treeitem"][aria-expanded="true"] [class*="folder"]
 .cherry-set__label { font-size: 13px; color: var(--dsw-alias-label-primary, #111); }
 .cherry-set__seg { display: inline-flex; gap: 2px; background: color-mix(in srgb, var(--cherry-icon) 12%, transparent); border-radius: 8px; padding: 2px; }
 .cherry-set__opt { font-size: 12px; line-height: 24px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: var(--dsw-alias-label-secondary, #666); cursor: pointer; transition: background-color 160ms ease-out, color 160ms ease-out; }
-.cherry-set__opt.is-on { background: var(--cherry-glass-strong); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); color: var(--dsw-alias-label-primary, #111); box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge), 0 1px 3px rgba(0,0,0,0.12); }
+.cherry-set__opt.is-on { background: var(--cherry-glass-strong); color: var(--dsw-alias-label-primary, #111); box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge), 0 1px 3px rgba(0,0,0,0.12); }
 .cherry-set__switch { position: relative; width: 40px; height: 22px; border-radius: 11px; border: 0; background: color-mix(in srgb, var(--cherry-icon) 26%, transparent); cursor: pointer; transition: background-color 160ms ease-out; padding: 0; flex: 0 0 auto; }
 .cherry-set__switch.is-on { background: var(--cherry-accent, #ee5a4d); }
 .cherry-set__knob { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 160ms ease-out; }
