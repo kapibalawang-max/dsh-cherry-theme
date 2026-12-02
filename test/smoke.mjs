@@ -129,9 +129,9 @@ must(/\.cherry-pin\s*\{[^}]*padding:\s*0 8px 0 30px/.test(src), "置顶行文字
 must(/\.cherry-pin::before\s*\{[^}]*left:\s*17px/.test(src), "置顶行并入同一条竖线");
 must(/\.cherry-pin__dot\s*\{[^}]*left:\s*14px/.test(src), "置顶红点落在竖线上");
 must(!/\.cherry-pins__head\s*\{[^}]*background:/.test(src), "「会话置顶」标题头不再加背景");
-must(/\.cherry-pin\.is-active,\s*\n\.cherry-pin\[aria-current="true"\] \{ background: var\(--cherry-pin-active\); \}/.test(src), "置顶当前会话用更深的半透明中性底高亮（与普通悬停区分）");
-must(/--cherry-pin-active:\s*rgba\(15, 17, 21, 0\.09\)/.test(src), "浅色置顶高亮底色令牌（与会话选中行同档）");
-must(/--cherry-pin-active:\s*rgba\(255, 255, 255, 0\.13\)/.test(src), "深色置顶高亮底色令牌（与会话选中行同档）");
+must(/\.cherry-pin\.is-active,\s*\n\.cherry-pin\[aria-current="true"\] \{ background: var\(--cherry-glass-strong\); /.test(src), "置顶当前会话用玻璃底高亮（与普通悬停区分）");
+must(/--cherry-glass-strong:\s*color-mix\(in srgb, #ffffff/.test(src), "浅色玻璃令牌（置顶高亮与浮岛共用）");
+must(/--cherry-glass-strong:\s*color-mix\(in srgb, #1b1b1f/.test(src), "深色玻璃令牌（置顶高亮与浮岛共用）");
 must(src.includes('setAttribute("aria-current"'), "置顶行当前项带 aria-current");
 must(src.includes('[data-conversation-session]'), "当前会话识别有会话区兜底锚点（侧栏行未渲染时仍能高亮）");
 must(src.includes("setTimeout(schedulePinsRender, 80)"), "点开置顶会话后立即补渲染高亮");
