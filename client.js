@@ -1182,27 +1182,27 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:has([data-sta
   z-index: 2 !important;
 }
 /* 运行中：强调色 + 沿树线上下滑动 */
-body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] :has([data-state="ongoing"])::after {
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:has([data-state="ongoing"])::after {
   background: var(--cherry-accent) !important;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--cherry-accent) 18%, transparent) !important;
   animation: cherry-run-slide 1.4s var(--cherry-ease-out) infinite !important;
 }
 /* 运行结束未查看：绿色，静止 */
-body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] :has([data-state="done"])::after {
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:has([data-state="done"])::after {
   background: var(--dsw-alias-state-success-primary, #34c759) !important;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-success-primary, #34c759) 20%, transparent) !important;
   animation: none !important;
   transform: none !important;
 }
 /* 等待审批 / 计划确认 / 待回答：琥珀色，静止（宿主给 warning） */
-body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] :has([data-state="warning"])::after {
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:has([data-state="warning"])::after {
   background: var(--dsw-alias-state-warn-primary, #ff9f0a) !important;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-warn-primary, #ff9f0a) 20%, transparent) !important;
   animation: none !important;
   transform: none !important;
 }
 /* 运行失败：红色，静止 */
-body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] :has([data-state="error"])::after {
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:has([data-state="error"])::after {
   background: var(--dsw-alias-state-error-primary, #ff3b30) !important;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-error-primary, #ff3b30) 20%, transparent) !important;
   animation: none !important;
@@ -1215,7 +1215,7 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] :has([data-st
   100% { transform: translateY(-4px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] :has([data-state="ongoing"], [data-state="done"], [data-state="warning"], [data-state="error"])::after {
+  body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:has([data-state="ongoing"], [data-state="done"], [data-state="warning"], [data-state="error"])::after {
     animation: none !important;
     transform: none !important;
   }
