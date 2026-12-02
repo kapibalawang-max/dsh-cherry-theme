@@ -168,7 +168,9 @@ body[data-cherry-skin] {
   --cherry-glass-drop: 0 1px 2px rgba(20, 20, 25, 0.14), 0 14px 34px -12px rgba(20, 20, 25, 0.30);
   /* 浮岛外壳底：比玻璃深一档的柔和渐变，浮岛浮在上面才有层次 */
   --cherry-shell: linear-gradient(135deg, #dfe4ee 0%, #d8dde8 46%, #e6eaf2 100%);
-  background: var(--cherry-chrome) !important;
+  /* 窗口本身是 macOS 原生 vibrancy（毛玻璃）：body 留透明，系统级玻璃才透得上来；
+     外壳与浮岛再叠自己的玻璃。系统「降低透明度」时由下面的回退规则改回实色。 */
+  background: transparent !important;
 }
 body[data-cherry-skin][data-ds-dark-theme] {
   --cherry-chrome: #17171a;
@@ -230,7 +232,7 @@ body[data-cherry-skin][data-ds-dark-theme] {
   --dsw-specific-sidebar-nav-item-active: var(--dsw-static-neutral-bluish-750);
   --dsw-elevation-stroke-color: var(--dsw-alias-border-l4);
   --cherry-shell: linear-gradient(135deg, #141418 0%, #17171c 48%, #1a1a20 100%);
-  background: var(--cherry-chrome) !important;
+  background: transparent !important;
 }
 
 /* ================= 1. 外框：留出左侧图标栏，底色用 chrome ================= */
@@ -287,6 +289,7 @@ body[data-cherry-skin][data-cherry-anim]:not([data-cherry-bot]) div:has(> [data-
     --cherry-glass-rim: transparent;
     --cherry-glass-sheen: none;
     --cherry-glass-drop: 0 1px 2px rgba(20, 20, 25, 0.12);
+    background: var(--cherry-chrome) !important;
   }
   body[data-cherry-skin] .cherry-tabbar,
   body[data-cherry-skin] .cherry-rail,
@@ -4849,14 +4852,18 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
 
       eff(function () {
         document.body.setAttribute(SKIN_ATTR, "");
-        // 底光层挂在 body 上，而 body 之上的应用根节点（#root 等）通常自带不透明底色，
-        // 会把光整个盖住。把根节点底色清空，光才透得上来（卸载时还原）。
+        // 窗口是 macOS 原生 vibrancy（毛玻璃），要让系统玻璃透上来，html / body / #root 三层
+        // 都不能有不透明底色。这里逐个清空（卸载时还原），否则系统级玻璃被一层白底盖死。
+        const htmlEl = document.documentElement;
         const rootEl = document.getElementById("root") || (document.body && document.body.firstElementChild);
+        let prevHtmlBg = "";
         let prevRootBg = "";
+        try { prevHtmlBg = htmlEl.style.background || ""; htmlEl.style.background = "transparent"; } catch (e) { /* ignore */ }
         if (rootEl) {
           try { prevRootBg = rootEl.style.background || ""; rootEl.style.background = "transparent"; } catch (e) { /* ignore */ }
         }
         return function () {
+          try { htmlEl.style.background = prevHtmlBg; } catch (e) { /* ignore */ }
           if (rootEl) { try { rootEl.style.background = prevRootBg; } catch (e) { /* ignore */ } }
           clearPaint();
         };
