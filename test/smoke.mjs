@@ -87,7 +87,7 @@ must(/\[class\*="sidebarCol"\] \[class\*="sessionRow"\]\s*\{[^}]*padding:\s*0 8p
 must(/\[class\*="projectRow"\] \[class\*="chevron"\]\s*\{\s*display:\s*none/.test(src), "工作区行不画展开三角");
 must(/\[class\*="projectRow"\]:hover \[class\*="folder"\][\s\S]*?display:\s*flex/.test(src), "悬停工作区行时文件夹图标不消失");
 must(/\[class\*="projectRow"\] \[class\*="folder"\] > svg\s*\{\s*display:\s*none/.test(src), "藏掉宿主的文件夹图标");
-must(src.includes('mask-image: url("data:image/svg+xml,') && src.includes("mask-size: 15px 15px"), "目录图标用蒙版画自己的粗边文件夹");
+must(src.includes('mask-image: url("data:image/svg+xml,') && src.includes("mask-size: 18px 18px"), "目录图标用蒙版画自己的图标（18px）");
 must(/folder"\]:has\(svg\[data-icon\*="open"\]\)::before[\s\S]{0,400}mask-image/.test(src) && src.includes('[aria-expanded="true"]'), "展开态换成分离前板的粗边文件夹，aria-expanded 也算展开");
 must(/\[class\*="folder"\]::before[^}]*mask-image:\s*url\("data:image\/svg\+xml;base64,[A-Za-z0-9+/=]+"\)/.test(src), "目录图标用 base64 实心图形（圆角胶囊目录），不靠描边");
 must(src.includes('body[data-cherry-skin][data-cherry-sb-closed]:not([data-cherry-bot]):not([data-cherry-sb-drawer]) [class*="sidebarCol"]'), "收起态侧栏不再画边框（抽屉浮层与 DS Bot 模式除外）");

@@ -1042,8 +1042,8 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="chev
   display: none !important;
 }
 body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="folder"] {
-  width: 15px !important;
-  height: 18px !important;
+  width: 18px !important;
+  height: 20px !important;
   flex: 0 0 auto !important;
   align-items: center !important;
   justify-content: center !important;
@@ -1061,13 +1061,13 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="fold
 body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="folder"]::before {
   content: "" !important;
   display: block !important;
-  width: 15px !important;
-  height: 15px !important;
+  width: 18px !important;
+  height: 18px !important;
   background-color: currentColor !important;
   -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3QgeD0iMi44IiB5PSI2LjQiIHdpZHRoPSIxOC40IiBoZWlnaHQ9IjExLjIiIHJ4PSI1LjYiLz48L3N2Zz4=") !important;
   mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3QgeD0iMi44IiB5PSI2LjQiIHdpZHRoPSIxOC40IiBoZWlnaHQ9IjExLjIiIHJ4PSI1LjYiLz48L3N2Zz4=") !important;
-  -webkit-mask-size: 15px 15px !important;
-  mask-size: 15px 15px !important;
+  -webkit-mask-size: 18px 18px !important;
+  mask-size: 18px 18px !important;
   -webkit-mask-repeat: no-repeat !important;
   mask-repeat: no-repeat !important;
   -webkit-mask-position: center !important;
