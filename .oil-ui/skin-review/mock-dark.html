@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>Cherry 皮肤 深色（评审用）</title>
+<link rel="stylesheet" href="skin.css">
+<style>
+/* 评审用外壳：只负责把皮肤的自建 DOM 摆到真实位置，不参与皮肤样式 */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 14px/1.55 -apple-system, "PingFang SC", "Helvetica Neue", sans-serif; }
+/* 模拟宿主应用根节点 */
+#root { position: fixed; inset: 0; }
+/* 模拟 host frame：皮肤靠 div:has(> [data-rightbar-col]) 定位外框 */
+.frame { position: absolute; inset: 0; display: grid; }
+/* 三列：sidebar / center / rightbar-col(0宽) */
+.frame > .sidebarCol { grid-column: 1; }
+.frame > .centerCol { grid-column: 2; }
+.frame > [data-rightbar-col] { grid-column: 3; width: 0; overflow: visible; }
+/* 宿主面板默认底色（皮肤会覆盖） */
+.sidebarCol { background: #1f1f22; }
+.centerCol { background: #1f1f22; }
+</style>
+</head>
+<body data-cherry-skin data-ds-dark-theme data-cherry-tabs="on" data-cherry-actions="on" data-cherry-tick="on" data-cherry-me="on" data-cherry-pins="on" data-cherry-conv-width="official" data-cherry-body-weight="normal" data-cherry-perf="off" data-cherry-accent="blue">
+
+<!-- ===== 左图标栏（自建 .cherry-rail） ===== -->
+<div class="cherry-rail" role="navigation" aria-label="功能">
+  <button class="cherry-rail__btn cherry-rail__collapse" id="cherryColToggle" title="折叠会话列表" aria-label="折叠会话列表">
+    <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.4" y="3.2" width="11.2" height="9.6" rx="2"/><line x1="6.4" y1="3.2" x2="6.4" y2="12.8"/></svg>
+  </button>
+  <button class="cherry-rail__btn cherry-rail__btn--new" title="新会话" aria-label="新会话">
+    <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg>
+  </button>
+  <div class="cherry-rail__sep" id="cherryColSep"></div>
+  <button class="cherry-rail__btn cherry-rail__panel is-active" aria-label="对话">
+    <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/></svg>
+  </button>
+  <button class="cherry-rail__btn cherry-rail__panel" aria-label="记忆">
+    <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.5"/><path d="M8 4.5v3.5l2.5 1.5"/></svg>
+  </button>
+  <button class="cherry-rail__btn cherry-rail__panel" aria-label="技能">
+    <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5l5 2.5v6l-5 2.5-5-2.5v-6z"/></svg>
+  </button>
+  <div class="cherry-rail__spacer"></div>
+  <button class="cherry-rail__avatar" title="设置" aria-label="设置">C</button>
+</div>
+
+<!-- ===== 顶部条（自建 .cherry-tabbar） ===== -->
+<div class="cherry-tabbar">
+  <div class="cherry-tabbar__tabs">
+    <div class="cherry-tab cherry-tab--active cherry-tab--brand">
+      <span class="cherry-tab__emoji" aria-hidden="true"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M1.9 4.3a1 1 0 0 1 1-1h3.05a1 1 0 0 1 .78.37l.72.9a1 1 0 0 0 .78.37h5.07a1 1 0 0 1 1 1v6.05a1 1 0 0 1-1 1H2.9a1 1 0 0 1-1-1z"/></svg></span>
+      <span class="cherry-tab__label">DeepSeek Harness</span>
+    </div>
+    <div class="cherry-tabbar__drag"></div>
+    <div class="cherry-viewtabs">
+      <div class="cherry-viewtablist" role="tablist" aria-label="会话视图">
+        <button class="cherry-viewtab is-active" role="tab" aria-selected="true">对话</button>
+        <button class="cherry-viewtab" role="tab" aria-selected="false">记忆<span class="cherry-badge">3</span></button>
+        <button class="cherry-viewtab" role="tab" aria-selected="false">技能</button>
+        <button class="cherry-viewtab cherry-viewtab--more" aria-haspopup="menu">更多</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 宿主应用外框：左列表 + 对话区 + 右栏列 ===== -->
+<div class="frame">
+  <!-- 左会话列表 -->
+  <div class="sidebarCol">
+    <div class="cherry-pins" id="cherry-pins">
+      <div class="cherry-pins__title">会话置顶</div>
+      <div class="cherry-pins__list">
+        <div class="cherry-pin is-active" aria-current="true"><span class="cherry-pin__dot"></span><span class="cherry-pin__label">液态玻璃皮肤改造</span></div>
+        <div class="cherry-pin is-running"><span class="cherry-pin__dot"></span><span class="cherry-pin__label">性能优化第二轮</span></div>
+      </div>
+    </div>
+    <div class="ws-head" style="padding:10px 12px 4px;font-size:12px;font-weight:600;letter-spacing:.02em;color:#a6a6ac">工作区</div>
+    <div class="tree">
+      <div class="projectRow" style="display:flex;align-items:center;height:34px;padding:0 8px;gap:6px">
+        <span class="folder" style="width:15px;height:15px;color:#ee5a4d"></span>
+        <span class="title" style="font-size:14px">dsh-Cherry-theme</span>
+      </div>
+      <div class="sessionRow" role="treeitem" aria-selected="true" style="height:34px;display:flex;align-items:center;padding:0 8px 0 21px;gap:6px;border-radius:7px">
+        <span class="slot"></span><span class="title" style="font-size:14px">液态玻璃皮肤改造</span>
+      </div>
+      <div class="sessionRow" role="treeitem" aria-selected="false" style="height:34px;display:flex;align-items:center;padding:0 8px 0 21px;gap:6px;border-radius:7px">
+        <span class="slot"></span><span class="title" style="font-size:14px">性能优化第二轮</span>
+      </div>
+      <div class="sessionRow" role="treeitem" aria-selected="false" style="height:34px;display:flex;align-items:center;padding:0 8px 0 21px;gap:6px;border-radius:7px">
+        <span class="slot"></span><span class="title" style="font-size:14px">深色模式校准</span>
+      </div>
+      <div class="sessionRow" role="treeitem" aria-selected="false" style="height:34px;display:flex;align-items:center;padding:0 8px 0 21px;gap:6px;border-radius:7px">
+        <span class="slot"></span><span class="title" style="font-size:14px">主题色色板</span>
+      </div>
+      <div class="sessionRow" role="treeitem" aria-selected="false" style="height:34px;display:flex;align-items:center;padding:0 8px 0 21px;gap:6px;border-radius:7px">
+        <span class="slot"></span><span class="title" style="font-size:14px">浮岛布局间距收口</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 对话区 -->
+  <div class="centerCol" data-conversation-content>
+    <header data-window-drag>
+      <div class="titleCluster">
+        <div class="crumbs"><span class="crumbCurrent">液态玻璃皮肤改造</span></div>
+      </div>
+    </header>
+    <div class="scrollBody" style="height:100%;overflow:auto;padding:0 40px">
+      <div style="height:64px"></div>
+      <div data-chat-flow-kind="user" style="display:flex;justify-content:flex-end;margin:0 0 18px">
+        <div data-message-bubble style="max-width:70%;padding:9px 14px;border-radius:12px">把整个皮肤改成液态玻璃效果，顶栏和边栏要能透到桌面。</div>
+      </div>
+      <div data-chat-flow-kind="assistant" style="margin:0 0 18px">
+        <div style="font-weight:600;font-size:13px;margin-bottom:6px;color:#ee5a4d">🍑 小桃子</div>
+        <div class="markdown" style="line-height:1.75">
+          已把外壳、面板、控件统一成半透明磨砂材质，并接上了 macOS 原生 vibrancy。
+          <div style="margin:10px 0;padding:10px 12px;border-radius:10px;background:#2a2a2e;font-family:ui-monospace,Menlo,monospace;font-size:12px">backdrop-filter: saturate(200%) blur(34px);</div>
+          深浅两套都做了校准，深色不再发灰，浅色不再刺眼。
+        </div>
+        <div class="actions" style="display:flex;gap:4px;margin-top:8px">
+          <button class="cherry-act" title="复制" aria-label="复制"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5" y="5" width="8" height="8" rx="1.5"/><path d="M3 10V3h7"/></svg></button>
+          <button class="cherry-act" title="朗读" aria-label="朗读"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 6v4h2l3 2.5v-9L6 6z"/><path d="M11 6a3 3 0 0 1 0 4"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 输入区 -->
+    <div data-composer-seat style="padding:0 40px 18px">
+      <div data-composer-card style="padding:10px 12px 8px;border-radius:16px">
+        <div style="min-height:44px;font-size:13px;color:#7c7c85">描述你想构建的内容，/ 命令，@ 文件或会话</div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:8px;padding-top:8px">
+          <button class="trigger" aria-label="命令" style="width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:transparent;border:0;color:#a6a6ac">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg>
+          </button>
+          <button class="trigger" aria-label="权限" style="height:28px;padding:0 10px;border-radius:9px;background:transparent;border:0;color:#a6a6ac;font-size:12px">完全访问</button>
+          <button class="trigger" aria-label="模型" style="height:28px;padding:0 10px;border-radius:9px;background:transparent;border:0;color:#a6a6ac;font-size:12px">GLM-4.6</button>
+          <span style="margin-left:auto;width:26px;height:26px;border-radius:50%;background:#0a84ff"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右栏列（0 宽，浮层挂这里） -->
+  <div data-rightbar-col>
+    <div data-sidebar-right-panel style="position:absolute">
+      <div style="padding:12px;font-size:13px">右侧栏内容</div>
+    </div>
+  </div>
+</div>
+
+</body></html>

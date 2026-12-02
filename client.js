@@ -432,7 +432,7 @@ body[data-cherry-skin][data-cherry-sb-closed][data-cherry-rb-open]:not([data-che
 }
 .cherry-viewtab:hover { background: color-mix(in srgb, var(--cherry-icon) 12%, transparent); color: var(--dsw-alias-label-primary); }
 .cherry-viewtab.is-active { background: var(--cherry-glass-strong); -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm)); backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm)); box-shadow: var(--cherry-glass-sheen), 0 1px 3px var(--cherry-glass-shadow); color: var(--dsw-alias-label-primary); font-weight: 600; }
-.cherry-viewtab.is-active::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--cherry-accent); margin-right: 6px; flex: 0 0 auto; }
+/* 选中态靠玻璃底 + 加粗表达，不再加前置小圆点（会和未读角标叠成两个点，语义重复） */
 .cherry-badge { margin-left: 5px; min-width: 16px; height: 16px; padding: 0 5px; border-radius: 8px; background: var(--cherry-accent); color: #fff; font-size: 10px; line-height: 16px; font-weight: 700; text-align: center; flex: 0 0 auto; }
 .cherry-viewtablist { display: flex; align-items: center; gap: 2px; min-width: 0; }
 .cherry-viewtabs::-webkit-scrollbar { display: none; }
@@ -1176,7 +1176,8 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:active {
 /* 当前会话：玻璃底 + 内高光（半透明，透出岛面色），不加粗 */
 body[data-cherry-skin] [class*="sidebarCol"] [role="treeitem"][aria-selected="true"] {
   background: var(--cherry-glass-strong) !important;
-  box-shadow: var(--cherry-glass-sheen), 0 1px 3px var(--cherry-glass-shadow) !important;
+  /* 选中只用玻璃底 + 内高光，不加投影：和置顶行同一口径，避免像浮起的小卡片 */
+  box-shadow: var(--cherry-glass-sheen) !important;
 }
 
 /* ================= 4. 对话标题：头像 + 名字 ================= */
@@ -1561,12 +1562,12 @@ body[data-cherry-skin][data-cherry-actions="on"] [class*="actions"][data-clock] 
 body[data-cherry-skin][data-cherry-actions="on"] [class*="actions"][data-clock] > button[class*="_action"]:has(svg[data-icon*="branch"]) { display: none !important; }
 
 /* ================= 7e. 侧栏置顶区（工作区上方） ================= */
-.cherry-pins { display: flex; flex-direction: column; padding: 2px 0 4px; }
+.cherry-pins { display: flex; flex-direction: column; padding: 6px 0 6px; }
 /* 没有置顶会话时整块不占位：空标题行既不能点也不该占 30px。 */
 .cherry-pins[data-empty="1"] { display: none; }
 .cherry-pins__head {
   display: flex; align-items: center; gap: 6px;
-  height: 30px; padding: 0 8px 0 12px; margin: 0;
+  height: 28px; padding: 0 8px 0 12px; margin: 0 0 2px;
   border-radius: 7px; color: var(--dsw-alias-label-secondary);
   user-select: none;
 }
@@ -1586,9 +1587,9 @@ body[data-cherry-skin][data-cherry-actions="on"] [class*="actions"][data-clock] 
   width: 0.5px; background: var(--cherry-tree-line); pointer-events: none;
 }
 .cherry-pin:hover { background: var(--cherry-glass-strong); box-shadow: var(--cherry-glass-sheen); }
-/* 当前打开的那条置顶：用强调色淡底，和普通悬停明显区分（宿主 hover 令牌太淡，看不出来） */
+/* 当前打开的那条置顶：玻璃底 + 内高光，和普通悬停区分；不额外投影，避免像一张浮起的小卡片 */
 .cherry-pin.is-active,
-.cherry-pin[aria-current="true"] { background: var(--cherry-glass-strong); box-shadow: var(--cherry-glass-sheen), 0 1px 3px var(--cherry-glass-shadow); }
+.cherry-pin[aria-current="true"] { background: var(--cherry-glass-strong); box-shadow: var(--cherry-glass-sheen); }
 /* 拖动排序：被拖的那行变淡，落点那行上沿画一条强调色，和图标栏一致 */
 .cherry-pin.is-dragging { opacity: 0.4; }
 .cherry-pin.drag-over { box-shadow: inset 0 2px 0 var(--cherry-accent); }

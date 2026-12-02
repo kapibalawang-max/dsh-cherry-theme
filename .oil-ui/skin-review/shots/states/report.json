@@ -1,0 +1,59 @@
+[
+  {
+    "file": "hover.png",
+    "state": "hover",
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "contrastLow",
+        "label": "文字对比度不达标（14px 以下的小字和占位文字低于 4.5:1，其他文字低于 3:1，大字低于 2.5:1）",
+        "count": 2,
+        "examples": [
+          "div.ws-head「工作区」（3.62:1）",
+          "div「🍑 小桃子」（3.27:1）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "focus.png",
+    "state": "focus",
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "contrastLow",
+        "label": "文字对比度不达标（14px 以下的小字和占位文字低于 4.5:1，其他文字低于 3:1，大字低于 2.5:1）",
+        "count": 2,
+        "examples": [
+          "div.ws-head「工作区」（3.62:1）",
+          "div「🍑 小桃子」（3.27:1）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "menu.png",
+    "state": "menu",
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "contrastLow",
+        "label": "文字对比度不达标（14px 以下的小字和占位文字低于 4.5:1，其他文字低于 3:1，大字低于 2.5:1）",
+        "count": 2,
+        "examples": [
+          "div.ws-head「工作区」（3.62:1）",
+          "div「🍑 小桃子」（3.27:1）"
+        ]
+      }
+    ]
+  }
+]
