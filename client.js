@@ -1344,7 +1344,8 @@ body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [cl
 
 /* ================= 6. 输入区：贴合内容底色 + 圆角卡 + 樱桃发送键 ================= */
 body[data-cherry-skin] [data-composer-seat] {
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0, var(--cherry-content) 28px) !important;
+  /* 座位底色透明：输入卡是玻璃，背后要能看见会话内容（渐变实底会把玻璃背后的东西盖死） */
+  background: transparent !important;
   --dsw-radius-panel: 16px;
   --dsw-specific-input-major: var(--cherry-composer-fill);
   --dsw-alias-button-info-fill: var(--cherry-accent);
@@ -1352,11 +1353,13 @@ body[data-cherry-skin] [data-composer-seat] {
   --dsw-alias-state-business-primary: var(--cherry-accent);
 }
 
-/* 输入框：不画边框，用一层比内容底稍深的填充色把输入区和正文分开；聚焦不改外观 */
+/* 输入卡片：液态玻璃（半透明 + 强磨砂 + 内高光 + 柔影），不画边框；聚焦不加额外效果 */
 body[data-cherry-skin] [data-composer-card] {
-  background: var(--cherry-composer-fill) !important;
+  background: var(--cherry-glass) !important;
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
   border: 0 !important;
-  box-shadow: none !important;
+  box-shadow: var(--cherry-glass-sheen), 0 6px 20px -12px var(--cherry-glass-shadow) !important;
   transition: none !important;
 }
 
@@ -1699,10 +1702,12 @@ body[data-cherry-skin][data-cherry-bot] [data-composer-seat] {
   background: transparent !important;
 }
 body[data-cherry-skin][data-cherry-bot] [data-composer-card] {
-  background: var(--cherry-composer-fill) !important;
+  background: var(--cherry-glass) !important;
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
   border: 0 !important;
   border-radius: 18px !important;
-  box-shadow: none !important;
+  box-shadow: var(--cherry-glass-sheen), 0 6px 20px -12px var(--cherry-glass-shadow) !important;
 }
 body[data-cherry-skin][data-cherry-bot] [data-composer-card]:focus-within {
   border: 0 !important;

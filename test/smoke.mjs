@@ -44,7 +44,7 @@ must(!/aria-selected="true"\] \[class\*="title"\] \{\s*font-weight:\s*600/.test(
 must(src.includes('[data-composer-seat] textarea:focus-visible'), "主输入框有 focus-visible 聚焦环");
 
 // 2b. 输入卡片不画边框、聚焦也不加任何效果：靠填充色分区
-must(/\[data-composer-card\] \{\s*background: var\(--cherry-composer-fill\)[^}]*border: 0 !important[^}]*box-shadow: none !important/.test(src), "输入卡片用填充色分区、不画边框、不投影");
+must(/\[data-composer-card\] \{\s*background: var\(--cherry-glass\)[^}]*border: 0 !important[^}]*box-shadow: var\(--cherry-glass-sheen\)/.test(src), "输入卡片用液态玻璃、不画边框、带玻璃内高光");
 must(/\[data-composer-card\]:focus-within \{\s*border: 0 !important;\s*box-shadow: none !important;/.test(src), "输入卡片聚焦不加描边或光晕");
 must(!src.includes("--cherry-composer-ring") && !src.includes("--cherry-composer-halo"), "输入卡片没有残留的聚焦光晕令牌");
 must(!src.includes("border: 1px solid color-mix(in srgb, var(--cherry-icon)"), "输入卡片不再用冷灰描边");
