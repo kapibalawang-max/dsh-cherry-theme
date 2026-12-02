@@ -185,6 +185,7 @@ must(/\[class\*="scrollBody"\]\s*\{[^}]*scroll-padding-top:\s*var\(--cherry-head
 const stripComments = src.replace(/\/\*[\s\S]*?\*\//g, "");
 must(!/\[class\*="scrollBody"\]\s*\{[^}]*overscroll-behavior:\s*contain/.test(stripComments), "滚动区不写 overscroll-behavior:contain（会让滚到边界粘住）");
 must(!stripComments.includes("content-visibility: auto"), "消息不用 content-visibility（高度估值会跳）");
+must(!/\[data-chat-flow-kind\][^{]*\{[^}]*contain:\s*layout/.test(stripComments), "消息条目不加 contain:layout（会让宿主翻页锚点量不准、滚不到顶）");
 must(/\[class\*="scrollBody"\]\s*\{[^}]*overflow-anchor:\s*auto/.test(src), "滚动区保留原生滚动锚定");
 must(/\[class\*="bannerWrap"\]\s*\{\s*top:\s*var\(--cherry-header-h\)/.test(src), "代码块吸顶点用同一个变量");
 must(/header\[data-window-drag\]:has\(\[class\*="titleCluster"\]\)\s*\{[^}]*--cherry-content\) 9[0-9]%/.test(src), "标题行底色够实（≥90%），滚过正文不会糊成重影");

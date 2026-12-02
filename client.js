@@ -650,13 +650,12 @@ body[data-cherry-skin][data-cherry-rb-open] [class*="centerCol"] {
 @media (prefers-reduced-motion: reduce) {
   body[data-cherry-skin] [class*="centerCol"] { transition: none !important; }
 }
-/* 消息列表：每条消息做布局/绘制隔离，减少整条列表的重算与重绘。
-   注意不要用 content-visibility: auto —— 它会让屏幕外的消息跳过渲染、高度按估值算，
-   导致滚动条长度跳变、滚到某条时页面跳动、和宿主的滚动锚定/自动跟底互相打架。
-   改用 contain: layout paint：只隔离，不跳过渲染，高度始终是真实值。 */
-body[data-cherry-skin] [data-conversation-content] [data-chat-flow-kind]:not([data-chat-history]) {
-  contain: layout paint;
-}
+/* 消息条目不再做任何渲染隔离。
+   content-visibility 会让屏幕外消息按估值算高度（滚动条跳、页面跳、跟底打架）；
+   contain: layout 又会把每条消息变成独立布局容器，宿主「加载更早」的翻页锚点
+   （[data-chat-paging-anchor] 量的是消息相对滚动容器的位置）因此量不准，
+   表现为某些长会话滚不到顶、上滚没反应。两条都撤掉，交回宿主原生布局。 */
+
 /* 「加载更早」按钮：宿主默认底色是 interactive-bg-hover-solid（浅色下几乎和背景同色），
    皮肤里换成玻璃小胶囊，保证滚到顶部时看得见、点得到。 */
 body[data-cherry-skin] [data-chat-history] {
