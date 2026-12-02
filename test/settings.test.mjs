@@ -64,7 +64,7 @@ function ok(cond, msg, extra) {
 // 1) 出厂值包含全部可改字段（新增字段忘了加进默认值会在这里红）
 const D = T.CHERRY_DEFAULTS;
 const required = ["radius", "accent", "tabs", "actions", "tick", "meAvatar", "pins", "convWidth",
-  "runIcon", "brandName", "brandLogo", "roleName"];
+  "runIcon", "brandName", "brandLogo", "roleName", "perf"];
 for (const k of required) ok(Object.prototype.hasOwnProperty.call(D, k), "出厂值含字段 " + k);
 ok(Object.isFrozen(D), "出厂值不可被就地改动");
 

@@ -62,7 +62,7 @@ window.__ModuleLoader__.load({
         brandIconPreview: "品牌图标预览", upload: "上传", clear: "清除",
         clearTip: "清除（恢复跟随角色图标）", roleName: "角色名称", brandName: "品牌名称",
         swTabs: "顶栏视图标签", swActions: "消息操作按钮", swTick: "会话导航条",
-        swMe: "我的头像", swPins: "置顶区",
+        swMe: "我的头像", swPins: "置顶区", swPerf: "性能模式（磨砂减弱）",
         rad_sm: "小", rad_md: "中", rad_lg: "大",
         acc_blue: "系统蓝", acc_mint: "薄荷绿", acc_purple: "紫罗兰",
         acc_pink: "玫瑰粉", acc_orange: "琥珀橙", acc_graphite: "石墨灰",
@@ -94,7 +94,7 @@ window.__ModuleLoader__.load({
         brandIconPreview: "Brand icon preview", upload: "Upload", clear: "Clear",
         clearTip: "Clear (follow the role icon again)", roleName: "Role name", brandName: "Brand name",
         swTabs: "Top bar view tabs", swActions: "Message action buttons", swTick: "Conversation navigator",
-        swMe: "My avatar", swPins: "Pinned section",
+        swMe: "My avatar", swPins: "Pinned section", swPerf: "Performance mode (lighter blur)",
         rad_sm: "Small", rad_md: "Medium", rad_lg: "Large",
         acc_blue: "Blue", acc_mint: "Mint", acc_purple: "Purple",
         acc_pink: "Pink", acc_orange: "Orange", acc_graphite: "Graphite",
@@ -163,6 +163,8 @@ body[data-cherry-skin] {
   --cherry-glass-blur: 34px;
   /* 小控件（页签、选项、输入框、头像）用更小的模糊半径：视觉几乎一样，GPU 便宜很多 */
   --cherry-glass-blur-sm: 14px;
+  /* 性能模式：开启后把大范围玻璃的模糊半径压小（见文件末尾的 data-cherry-perf 规则） */
+  --cherry-glass-blur-perf: 18px;
   --cherry-glass-sat: 200%;
   /* 玻璃内高光：顶边亮线 + 左上柔光 + 底边内阴影，外面再套一圈冷色描边 */
   --cherry-glass-sheen:
@@ -264,6 +266,17 @@ body[data-cherry-skin][data-cherry-anim]:not([data-cherry-bot]) div:has(> [data-
 }
 
 /* 系统「降低透明度 / 提高对比度」：玻璃整体退回实色，文字对比不受影响（与 Glisse 同一套原则） */
+/* ===== 性能模式（设置里可开）：把大范围玻璃的模糊半径压小、关掉外层柔影 =====
+   视觉上玻璃还在（半透明 + 内高光 + 描边），只是磨砂没那么重，GPU 便宜一大截。
+   只降大范围元素（外壳/面板/浮层），小控件本来就是小半径，不动。 */
+body[data-cherry-skin][data-cherry-perf="on"] {
+  --cherry-glass-blur: var(--cherry-glass-blur-perf);
+}
+body[data-cherry-skin][data-cherry-perf="on"] [class*="sidebarCol"],
+body[data-cherry-skin][data-cherry-perf="on"] [data-rightbar-col] [data-sidebar-right-panel],
+body[data-cherry-skin][data-cherry-perf="on"] [data-composer-card] {
+  box-shadow: var(--cherry-glass-sheen) !important;
+}
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   body[data-cherry-skin] {
     --cherry-glass: var(--cherry-chrome);
@@ -611,6 +624,12 @@ body[data-cherry-skin][data-cherry-rb-open] [class*="centerCol"] {
 }
 @media (prefers-reduced-motion: reduce) {
   body[data-cherry-skin] [class*="centerCol"] { transition: none !important; }
+}
+/* 消息列表：给每条消息加布局/绘制隔离，长会话滚动时只重绘可见区域，
+   减少整条列表的样式重算与重绘（content-visibility 让屏幕外的消息跳过渲染）。 */
+body[data-cherry-skin] [data-conversation-content] [data-chat-flow-kind] {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 120px;
 }
 /* 会话区滚动条隐藏（滚动能力保留；不影响右侧栏/左侧栏） */
 /* 滚动条：细玻璃条，平时几乎看不见，滚动时浮现（webkit 用 thumb 透明度 + 悬停加深） */
@@ -2042,22 +2061,59 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
     // 首次同步不做过渡，避免页面刚加载时从「展开」闪一下收起来。
     let sbFirstSync = true;
 
-    /* ---------- 单一调度器：把原先 6 个常驻定时器合并成一个 600ms 心跳 ---------- */
+    /* ---------- 单一调度器：把原先 6 个常驻定时器合并成一个心跳 ----------
+       心跳节奏自适应：
+       - 窗口在后台 / 最小化：整轮跳过，不烧 CPU；
+       - 页面可见但用户最近没操作（空闲）：心跳放慢到 1.2s，兜底对齐没必要那么勤；
+       - 用户刚有操作（指针 / 键盘 / 滚动 / 改窗口）：回到 600ms，跟手。
+       这样静止看界面时 CPU 几乎为零，一动手就恢复灵敏。 */
     const __tickTasks = [];
     let __tickTimer = null;
     let __tickCount = 0;
-    function ensureTick() {
+    let __tickInterval = 600;
+    let __lastInputAt = 0;
+    const TICK_FAST = 600;
+    const TICK_IDLE = 1200;
+    const IDLE_AFTER_MS = 2500;
+    function noteInput() { __lastInputAt = Date.now(); }
+    function retuneTick() {
+      const idle = Date.now() - __lastInputAt > IDLE_AFTER_MS;
+      const want = idle ? TICK_IDLE : TICK_FAST;
+      if (want === __tickInterval) return;
+      __tickInterval = want;
+      if (__tickTimer) { try { clearInterval(__tickTimer); } catch (e) { /* ignore */ } __tickTimer = null; }
+      startTickTimer();
+    }
+    function startTickTimer() {
       if (__tickTimer || typeof window === "undefined") return;
       __tickTimer = setInterval(function () {
         __tickCount++;
         // 窗口在后台 / 最小化时整轮跳过：这些 tick 全是「对齐宿主 DOM」的活，
         // 看不见的时候做没有意义，白烧 CPU 和电量。
         if (typeof document !== "undefined" && document.hidden) return;
+        // 空闲判定：每拍检查一次，需要时换挡（clearInterval 由 retuneTick 做）
+        if (Date.now() - __lastInputAt > IDLE_AFTER_MS && __tickInterval !== TICK_IDLE) { retuneTick(); return; }
         for (let i = 0; i < __tickTasks.length; i++) {
           const task = __tickTasks[i];
           if (__tickCount % task.every === 0) { try { task.fn(); } catch (e) { /* ignore */ } }
         }
-      }, 600);
+      }, __tickInterval);
+    }
+    function ensureTick() {
+      if (__tickTimer || typeof window === "undefined") return;
+      __lastInputAt = Date.now();
+      startTickTimer();
+      // 用户一有操作就把心跳拨回快速档（只在空闲→活跃的边界触发一次重排，不每帧都动）
+      const wake = function () {
+        noteInput();
+        if (__tickInterval !== TICK_FAST) retuneTick();
+      };
+      try {
+        ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (ev) {
+          window.addEventListener(ev, wake, { passive: true, capture: true });
+        });
+        window.addEventListener("resize", wake, { passive: true });
+      } catch (e) { /* ignore */ }
     }
     function stopTick() {
       if (__tickTimer) { try { clearInterval(__tickTimer); } catch (e) { /* ignore */ } __tickTimer = null; }
@@ -2078,7 +2134,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       radius: "md", accent: "cherry", tabs: true, actions: true, tick: true,
       meAvatar: true, pins: true, convWidth: "official",
       runIcon: "🍑", brandName: "DeepSeek Harness",
-      brandLogo: "", roleName: "小桃子", bodyWeight: "normal"
+      brandLogo: "", roleName: "小桃子", bodyWeight: "normal", perf: false
     });
     function loadCherrySettings() {
       const def = CHERRY_DEFAULTS;
@@ -2100,7 +2156,8 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
           brandLogo: (typeof o.brandLogo === "string") ? o.brandLogo : def.brandLogo,
           roleName: (typeof o.roleName === "string" && o.roleName.trim()) ? o.roleName : def.roleName,
           // 新增项必须在这里显式读回来：漏掉就会被默认值顶掉，表现为「点了没反应、刷新就还原」。
-          bodyWeight: (o.bodyWeight === "medium" || o.bodyWeight === "bold") ? o.bodyWeight : def.bodyWeight
+          bodyWeight: (o.bodyWeight === "medium" || o.bodyWeight === "bold") ? o.bodyWeight : def.bodyWeight,
+          perf: o.perf === true
         };
       } catch (e) { return def; }
     }
@@ -2120,6 +2177,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         b.setAttribute("data-cherry-me", s.meAvatar ? "on" : "off");
         b.setAttribute("data-cherry-pins", s.pins ? "on" : "off");
         b.setAttribute("data-cherry-body-weight", s.bodyWeight === "medium" || s.bodyWeight === "bold" ? s.bodyWeight : "normal");
+        b.setAttribute("data-cherry-perf", s.perf ? "on" : "off");
         b.setAttribute("data-cherry-conv-width", s.convWidth === "full" ? "full" : "official");
         b.style.setProperty("--cherry-radius", CHERRY_RADIUS[s.radius] || CHERRY_RADIUS.md);
         const accentKey = CHERRY_ACCENTS[s.accent] ? s.accent : "cherry";
@@ -2451,7 +2509,8 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
           sw(tx("swActions"), "actions"),
           sw(tx("swTick"), "tick"),
           sw(tx("swMe"), "meAvatar"),
-          sw(tx("swPins"), "pins")
+          sw(tx("swPins"), "pins"),
+          sw(tx("swPerf"), "perf")
         ]),
         React.createElement("p", { className: "cherry-sec__foot" }, t("footnote"))
       );
@@ -3808,6 +3867,12 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
     let composerMenuObserver = null;
     function markComposerMenus() {
       try {
+        // 绝大多数时间没有任何菜单：先看 body 上有没有菜单节点，没有就直接返回，
+        // 省掉每拍两次 querySelector 的开销。
+        if (!document.querySelector('[data-menu-material="translucent"]')) {
+          if (document.body.hasAttribute("data-cherry-composer-menu")) document.body.removeAttribute("data-cherry-composer-menu");
+          return;
+        }
         const card = document.querySelector("[data-composer-card]");
         const menus = document.querySelectorAll('[data-menu-material="translucent"]');
         let fromComposer = false;
