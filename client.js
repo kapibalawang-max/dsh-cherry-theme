@@ -1147,14 +1147,17 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="sl
   z-index: 2 !important;
   color: var(--cherry-accent) !important;
 }
-/* 隐藏宿主原来的转圈 svg / 圆点，只留我们自己画的点 */
+/* 隐藏宿主原来的转圈 svg / 圆点（含空闲态那颗），只留我们自己画的点。
+   用 visibility 而不是 display:none —— 保留元素参与 :has() 判定，
+   否则 :has([data-state="idle"]) 永远不成立。 */
 body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] > * {
+  visibility: hidden !important;
   display: none !important;
 }
-/* 基础点：槽位里有内容、且不是 idle 状态才画。
-   宿主在空闲会话也会渲染 StateDot（data-state="idle"），所以不能只判 :not(:empty)，
-   必须排除 idle，否则空闲会话也会冒出一颗点。 */
-body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"]:not(:empty):not(:has([data-state="idle"]))::after {
+/* 基础点：只有明确处于 ongoing / done / warning / error 时才画。
+   用白名单而不是「非空且非 idle」——宿主空闲时渲染的 StateDot 带 data-state="idle"，
+   白名单直接把它排除，空闲会话就只剩灰色细线。 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"]:has([data-state="ongoing"], [data-state="done"], [data-state="warning"], [data-state="error"])::after {
   content: "" !important;
   position: absolute !important;
   left: 50% !important;
@@ -1167,27 +1170,27 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="sl
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--cherry-accent) 18%, transparent) !important;
 }
 /* 运行中：强调色 + 沿树线上下滑动 */
-body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"]:not(:empty):has([data-state="ongoing"])::after {
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"]:has([data-state="ongoing"])::after {
   background: var(--cherry-accent) !important;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--cherry-accent) 18%, transparent) !important;
   animation: cherry-run-slide 1.4s var(--cherry-ease-out) infinite !important;
 }
 /* 运行结束未查看：绿色，静止 */
-body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"]:not(:empty):has([data-state="done"])::after {
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"]:has([data-state="done"])::after {
   background: var(--dsw-alias-state-success-primary, #34c759) !important;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-success-primary, #34c759) 20%, transparent) !important;
   animation: none !important;
   transform: none !important;
 }
 /* 等待审批 / 计划确认 / 待回答：琥珀色，静止（宿主给 warning） */
-body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"]:not(:empty):has([data-state="warning"])::after {
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"]:has([data-state="warning"])::after {
   background: var(--dsw-alias-state-warn-primary, #ff9f0a) !important;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-warn-primary, #ff9f0a) 20%, transparent) !important;
   animation: none !important;
   transform: none !important;
 }
 /* 运行失败：红色，静止 */
-body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"]:not(:empty):has([data-state="error"])::after {
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"]:has([data-state="error"])::after {
   background: var(--dsw-alias-state-error-primary, #ff3b30) !important;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-error-primary, #ff3b30) 20%, transparent) !important;
   animation: none !important;
@@ -1200,7 +1203,7 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="sl
   100% { transform: translateY(-4px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"]:not(:empty):not(:has([data-state="idle"]))::after {
+  body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"]:has([data-state="ongoing"], [data-state="done"], [data-state="warning"], [data-state="error"])::after {
     animation: none !important;
     transform: none !important;
   }

@@ -122,12 +122,12 @@ must(src.includes("mountRowMenu") === false, "不拦截宿主右键菜单（无�
 must(src.includes('[class*="sessionRow"]::before'), "会话行左侧折线");
 must(src.includes("--cherry-tree-line"), "折线用令牌，深浅各一套");
 must(/\[class\*="sessionRow"\] > \[class\*="slot"\]\s*\{[^}]*position:\s*absolute[^}]*left:\s*14px[^}]*translate\(-50%, -50%\)/.test(src), "会话状态点挂在竖线上（不占位、不挤压标题）");
-must(/\[class\*="slot"\]:not\(:empty\):not\(:has\(\[data-state="idle"\]\)\)::after[^}]*background:\s*var\(--cherry-accent\)/.test(src), "运行状态点用强调色");
-must(/\[class\*="slot"\] > \*\s*\{\s*display:\s*none/.test(src), "隐藏宿主原转圈 svg，只留自绘的点");
+must(/\[class\*="slot"\]:has\(\[data-state="ongoing"\], \[data-state="done"\], \[data-state="warning"\], \[data-state="error"\]\)::after[^}]*background:\s*var\(--cherry-accent\)/.test(src), "运行状态点用强调色");
+must(/\[class\*="slot"\] > \*\s*\{[^}]*visibility:\s*hidden[^}]*display:\s*none/.test(src), "隐藏宿主原转圈/圆点（visibility+display），只留自绘的点");
 must(/@keyframes cherry-run-slide[\s\S]{0,200}translateY/.test(src), "运行点沿竖线上下滑动");
 must(/\[data-state="ongoing"\]\)::after[^}]*animation:\s*cherry-run-slide/.test(src), "运行中状态点滑动");
 must(/\[data-state="done"\]\)::after[^}]*state-success-primary[^}]*animation:\s*none/.test(src), "运行结束未查看：绿色静止点");
-must(/\[class\*="slot"\]:not\(:empty\):not\(:has\(\[data-state="idle"\]\)\)::after/.test(src), "空闲会话（idle 或槽位为空）不画点");
+must(/\[class\*="slot"\]:has\(\[data-state="ongoing"\], \[data-state="done"\], \[data-state="warning"\], \[data-state="error"\]\)::after/.test(src) && !/\[class\*="slot"\]:not\(:empty\)::after/.test(src), "空闲会话（idle）不画点，只有白名单状态画");
 must(/\.cherry-pins__list\s*\{[^}]*padding:\s*1px 0 0/.test(src), "置顶行与工作区行左右起点一致");
 must(/\.cherry-pin\s*\{[^}]*padding:\s*0 8px 0 30px/.test(src), "置顶行文字与工作区会话名对齐");
 must(/\.cherry-pin::before\s*\{[^}]*left:\s*17px/.test(src), "置顶行并入同一条竖线");
