@@ -34,9 +34,9 @@ must(src.includes('[data-sidebar-right-panel]:not([data-sidebar-right-panel="ful
 must(src.includes('[data-sidebar-right-panel="fullscreen"][aria-hidden="true"] { display: none !important; }'), "全屏右侧面板收起态交回宿主隐藏（防窄窗白屏）");
 
 // 1b. 左栏字号口径：会话标题与置顶条目统一 14px；置顶当前打开那条加粗
-must(/\[class\*="sessionRow"\] \[class\*="title"\] \{\s*font-size:\s*14px/.test(src), "会话标题 14px");
-must(/\[class\*="projectRow"\] \[class\*="title"\] \{\s*font-size:\s*14px/.test(src), "目录名（工作区名）14px");
-must(/\.cherry-pin__label \{[^}]*font-size:\s*14px/.test(src), "置顶条目 14px");
+must(/\[class\*="sessionRow"\] \[class\*="title"\] \{\s*font-size:\s*var\(--cherry-fs-body\)/.test(src), "会话标题走正文档令牌");
+must(/\[class\*="projectRow"\] \[class\*="title"\] \{\s*font-size:\s*var\(--cherry-fs-body\)/.test(src), "目录名走正文档令牌");
+must(/\.cherry-pin__label \{[^}]*font-size:\s*var\(--cherry-fs-body\)/.test(src), "置顶条目走正文档令牌");
 must(!/\.cherry-pin__label \{[^}]*font-weight:\s*600/.test(src) && !/cherry-pin__label[^{]*\{[^}]*font-weight:\s*600/.test(src), "置顶条目一律不加粗（当前项只靠底色区分）");
 must(!/aria-selected="true"\] \[class\*="title"\] \{\s*font-weight:\s*600/.test(src), "当前会话标题不再加粗（只靠底色）");
 
@@ -81,7 +81,7 @@ must(/\[data-chat-flow-kind="user"\]\s*\{\s*padding-right:\s*48px/.test(src), "�
 // 8b. 侧栏「工作区」小标题：文案走语言变量、12 号 600、工作区列表按文件树排版
 must(src.includes('content: var(--cherry-ws-label, "Workspaces")'), "侧栏标题文案走语言变量（不写死中文）");
 must(src.includes('--cherry-ws-label", JSON.stringify(tx("workspaces"))'), "工作区标题跟随宿主语言");
-must(/\[class\*="sectionLabel"\]::before\s*\{[^}]*font-size:\s*12px[^}]*font-weight:\s*600/.test(src), "侧栏标题 12 号 600");
+must(/\[class\*="sectionLabel"\]::before\s*\{[^}]*font-size:\s*var\(--cherry-fs-caption\)[^}]*font-weight:\s*600/.test(src), "侧栏标题走次要档令牌 + 600");
 must(/\[class\*="sidebarCol"\] \[class\*="projectRow"\]\s*\{[^}]*height:\s*34px/.test(src), "目录名行与会话行同高（34px）");
 must(/\[class\*="sidebarCol"\] \[class\*="sessionRow"\]\s*\{[^}]*padding:\s*0 8px 0 21px/.test(src), "会话行缩进挂在工作区下（与目录标题左对齐）");
 must(/\[class\*="projectRow"\] \[class\*="chevron"\]\s*\{\s*display:\s*none/.test(src), "工作区行不画展开三角");
@@ -150,7 +150,7 @@ must(src.includes('"data-cherry-pins"'), "置顶区有开关属性（data-cherry
 must(!src.includes("cherry-pins__caret"), "已去掉置顶折叠箭头");
 must(!src.includes("is-collapsed"), "已去掉折叠状态逻辑");
 must(src.includes('titleSpan.textContent = tx("pinned")'), "置顶区标题走 i18n（tx(\"pinned\")）");
-must(/\.cherry-pins__title\s*\{[^}]*font-size:\s*12px[^}]*font-weight:\s*600/.test(src), "置顶区标题与小标题同规格（12 号 600）");
+must(/\.cherry-pins__title\s*\{[^}]*font-size:\s*var\(--cherry-fs-caption\)[^}]*font-weight:\s*600/.test(src), "置顶区标题走次要档令牌 + 600");
 must(/\.cherry-pin\s*\{[^}]*height:\s*34px/.test(src) && /\.cherry-pin\s*\{[^}]*margin:\s*0/.test(src), "置顶行 34 高、无上下外边距");
 must(/\[class\*="sessionRow"\] \{\s*height:\s*34px[^}]*margin:\s*0 !important/.test(src), "会话行 34 高、无上下外边距（与置顶行统一）");
 
@@ -175,7 +175,7 @@ must(/\.cherry-pin\.is-failed \.cherry-pin__label\s*\{[^}]*color:\s*var\(--cherr
 must(!/\.cherry-pin__label\s*\{[^}]*font-weight:\s*[56]00/.test(src), "置顶标题不因未读/失败加粗");
 
 // 10b-2. 会话区顶部标题：16px / 600（2026-12-01 定稿，别按左栏「14 号常规」口径回退）
-must(/\[class\*="crumbCurrent"\]\s*\{[^}]*font-size:\s*16px/.test(src), "会话区顶部标题 16px");
+must(/\[class\*="crumbCurrent"\]\s*\{[^}]*font-size:\s*var\(--cherry-fs-title\)/.test(src), "会话区顶部标题走标题档令牌");
 must(/\[class\*="crumbCurrent"\]\s*\{[^}]*font-weight:\s*600/.test(src), "会话区顶部标题加粗 600");
 
 // 10c. 会话标题行是磨砂浮层：高度、滚动区让位、代码块吸顶点三处共用一个变量
