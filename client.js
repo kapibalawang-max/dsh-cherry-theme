@@ -307,7 +307,9 @@ body[data-cherry-skin][data-cherry-sb-closed][data-cherry-rb-open]:not([data-che
   height: var(--cherry-tab-h);
   z-index: 26;
   display: flex; align-items: center; justify-content: space-between;
-  padding: 0 12px 0 16px;
+  /* 左侧让出 macOS 窗口按钮（红黄绿）的位置：系统把它们画在窗口 (16,18)，
+     顶栏从 rail+gap 起算，这里再让 72px，品牌块才不会压在按钮下面 */
+  padding: 0 12px 0 72px;
   box-sizing: border-box;
   background: var(--cherry-glass);
   -webkit-backdrop-filter: saturate(180%) blur(30px);
@@ -697,12 +699,13 @@ body[data-cherry-skin] [class*="pageBar"]::before {
   -webkit-app-region: no-drag;
   font-family: inherit;
 }
-/* 图标栏最顶部这条也做成可拖动/双击最大化区，顶部整条都能拖 */
+/* 图标栏最顶部这条也做成可拖动/双击最大化区；图标栏已浮岛化、从 gap 起算，
+   这里只覆盖顶部一小段，不压到第一颗按钮 */
 .cherry-rail::before {
   content: "";
   position: absolute;
   top: 0; left: 0; right: 0;
-  height: var(--cherry-tab-h);
+  height: 12px;
   -webkit-app-region: drag;
 }
 .cherry-rail__btn {
