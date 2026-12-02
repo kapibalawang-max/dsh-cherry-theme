@@ -167,7 +167,6 @@ body[data-cherry-skin] {
   /* 浮岛投影：贴地一层 + 大范围柔影，浮起来才像一块玻璃板 */
   --cherry-glass-drop: 0 1px 2px rgba(20, 20, 25, 0.14), 0 14px 34px -12px rgba(20, 20, 25, 0.30);
   /* 浮岛外壳底：比玻璃深一档的柔和渐变，浮岛浮在上面才有层次 */
-  --cherry-shell: linear-gradient(135deg, #dfe4ee 0%, #d8dde8 46%, #e6eaf2 100%);
   /* 窗口本身是 macOS 原生 vibrancy（毛玻璃）：body 留透明，系统级玻璃才透得上来；
      外壳与浮岛再叠自己的玻璃。系统「降低透明度」时由下面的回退规则改回实色。 */
   background: transparent !important;
@@ -231,7 +230,6 @@ body[data-cherry-skin][data-ds-dark-theme] {
   --dsw-specific-bubble: var(--dsw-static-neutral-bluish-850);
   --dsw-specific-sidebar-nav-item-active: var(--dsw-static-neutral-bluish-750);
   --dsw-elevation-stroke-color: var(--dsw-alias-border-l4);
-  --cherry-shell: linear-gradient(135deg, #141418 0%, #17171c 48%, #1a1a20 100%);
   background: transparent !important;
 }
 
@@ -248,27 +246,9 @@ body[data-cherry-skin]:not([data-cherry-bot]) div:has(> [data-rightbar-col]) {
   overflow: hidden !important;
   grid-template-columns: var(--cherry-sidebar-w, 280px) minmax(0px, 1fr) 0px !important;
 }
-/* 液态玻璃底光：外壳底色上叠两团冷色光带（樱桃红一点、冷蓝一点）。
-   玻璃要「有东西可折」才看得出材质——没有这层光，半透明外壳压在纯色上等于纯色。
-   光带固定、不随滚动，内容滚过时玻璃会把它揉开。 */
+/* 彩色底光已去掉：窗口透明后，玻璃背后就是 macOS 桌面本身，
+   不需要再叠一层彩色光假装背景（那样会挡住桌面、也把玻璃染上色）。 */
 body[data-cherry-skin] { position: relative; }
-body[data-cherry-skin]::before {
-  content: "";
-  position: fixed;
-  /* 窗口透明后，背后就是 macOS 桌面，不需要再用彩色光假装背景；
-     只留一层极淡的暖色，让玻璃有轻微色偏，不挡桌面 */
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(60% 50% at 8% 0%, color-mix(in srgb, var(--cherry-accent) 14%, transparent), transparent 70%),
-    radial-gradient(60% 50% at 92% 100%, color-mix(in srgb, #4f8cff 12%, transparent), transparent 70%);
-}
-body[data-cherry-skin][data-ds-dark-theme]::before {
-  background:
-    radial-gradient(60% 50% at 8% 0%, color-mix(in srgb, var(--cherry-accent) 16%, transparent), transparent 70%),
-    radial-gradient(60% 50% at 92% 100%, color-mix(in srgb, #4f8cff 14%, transparent), transparent 70%);
-}
 /* 折叠/展开瞬态过渡：仅由用户点折叠按钮触发（窗口缩放/自动收起不加类，保持实时跟手） */
 body[data-cherry-skin][data-cherry-anim]:not([data-cherry-bot]) div:has(> [data-rightbar-col]) {
   transition: grid-template-columns 260ms cubic-bezier(.4, 0, .2, 1) !important;
