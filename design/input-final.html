@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>输入区定稿：无边框</title>
+<style>
+* { box-sizing: border-box; }
+html,body{margin:0;font:14px/1.55 -apple-system,"PingFang SC",sans-serif;-webkit-font-smoothing:antialiased;}
+.stage{padding:20px 22px 24px;display:flex;flex-direction:column;gap:16px;}
+.stage.light{background:#ffffff;}
+.stage.dark{background:#171717;}
+.cap{font-size:11px;font-weight:600;margin:0 0 5px;color:#86868d;}
+.stage.dark .cap{color:#8b8b93;}
+.card{width:660px;border-radius:16px;padding:9px 10px 7px;border:0;box-shadow:none;}
+.field{min-height:44px;font-size:13px;padding:5px 3px;}
+.row{display:flex;align-items:center;gap:10px;margin-top:8px;padding-top:8px;}
+.dot{width:26px;height:26px;border-radius:50%;margin-left:auto;}
+.pill{font-size:12px;}
+.model{font-size:12px;margin-left:8px;}
+.light .card{background:#f2f2f2;}
+.light .field{color:#a9a9b0;}
+.light .pill{color:#5f5f66;}
+.light .model{color:#84848c;}
+.light .row{border-top:.5px solid rgba(20,20,25,.10);}
+.light .dot{background:#ee5a4d;}
+
+.dark .card{background:#26262a;}
+.dark .field{color:#7c7c85;}
+.dark .pill{color:#a6a6ac;}
+.dark .model{color:#8b8b93;}
+.dark .row{border-top:.5px solid rgba(255,255,255,.12);}
+.dark .dot{background:#ff5a4d;}
+
+</style></head><body>
+<div class="stage light">
+  <div><p class="cap">浅色 常态</p>
+  <div class="card"><div class="field">描述你想构建的内容，/ 命令，@ 文件或会话</div><div class="row"><span class="pill">＋</span><span class="pill">完全访问</span><span class="pill">计划</span><span class="model">GLM-4.6</span><span class="dot"></span></div></div></div>
+  <div><p class="cap">浅色 点进输入区（外观不变）</p>
+  <div class="card"><div class="field">描述你想构建的内容，/ 命令，@ 文件或会话</div><div class="row"><span class="pill">＋</span><span class="pill">完全访问</span><span class="pill">计划</span><span class="model">GLM-4.6</span><span class="dot"></span></div></div></div>
+</div>
+<div class="stage dark">
+  <div><p class="cap">深色 常态</p>
+  <div class="card"><div class="field">描述你想构建的内容，/ 命令，@ 文件或会话</div><div class="row"><span class="pill">＋</span><span class="pill">完全访问</span><span class="pill">计划</span><span class="model">GLM-4.6</span><span class="dot"></span></div></div></div>
+  <div><p class="cap">深色 点进输入区（外观不变）</p>
+  <div class="card"><div class="field">描述你想构建的内容，/ 命令，@ 文件或会话</div><div class="row"><span class="pill">＋</span><span class="pill">完全访问</span><span class="pill">计划</span><span class="model">GLM-4.6</span><span class="dot"></span></div></div></div>
+</div>
+</body></html>

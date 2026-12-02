@@ -53,6 +53,8 @@ window.__ModuleLoader__.load({
         addWorkspace: "新建工作区", searchSessions: "搜索会话",
         more: "更多", moreViews: "更多视图", convViews: "会话视图",
         appearance: "外观", radius: "圆角", accent: "强调色", convWidth: "会话区宽度",
+        bodyText: "正文文字", bodyWeight: "字重",
+        wt_normal: "常规", wt_medium: "中粗", wt_bold: "较粗",
         brandRole: "品牌与角色", elements: "界面元素", reset: "恢复默认",
         roleBrandIcon: "角色 / 品牌图标", roleIcon: "角色图标", brandIcon: "品牌图标",
         roleIconTip: "角色图标（会话标题、思考提示、小桃子共用）",
@@ -81,6 +83,8 @@ window.__ModuleLoader__.load({
         addWorkspace: "New workspace", searchSessions: "Search sessions",
         more: "More", moreViews: "More views", convViews: "Conversation views",
         appearance: "Appearance", radius: "Corner radius", accent: "Accent color", convWidth: "Conversation width",
+        bodyText: "Body text", bodyWeight: "Weight",
+        wt_normal: "Regular", wt_medium: "Medium", wt_bold: "Bold",
         brandRole: "Brand and role", elements: "Interface elements", reset: "Reset to defaults",
         roleBrandIcon: "Role / brand icon", roleIcon: "Role icon", brandIcon: "Brand icon",
         roleIconTip: "Role icon, shared by the session title, thinking hint and assistant signature",
@@ -141,6 +145,8 @@ body[data-cherry-skin] {
   --cherry-tree-line: rgba(20, 20, 25, 0.13);
   --cherry-row-active: rgba(15, 17, 21, 0.09);
   --cherry-pin-active: rgba(15, 17, 21, 0.09);
+  /* 输入卡片不画边框：靠一层比内容底稍深的填充色分区；聚焦不改变外观 */
+  --cherry-composer-fill: #f2f2f2;
   background: var(--cherry-chrome) !important;
 }
 body[data-cherry-skin][data-ds-dark-theme] {
@@ -157,6 +163,7 @@ body[data-cherry-skin][data-ds-dark-theme] {
   --cherry-tree-line: rgba(255, 255, 255, 0.16);
   --cherry-row-active: rgba(255, 255, 255, 0.13);
   --cherry-pin-active: rgba(255, 255, 255, 0.13);
+  --cherry-composer-fill: #26262a;
   /* 自足深色令牌：即使宿主主题引擎未及时切换，皮肤也强制整套深色（跟随系统兜底） */
   --dsw-alias-bg-base: var(--dsw-static-neutral-bluish-950);
   --dsw-alias-bg-layer-1: var(--dsw-static-neutral-bluish-875);
@@ -1155,18 +1162,18 @@ body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [cl
 body[data-cherry-skin] [data-composer-seat] {
   background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0, var(--cherry-content) 28px) !important;
   --dsw-radius-panel: 16px;
-  --dsw-specific-input-major: var(--cherry-input);
+  --dsw-specific-input-major: var(--cherry-composer-fill);
   --dsw-alias-button-info-fill: var(--cherry-accent);
   --dsw-alias-button-info-hover: var(--cherry-accent-hover);
   --dsw-alias-state-business-primary: var(--cherry-accent);
 }
 
-/* 输入框：柔和浅阴影浮起 + 清晰可见的中性描边（颜色随主题走，深色也看得见）；聚焦不改描边颜色 */
+/* 输入框：不画边框，用一层比内容底稍深的填充色把输入区和正文分开；聚焦不改外观 */
 body[data-cherry-skin] [data-composer-card] {
-  background: var(--cherry-content) !important;
-  border: 1px solid color-mix(in srgb, var(--cherry-icon) 72%, transparent) !important;
-  box-shadow: 0 1px 2px rgba(16, 20, 28, 0.05), 0 6px 16px rgba(16, 20, 28, 0.08) !important;
-  transition: box-shadow 160ms ease-out, border-color 160ms ease-out !important;
+  background: var(--cherry-composer-fill) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  transition: none !important;
 }
 
 /* 底部状态读数：宿主给每一项的标签加了 overflow:hidden + 省略号，空间一紧就把数字
@@ -1195,16 +1202,10 @@ body[data-cherry-skin] [data-composer-dock] [class*="pill"] {
     white-space: nowrap !important;
   }
 }
+/* 聚焦不画任何效果：整块底色已说明这是输入区，点进去不再额外描边或发光 */
 body[data-cherry-skin] [data-composer-card]:focus-within {
-  border-color: color-mix(in srgb, var(--cherry-icon) 72%, transparent) !important;
-  box-shadow: 0 1px 2px rgba(16, 20, 28, 0.05), 0 6px 16px rgba(16, 20, 28, 0.08) !important;
-}
-body[data-cherry-skin][data-ds-dark-theme] [data-composer-card] {
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 22px rgba(0, 0, 0, 0.45) !important;
-}
-body[data-cherry-skin][data-ds-dark-theme] [data-composer-card]:focus-within {
-  border-color: color-mix(in srgb, var(--cherry-icon) 72%, transparent) !important;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 22px rgba(0, 0, 0, 0.45) !important;
+  border: 0 !important;
+  box-shadow: none !important;
 }
 
 /* ================= 7. 用户气泡：中性灰圆泡 ================= */
@@ -1506,19 +1507,19 @@ body[data-cherry-skin][data-cherry-bot] [class*="tabs"]:has(> [data-conversation
   margin: revert !important;
   padding: revert !important;
 }
-/* 输入区：沿用皮肤的白底 + 描边质感，但不再改宿主的内容宽度变量 */
+/* 输入区：DS Bot 里沿用同一套「浅底分区、不画边框、聚焦无效果」的输入卡，但不再改宿主的内容宽度变量 */
 body[data-cherry-skin][data-cherry-bot] [data-composer-seat] {
   background: transparent !important;
 }
 body[data-cherry-skin][data-cherry-bot] [data-composer-card] {
-  background: var(--cherry-content) !important;
-  border: 1px solid color-mix(in srgb, var(--cherry-icon) 55%, transparent) !important;
+  background: var(--cherry-composer-fill) !important;
+  border: 0 !important;
   border-radius: 18px !important;
-  box-shadow: 0 1px 2px rgba(16, 20, 28, 0.04), 0 6px 16px rgba(16, 20, 28, 0.06) !important;
+  box-shadow: none !important;
 }
 body[data-cherry-skin][data-cherry-bot] [data-composer-card]:focus-within {
-  border-color: color-mix(in srgb, var(--cherry-icon) 55%, transparent) !important;
-  box-shadow: 0 1px 2px rgba(16, 20, 28, 0.04), 0 6px 16px rgba(16, 20, 28, 0.06) !important;
+  border: 0 !important;
+  box-shadow: none !important;
 }
 /* DS Bot 自己的聊天气泡：换成皮肤的气泡色与圆角 */
 body[data-cherry-skin][data-cherry-bot] .bt-bubble {
@@ -1544,7 +1545,7 @@ body[data-cherry-skin][data-cherry-bot] .bt-row:hover {
   background: var(--cherry-row-active) !important;
 }
 
-/* 输入框聚焦不再单独画聚焦环（整框描边已提供边界；聚焦不改变描边颜色） */
+/* 输入框聚焦不画聚焦环（整块底色已给出边界；聚焦也不额外描边或发光） */
 body[data-cherry-skin] [data-composer-seat] [contenteditable="true"]:focus-visible,
 body[data-cherry-skin] [data-composer-seat] textarea:focus-visible {
   outline: none !important;
@@ -1640,6 +1641,15 @@ body[data-cherry-skin] {
 }
 /* 正文中文轻微字距，读起来更透气 */
 body[data-cherry-skin] [data-conversation-content] [data-chat-flow-kind] { letter-spacing: 0.012em; }
+/* 正文字重三档。宿主没有字重设置项：正文写死 400、加粗 600，中文字形在 400 下偏轻，
+   想要厚一点只能改皮肤。只动正文根节点的字重，标题、加粗、代码各自的口径不变。
+   必须压在 markdown 根节点上——宿主用 font 简写把 400 写死在那儿，改外层容器是无效的。 */
+body[data-cherry-skin][data-cherry-body-weight="medium"] [data-conversation-content] [class*="markdown"] { font-weight: 500 !important; }
+body[data-cherry-skin][data-cherry-body-weight="bold"] [data-conversation-content] [class*="markdown"] { font-weight: 600 !important; }
+/* 加粗在「较粗」档下再提一档，否则正文 600 会和加粗糊成一片，层级反而没了。 */
+body[data-cherry-skin][data-cherry-body-weight="bold"] [data-conversation-content] [class*="markdown"] :where(strong, b) { font-weight: 700 !important; }
+/* 代码不跟随正文：等宽字形本来就显重，跟着变粗会糊成一团。 */
+body[data-cherry-skin][data-cherry-body-weight] [data-conversation-content] [class*="markdown"] :where(pre, pre code) { font-weight: 400 !important; }
 /* 时间 / 计数 / 角标 / 表格数字用等宽数字，纵向对齐更齐整 */
 body[data-cherry-skin] [class*="time"],
 body[data-cherry-skin] .cherry-pins__count,
@@ -1776,7 +1786,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       radius: "md", accent: "cherry", tabs: true, actions: true, tick: true,
       meAvatar: true, pins: true, convWidth: "official",
       runIcon: "🍑", brandName: "DeepSeek Harness",
-      brandLogo: "", roleName: "小桃子"
+      brandLogo: "", roleName: "小桃子", bodyWeight: "normal"
     });
     function loadCherrySettings() {
       const def = CHERRY_DEFAULTS;
@@ -1796,7 +1806,9 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
           runIcon: (typeof o.runIcon === "string" && o.runIcon.trim()) ? o.runIcon : def.runIcon,
           brandName: (typeof o.brandName === "string" && o.brandName.trim()) ? o.brandName : def.brandName,
           brandLogo: (typeof o.brandLogo === "string") ? o.brandLogo : def.brandLogo,
-          roleName: (typeof o.roleName === "string" && o.roleName.trim()) ? o.roleName : def.roleName
+          roleName: (typeof o.roleName === "string" && o.roleName.trim()) ? o.roleName : def.roleName,
+          // 新增项必须在这里显式读回来：漏掉就会被默认值顶掉，表现为「点了没反应、刷新就还原」。
+          bodyWeight: (o.bodyWeight === "medium" || o.bodyWeight === "bold") ? o.bodyWeight : def.bodyWeight
         };
       } catch (e) { return def; }
     }
@@ -1815,6 +1827,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         b.setAttribute("data-cherry-tick", s.tick ? "on" : "off");
         b.setAttribute("data-cherry-me", s.meAvatar ? "on" : "off");
         b.setAttribute("data-cherry-pins", s.pins ? "on" : "off");
+        b.setAttribute("data-cherry-body-weight", s.bodyWeight === "medium" || s.bodyWeight === "bold" ? s.bodyWeight : "normal");
         b.setAttribute("data-cherry-conv-width", s.convWidth === "full" ? "full" : "official");
         b.style.setProperty("--cherry-radius", CHERRY_RADIUS[s.radius] || CHERRY_RADIUS.md);
         b.style.setProperty("--cherry-accent", CHERRY_ACCENTS[s.accent] || CHERRY_ACCENTS.cherry);
@@ -2054,7 +2067,8 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         group(tx("appearance"), [
           seg(tx("radius"), "radius", ["sm", "md", "lg"], function (o) { return tx("rad_" + o); }),
           seg(tx("accent"), "accent", ["cherry", "coral", "rose", "indigo"], function (o) { return tx("acc_" + o); }),
-          seg(tx("convWidth"), "convWidth", ["official", "full"], function (o) { return tx("w_" + o); })
+          seg(tx("convWidth"), "convWidth", ["official", "full"], function (o) { return tx("w_" + o); }),
+          seg(tx("bodyWeight"), "bodyWeight", ["normal", "medium", "bold"], function (o) { return tx("wt_" + o); })
         ]),
         group(tx("brandRole"), [
           iconBrandRow(),

@@ -43,6 +43,12 @@ must(!/aria-selected="true"\] \[class\*="title"\] \{\s*font-weight:\s*600/.test(
 // 2. 主输入框聚焦环：不能裸删 outline，必须给聚焦可见样式
 must(src.includes('[data-composer-seat] textarea:focus-visible'), "主输入框有 focus-visible 聚焦环");
 
+// 2b. 输入卡片不画边框、聚焦也不加任何效果：靠填充色分区
+must(/\[data-composer-card\] \{\s*background: var\(--cherry-composer-fill\)[^}]*border: 0 !important[^}]*box-shadow: none !important/.test(src), "输入卡片用填充色分区、不画边框、不投影");
+must(/\[data-composer-card\]:focus-within \{\s*border: 0 !important;\s*box-shadow: none !important;/.test(src), "输入卡片聚焦不加描边或光晕");
+must(!src.includes("--cherry-composer-ring") && !src.includes("--cherry-composer-halo"), "输入卡片没有残留的聚焦光晕令牌");
+must(!src.includes("border: 1px solid color-mix(in srgb, var(--cherry-icon)"), "输入卡片不再用冷灰描边");
+
 // 3. 插件更新改为提示而非强制刷新（避免丢草稿）
 must(/function\s+showUpdateBanner\s*\(/.test(src), "含 showUpdateBanner()");
 must(src.includes("cherry-update-toast"), "含 cherry-update-toast（更新提示样式/元素）");
@@ -378,6 +384,18 @@ must(src.includes('[class*="nIjNjW_label"]'), "保留 Agent 预设标签 nIjNjW_
 must(!/\[class\*="nIjNjW_label"\]\s*\{\s*display:\s*none/.test(src), "模式胶囊不再被 display:none 藏掉");
 must(/@container \(width > 400px\)[\s\S]{0,220}nIjNjW_label[\s\S]{0,120}display: inline-flex/.test(src), "标题行够宽时显示模式胶囊（容器查询门控）");
 must(src.includes('border-radius: 999px !important;'), "模式胶囊做成圆角胶囊");
+
+// 正文字重三档：常规 400 / 中粗 500 / 较粗 600，且必须压在 markdown 根节点上
+// （宿主用 font 简写把 400 写死在根节点，改外层容器无效）
+must(/data-cherry-body-weight="medium"\][^{]*\[class\*="markdown"\]\s*\{\s*font-weight:\s*500 !important/.test(src), "中粗档正文 500");
+must(/data-cherry-body-weight="bold"\][^{]*\[class\*="markdown"\]\s*\{\s*font-weight:\s*600 !important/.test(src), "较粗档正文 600");
+must(/data-cherry-body-weight="bold"\][^{]*:where\(strong, b\)\s*\{\s*font-weight:\s*700 !important/.test(src), "较粗档下加粗提到 700，保住层级");
+must(/data-cherry-body-weight\][^{]*:where\(pre, pre code\)\s*\{\s*font-weight:\s*400 !important/.test(src), "代码块不跟随正文字重");
+// 新增设置项必须同时出现在默认值、读回逻辑、应用逻辑、设置界面四处，缺一处就会「点了没反应、刷新还原」
+must(src.includes('bodyWeight: "normal"'), "字重有默认值");
+must(/bodyWeight:\s*\(o\.bodyWeight === "medium" \|\| o\.bodyWeight === "bold"\)/.test(src), "字重能从存储读回（漏掉会被默认值顶掉）");
+must(/setAttribute\("data-cherry-body-weight"/.test(src), "字重写到 body 上");
+must(/seg\(tx\("bodyWeight"\), "bodyWeight", \["normal", "medium", "bold"\]/.test(src), "设置界面有字重三档");
 
 // 输出
 let failed = 0;
