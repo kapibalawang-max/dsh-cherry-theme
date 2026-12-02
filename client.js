@@ -216,8 +216,8 @@ body[data-cherry-skin][data-ds-dark-theme] {
 /* ================= 1. 外框：留出左侧图标栏，底色用 chrome ================= */
 body[data-cherry-skin]:not([data-cherry-bot]) div:has(> [data-rightbar-col]) {
   box-sizing: border-box !important;
-  /* 顶部让出顶栏高度 + 上下两个缝隙；左侧让出图标栏宽度 + 两个缝隙 + 图标栏与面板之间那一道 */
-  padding: calc(var(--cherry-tab-h) + var(--cherry-gap) * 2) var(--cherry-gap) var(--cherry-gap) calc(var(--cherry-rail) + var(--cherry-gap) * 3) !important;
+  /* 顶部条贴窗口上沿，内容从它下面 + 一道缝开始；左侧让出图标栏宽度 + 两侧缝 + 与面板之间那道 */
+  padding: calc(var(--cherry-tab-h) + var(--cherry-gap)) var(--cherry-gap) var(--cherry-gap) calc(var(--cherry-rail) + var(--cherry-gap) * 3) !important;
   /* 浮岛之间的缝隙：外壳本身铺一层柔和渐变，两块玻璃浮在上面才看得出「浮起来」 */
   gap: var(--cherry-gap) !important;
   background: var(--cherry-shell) !important;
@@ -302,19 +302,19 @@ body[data-cherry-skin][data-cherry-sb-closed][data-cherry-rb-open]:not([data-che
 /* ================= 1b. 顶部浏览器式标签栏（外壳） ================= */
 .cherry-tabbar {
   position: fixed;
-  /* 浮岛：左右各让出 gap，不贴窗口边 */
-  left: calc(var(--cherry-rail) + var(--cherry-gap) * 2); right: var(--cherry-gap); top: var(--cherry-gap);
+  /* 顶部条：横贯整窗，贴着窗口上沿（不是浮岛） */
+  left: 0; right: 0; top: 0;
   height: var(--cherry-tab-h);
   z-index: 26;
   display: flex; align-items: center; justify-content: space-between;
-  /* 交通灯已落在左侧图标栏那块浮岛上，顶栏不必再让位，品牌块紧凑贴左 */
-  padding: 0 12px 0 16px;
+  /* 左侧让出 macOS 红黄绿按钮（系统画在窗口 (16,18)），品牌块落在按钮右边 */
+  padding: 0 12px 0 84px;
   box-sizing: border-box;
   background: var(--cherry-glass);
   -webkit-backdrop-filter: saturate(180%) blur(30px);
   backdrop-filter: saturate(180%) blur(30px);
-  border-radius: var(--cherry-radius);
-  box-shadow: 0 1px 2px var(--cherry-glass-shadow), 0 8px 24px -12px var(--cherry-glass-shadow);
+  border-radius: 0;
+  box-shadow: 0 1px 0 var(--cherry-glass-edge);
   -webkit-app-region: drag;
   font-family: inherit;
 }
@@ -687,9 +687,8 @@ body[data-cherry-skin] [class*="pageBar"]::before {
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  /* 顶部留出 macOS 红黄绿按钮的空位：系统画在窗口 (16,18)，图标栏从 gap 起算，
-     这里再留 40px，三颗按钮正好浮在图标栏这块玻璃上，第一颗图标落在按钮下方 */
-  padding: 40px 0 14px;
+  /* 交通灯归顶部条了，图标栏顶部回到常规内边距 */
+  padding: 14px 0;
   box-sizing: border-box;
   background: var(--cherry-glass);
   -webkit-backdrop-filter: saturate(180%) blur(30px);
@@ -700,11 +699,11 @@ body[data-cherry-skin] [class*="pageBar"]::before {
   -webkit-app-region: no-drag;
   font-family: inherit;
 }
-/* 图标栏最顶部这条也做成可拖动/双击最大化区：从交通灯下方起算，不压到系统按钮 */
+/* 顶部条已横贯整窗可拖，图标栏这条只留一小段空白即可 */
 .cherry-rail::before {
   content: "";
   position: absolute;
-  top: 32px; left: 0; right: 0;
+  top: 0; left: 0; right: 0;
   height: 10px;
   -webkit-app-region: drag;
 }
