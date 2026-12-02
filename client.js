@@ -289,7 +289,7 @@ body[data-cherry-skin][data-cherry-sb-closed]:not([data-cherry-bot]):not([data-c
 }
 body[data-cherry-skin][data-cherry-sb-closed] .cherry-resizer { display: none !important; }
 body[data-cherry-skin][data-cherry-sb-closed]:not([data-cherry-bot]) [class*="centerCol"] {
-  border-left: 0.5px solid var(--cherry-divider) !important;
+  border-left: 0 !important;
   border-radius: var(--cherry-radius) !important;
 }
 body[data-cherry-skin][data-cherry-sb-closed][data-cherry-rb-open]:not([data-cherry-bot]) [class*="centerCol"] {
@@ -307,7 +307,6 @@ body[data-cherry-skin][data-cherry-sb-closed][data-cherry-rb-open]:not([data-che
   background: var(--cherry-glass);
   -webkit-backdrop-filter: saturate(180%) blur(30px);
   backdrop-filter: saturate(180%) blur(30px);
-  box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge);
   -webkit-app-region: drag;
   font-family: inherit;
 }
@@ -442,19 +441,18 @@ body[data-cherry-skin]:not([data-cherry-bot]) [class*="sidebarCol"] {
   background-image: none !important;
   -webkit-backdrop-filter: saturate(180%) blur(30px) !important;
   backdrop-filter: saturate(180%) blur(30px) !important;
-  border: 0.5px solid var(--cherry-divider) !important;
+  border: 0 !important;
   border-radius: var(--cherry-radius) 0 0 var(--cherry-radius) !important;
-  box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge) !important;
+  box-shadow: none !important;
   overflow: hidden !important;
 }
 body[data-cherry-skin]:not([data-cherry-bot]) [class*="centerCol"] {
   margin: 0 !important;
   /* 阅读面保持实色：正文要清晰，玻璃只给外壳与浮层 */
   background: var(--cherry-content) !important;
-  border: 0.5px solid var(--cherry-divider) !important;
-  border-left: 0 !important;
+  border: 0 !important;
   border-radius: 0 var(--cherry-radius) var(--cherry-radius) 0 !important;
-  box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge) !important;
+  box-shadow: none !important;
   overflow: hidden !important;
   --dsw-alias-bg-base: var(--cherry-content);
   --dsw-radius-panel: 10px;
@@ -689,7 +687,6 @@ body[data-cherry-skin] [class*="pageBar"]::before {
   background: var(--cherry-glass);
   -webkit-backdrop-filter: saturate(180%) blur(30px);
   backdrop-filter: saturate(180%) blur(30px);
-  box-shadow: inset -0.5px 0 0 var(--cherry-glass-edge);
   color: var(--cherry-icon);
   -webkit-app-region: no-drag;
   font-family: inherit;
