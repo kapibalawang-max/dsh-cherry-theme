@@ -1371,7 +1371,8 @@ body[data-cherry-skin] [data-composer-card] {
    它走宿主 MenuSurface，带 data-trigger-menu 标记，材质同样由内层 .material 画。
    这里按 [data-trigger-menu] 定位，不依赖哈希类名。 */
 body[data-cherry-skin] [data-trigger-menu] > [aria-hidden="true"] {
-  background: var(--cherry-glass-strong) !important;
+  /* 弹窗里是文字列表，玻璃必须够实才读得清：用 94% 内容底色，只留一点点透光 */
+  background: color-mix(in srgb, var(--cherry-content) 94%, transparent) !important;
   -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
   backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
 }
@@ -1387,7 +1388,8 @@ body[data-cherry-skin] [data-trigger-menu] {
    只针对「从输入框触发的菜单」——用 [data-anchor-side] 区分不了来源，所以按「弹窗里含菜单项」+
    限定在输入卡片附近弹出的菜单，用 body 上的标记类由 JS 打（见 mountComposerMenuGlass）。 */
 body[data-cherry-skin][data-cherry-composer-menu] [data-menu-material="translucent"] > [aria-hidden="true"] {
-  background: var(--cherry-glass-strong) !important;
+  /* 弹窗里是文字列表，玻璃必须够实才读得清：用 94% 内容底色，只留一点点透光 */
+  background: color-mix(in srgb, var(--cherry-content) 94%, transparent) !important;
   -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
   backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
 }
