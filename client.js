@@ -193,16 +193,17 @@ body[data-cherry-skin][data-ds-dark-theme] {
   --cherry-tree-line: rgba(255, 255, 255, 0.16);
   --cherry-row-active: rgba(255, 255, 255, 0.13);
   --cherry-composer-fill: #26262a;
-  /* 液态玻璃（深色）：更暗的半透明底 + 冷白顶边高光；同样要够透，能看见桌面 */
-  --cherry-glass: color-mix(in srgb, #1b1b1f 30%, transparent);
-  --cherry-glass-strong: color-mix(in srgb, #1b1b1f 52%, transparent);
-  --cherry-glass-edge: rgba(255, 255, 255, 0.30);
-  --cherry-glass-rim: rgba(255, 255, 255, 0.14);
-  --cherry-glass-shadow: rgba(0, 0, 0, 0.62);
+  /* 液态玻璃（深色）：深色底要立得住——太透会让桌面亮色透上来、面板发灰、文字对比掉。
+     52% / 72% 仍能看见桌面在动，但深色面板不糊。 */
+  --cherry-glass: color-mix(in srgb, #1b1b1f 52%, transparent);
+  --cherry-glass-strong: color-mix(in srgb, #1b1b1f 72%, transparent);
+  --cherry-glass-edge: rgba(255, 255, 255, 0.34);
+  --cherry-glass-rim: rgba(255, 255, 255, 0.18);
+  --cherry-glass-shadow: rgba(0, 0, 0, 0.7);
   --cherry-glass-sheen:
     inset 0 1px 0 var(--cherry-glass-edge),
-    inset 0 18px 28px -22px rgba(255, 255, 255, 0.22),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 20px 30px -22px rgba(255, 255, 255, 0.30),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.10),
     0 0 0 0.5px var(--cherry-glass-rim);
   --cherry-glass-drop: 0 1px 1.5px rgba(0, 0, 0, 0.5), 0 12px 34px -10px rgba(0, 0, 0, 0.7);
   /* 自足深色令牌：即使宿主主题引擎未及时切换，皮肤也强制整套深色（跟随系统兜底） */
@@ -1921,6 +1922,45 @@ body[data-cherry-skin][data-cherry-conv-width="full"] [class*="widthHandle"] {
   box-shadow: var(--cherry-glass-sheen), 0 12px 34px -10px var(--cherry-glass-shadow); cursor: pointer;
 }
 .cherry-update-toast:hover { color: var(--cherry-accent); }
+/* ===== 深色模式整体校准 =====
+   深色下几个常见问题：①玻璃太透→面板发灰、文字对比掉（已在令牌里调实）；
+   ②分隔线/描边太淡→结构糊成一片；③代码块、引用块、表格这些正文块和底色贴太近；
+   ④滚动条在深色里几乎看不见。这里逐项补。 */
+body[data-cherry-skin][data-ds-dark-theme] {
+  /* 分隔线提亮一档，深色下结构才分得开 */
+  --cherry-divider: rgba(255, 255, 255, 0.16);
+  --cherry-tree-line: rgba(255, 255, 255, 0.20);
+  /* 悬停/选中底色提亮，深色下才有反馈 */
+  --cherry-row-active: rgba(255, 255, 255, 0.16);
+}
+/* 正文块：代码块、引用块、表格在深色里和底色拉开一档，边界清楚 */
+body[data-cherry-skin][data-ds-dark-theme] [data-conversation-content] pre,
+body[data-cherry-skin][data-ds-dark-theme] [data-conversation-content] blockquote,
+body[data-cherry-skin][data-ds-dark-theme] [data-conversation-content] table {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+body[data-cherry-skin][data-ds-dark-theme] [data-conversation-content] blockquote {
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+/* 行内代码：深色下给一点亮底，别和正文糊在一起 */
+body[data-cherry-skin][data-ds-dark-theme] [data-conversation-content] :not(pre) > code {
+  background: rgba(255, 255, 255, 0.10) !important;
+}
+/* 滚动条：深色下提亮，才看得见 */
+body[data-cherry-skin][data-ds-dark-theme] [class*="scrollBody"] {
+  scrollbar-color: rgba(255, 255, 255, 0.28) transparent !important;
+}
+body[data-cherry-skin][data-ds-dark-theme] [class*="scrollBody"]::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.24) !important;
+  background-clip: padding-box !important;
+}
+body[data-cherry-skin][data-ds-dark-theme] [class*="scrollBody"]:hover::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.42) !important;
+  background-clip: padding-box !important;
+}
+/* 侧栏时间戳：深色下再提亮一点，别太淡 */
+body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"] { color: #a8acb4 !important; }
+
 /* ====== 本轮修复：选中色 / 置顶行高 / 侧栏时间戳 / 窄窗会话列表开关 / 视图标签切换器 / 会话页签区分 ====== */
 body[data-cherry-skin] ::selection { background: color-mix(in srgb, var(--cherry-accent) 26%, transparent); color: inherit; }
 body[data-cherry-skin] ::-moz-selection { background: color-mix(in srgb, var(--cherry-accent) 26%, transparent); color: inherit; }
