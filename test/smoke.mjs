@@ -182,6 +182,10 @@ must(/\[class\*="crumbCurrent"\]\s*\{[^}]*font-weight:\s*600/.test(src), "会话
 must(src.includes("--cherry-header-h:"), "标题行高度抽成 --cherry-header-h");
 must(/header\[data-window-drag\]:has\(\[class\*="titleCluster"\]\)\s*\{[^}]*height:\s*var\(--cherry-header-h\)/.test(src), "标题行高度用变量");
 must(/\[class\*="scrollBody"\]\s*\{[^}]*scroll-padding-top:\s*var\(--cherry-header-h\)/.test(src), "滚动区顶部让位用同一个变量（scroll-padding 不推内容）");
+const stripComments = src.replace(/\/\*[\s\S]*?\*\//g, "");
+must(!/\[class\*="scrollBody"\]\s*\{[^}]*overscroll-behavior:\s*contain/.test(stripComments), "滚动区不写 overscroll-behavior:contain（会让滚到边界粘住）");
+must(!stripComments.includes("content-visibility: auto"), "消息不用 content-visibility（高度估值会跳）");
+must(/\[class\*="scrollBody"\]\s*\{[^}]*overflow-anchor:\s*auto/.test(src), "滚动区保留原生滚动锚定");
 must(/\[class\*="bannerWrap"\]\s*\{\s*top:\s*var\(--cherry-header-h\)/.test(src), "代码块吸顶点用同一个变量");
 must(/header\[data-window-drag\]:has\(\[class\*="titleCluster"\]\)\s*\{[^}]*--cherry-content\) 9[0-9]%/.test(src), "标题行底色够实（≥90%），滚过正文不会糊成重影");
 must(src.includes('header[data-window-drag]:has([class*="titleCluster"])::after'), "标题行下沿有渐变过渡，内容不被切出硬边");

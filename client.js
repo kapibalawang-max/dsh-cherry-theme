@@ -650,13 +650,12 @@ body[data-cherry-skin][data-cherry-rb-open] [class*="centerCol"] {
 @media (prefers-reduced-motion: reduce) {
   body[data-cherry-skin] [class*="centerCol"] { transition: none !important; }
 }
-/* 消息列表：给每条消息加布局/绘制隔离，长会话滚动时只重绘可见区域，
-   减少整条列表的样式重算与重绘（content-visibility 让屏幕外的消息跳过渲染）。
-   只作用于真正的消息条目；「加载更早」那一条是宿主的历史加载条，不套隔离，
-   否则它的高度会被 contain-intrinsic-size 估错，滚到顶部时按钮被挤掉看不见。 */
+/* 消息列表：每条消息做布局/绘制隔离，减少整条列表的重算与重绘。
+   注意不要用 content-visibility: auto —— 它会让屏幕外的消息跳过渲染、高度按估值算，
+   导致滚动条长度跳变、滚到某条时页面跳动、和宿主的滚动锚定/自动跟底互相打架。
+   改用 contain: layout paint：只隔离，不跳过渲染，高度始终是真实值。 */
 body[data-cherry-skin] [data-conversation-content] [data-chat-flow-kind]:not([data-chat-history]) {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 120px;
+  contain: layout paint;
 }
 /* 「加载更早」按钮：宿主默认底色是 interactive-bg-hover-solid（浅色下几乎和背景同色），
    皮肤里换成玻璃小胶囊，保证滚到顶部时看得见、点得到。 */
@@ -687,17 +686,22 @@ body[data-cherry-skin] [class*="scrollBody"] {
   scrollbar-width: thin !important;
   scrollbar-color: color-mix(in srgb, var(--cherry-icon) 28%, transparent) transparent !important;
   -ms-overflow-style: auto !important;
-  overscroll-behavior: contain;
+  /* 不要写 overscroll-behavior: contain —— 它会让触控板/滚轮滚到边界时"粘住"，
+     表现为滚不到头、到底后继续滚没反馈。宿主自己按需用 none，交给它管。 */
   /* 不要写 scroll-behavior: smooth —— 宿主切会话时用 scrollTop 直接定位到底部，
      平滑滚动会把这次定位变成动画，动画途中被重渲染打断就停在半路（停不到最新消息）。 */
   scroll-behavior: auto;
   /* 顶部让出标题行浮层的高度；用 scroll-padding 而不是 padding-top，
      这样「滚到底」时最后一条消息不会被这段留白顶出可视区。 */
   scroll-padding-top: var(--cherry-header-h);
+  /* 新消息追加时靠浏览器原生的滚动锚定保持视口稳定，不要关掉 */
+  overflow-anchor: auto;
 }
 body[data-cherry-skin] [class*="scrollBody"]::-webkit-scrollbar {
-  width: 8px !important;
-  height: 8px !important;
+  /* 10px + 2px 透明边 = 视觉 6px；宿主用 scrollbar-gutter:stable 预留了位置，
+     宽度别压得太窄，否则有/无滚动条时内容会轻微横移 */
+  width: 10px !important;
+  height: 10px !important;
   display: block !important;
   background: transparent !important;
 }
@@ -1450,7 +1454,7 @@ body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"])::af
 /* 标题行是浮层，不再占位。原来用 padding-top 让位，但那会把内容整体下推，
    滚到底时最后一条消息被这段留白顶出可视区（切会话后停不到最新消息）。
    改成在内容首条上留 scroll-margin，并靠 scroll-padding-top 处理吸附，不再推整体。 */
-body[data-cherry-skin] [data-conversation-content] [class*="scrollBody"] [data-chat-flow-kind]:first-child {
+body[data-cherry-skin] [data-conversation-content] [class*="scrollBody"] [data-chat-flow-kind] {
   scroll-margin-top: var(--cherry-header-h);
 }
 /* 代码块顶部标题栏（语言名 + 复制按钮）天生 sticky top:0 z-index:6：
