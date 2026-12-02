@@ -137,10 +137,12 @@ body[data-cherry-skin] {
   --cherry-gap: 10px;
   --cherry-radius: 12px;
   --cherry-chrome: #f1f1f1;
-  --cherry-content: #ffffff;
-  --cherry-content-2: #ffffff;
-  --cherry-input: #f6f6f6;
-  --cherry-bubble: #f2f2f2;
+  /* 会话区底色：纯白太刺眼、和外壳也拉不开层次；用极浅的暖灰 #fbfbfc，
+     比纯白柔和，又和外壳 #f1f1f1 有一档差，浮岛浮得起来。 */
+  --cherry-content: #fbfbfc;
+  --cherry-content-2: #f7f7f9;
+  --cherry-input: #f2f2f4;
+  --cherry-bubble: #eeeff2;
   --cherry-tab-active: #e2e2e2;
   --cherry-accent: #ee5a4d;
   --cherry-accent-hover: #d8402f;
