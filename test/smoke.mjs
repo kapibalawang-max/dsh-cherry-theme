@@ -181,7 +181,7 @@ must(/\[class\*="crumbCurrent"\]\s*\{[^}]*font-weight:\s*600/.test(src), "会话
 // 10c. 会话标题行是磨砂浮层：高度、滚动区让位、代码块吸顶点三处共用一个变量
 must(src.includes("--cherry-header-h:"), "标题行高度抽成 --cherry-header-h");
 must(/header\[data-window-drag\]:has\(\[class\*="titleCluster"\]\)\s*\{[^}]*height:\s*var\(--cherry-header-h\)/.test(src), "标题行高度用变量");
-must(/\[class\*="scrollBody"\]\s*\{\s*padding-top:\s*var\(--cherry-header-h\)/.test(src), "滚动区顶部让位用同一个变量");
+must(/\[class\*="scrollBody"\]\s*\{[^}]*scroll-padding-top:\s*var\(--cherry-header-h\)/.test(src), "滚动区顶部让位用同一个变量（scroll-padding 不推内容）");
 must(/\[class\*="bannerWrap"\]\s*\{\s*top:\s*var\(--cherry-header-h\)/.test(src), "代码块吸顶点用同一个变量");
 must(/header\[data-window-drag\]:has\(\[class\*="titleCluster"\]\)\s*\{[^}]*--cherry-content\) 9[0-9]%/.test(src), "标题行底色够实（≥90%），滚过正文不会糊成重影");
 must(src.includes('header[data-window-drag]:has([class*="titleCluster"])::after'), "标题行下沿有渐变过渡，内容不被切出硬边");

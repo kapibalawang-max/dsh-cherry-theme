@@ -1,6 +1,6 @@
 {
   "name": "dsh-cherry-theme",
-  "version": "0.1.24",
+  "version": "0.1.25",
   "private": false,
   "type": "module",
   "description": "Cherry Studio inspired skin plugin for DeepSeek Harness (light + dark)",

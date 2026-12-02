@@ -586,7 +586,12 @@ body[data-cherry-skin] [class*="scrollBody"] {
   scrollbar-color: color-mix(in srgb, var(--cherry-icon) 28%, transparent) transparent !important;
   -ms-overflow-style: auto !important;
   overscroll-behavior: contain;
-  scroll-behavior: smooth;
+  /* 不要写 scroll-behavior: smooth —— 宿主切会话时用 scrollTop 直接定位到底部，
+     平滑滚动会把这次定位变成动画，动画途中被重渲染打断就停在半路（停不到最新消息）。 */
+  scroll-behavior: auto;
+  /* 顶部让出标题行浮层的高度；用 scroll-padding 而不是 padding-top，
+     这样「滚到底」时最后一条消息不会被这段留白顶出可视区。 */
+  scroll-padding-top: var(--cherry-header-h);
 }
 body[data-cherry-skin] [class*="scrollBody"]::-webkit-scrollbar {
   width: 8px !important;
@@ -1271,9 +1276,11 @@ body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"])::af
   pointer-events: none !important;
   background: linear-gradient(to bottom, color-mix(in srgb, var(--cherry-content) 90%, transparent), transparent) !important;
 }
-/* 标题行改为浮层后不再占位：滚动区顶部让出 54px，内容滚到标题行下方时透过磨砂可见 */
-body[data-cherry-skin] [data-conversation-content] [class*="scrollBody"] {
-  padding-top: var(--cherry-header-h) !important;
+/* 标题行是浮层，不再占位。原来用 padding-top 让位，但那会把内容整体下推，
+   滚到底时最后一条消息被这段留白顶出可视区（切会话后停不到最新消息）。
+   改成在内容首条上留 scroll-margin，并靠 scroll-padding-top 处理吸附，不再推整体。 */
+body[data-cherry-skin] [data-conversation-content] [class*="scrollBody"] [data-chat-flow-kind]:first-child {
+  scroll-margin-top: var(--cherry-header-h);
 }
 /* 代码块顶部标题栏（语言名 + 复制按钮）天生 sticky top:0 z-index:6：
    吸附点下移到标题行下沿，避免它钻进标题行区域把标题盖住 */
