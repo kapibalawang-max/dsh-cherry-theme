@@ -152,8 +152,9 @@ body[data-cherry-skin] {
   --cherry-glass-strong: color-mix(in srgb, #ffffff 88%, transparent);
   --cherry-glass-edge: rgba(255, 255, 255, 0.85);
   --cherry-glass-shadow: rgba(20, 20, 25, 0.14);
-  /* body 底色交给底光层：实色会把 ::before 的光团整个盖住 */
-  background: transparent !important;
+  /* 浮岛外壳底：比玻璃深一档的柔和渐变，浮岛浮在上面才有层次 */
+  --cherry-shell: linear-gradient(135deg, #eceef3 0%, #e7e9ef 48%, #eef0f4 100%);
+  background: var(--cherry-chrome) !important;
 }
 body[data-cherry-skin][data-ds-dark-theme] {
   --cherry-chrome: #17171a;
@@ -208,16 +209,18 @@ body[data-cherry-skin][data-ds-dark-theme] {
   --dsw-specific-bubble: var(--dsw-static-neutral-bluish-850);
   --dsw-specific-sidebar-nav-item-active: var(--dsw-static-neutral-bluish-750);
   --dsw-elevation-stroke-color: var(--dsw-alias-border-l4);
+  --cherry-shell: linear-gradient(135deg, #141418 0%, #17171c 48%, #1a1a20 100%);
   background: var(--cherry-chrome) !important;
 }
 
 /* ================= 1. 外框：留出左侧图标栏，底色用 chrome ================= */
 body[data-cherry-skin]:not([data-cherry-bot]) div:has(> [data-rightbar-col]) {
   box-sizing: border-box !important;
-  padding: var(--cherry-tab-h) var(--cherry-gap) var(--cherry-gap) var(--cherry-rail) !important;
-  gap: 0 !important;
-  /* 外框底色透明：底光在 body 上，外壳半透明才能透出光来；写实色等于把光盖死 */
-  background: transparent !important;
+  /* 顶部让出顶栏高度 + 上下两个缝隙；左侧让出图标栏宽度 + 左右两个缝隙 */
+  padding: calc(var(--cherry-tab-h) + var(--cherry-gap) * 2) var(--cherry-gap) var(--cherry-gap) calc(var(--cherry-rail) + var(--cherry-gap) * 2) !important;
+  /* 浮岛之间的缝隙：外壳本身铺一层柔和渐变，两块玻璃浮在上面才看得出「浮起来」 */
+  gap: var(--cherry-gap) !important;
+  background: var(--cherry-shell) !important;
   overflow: hidden !important;
   grid-template-columns: var(--cherry-sidebar-w, 280px) minmax(0px, 1fr) 0px !important;
 }
@@ -234,15 +237,15 @@ body[data-cherry-skin]::before {
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(30% 26% at 6% 2%, color-mix(in srgb, var(--cherry-accent) 42%, transparent), transparent 70%),
-    radial-gradient(34% 30% at 20% 96%, color-mix(in srgb, #4f8cff 34%, transparent), transparent 72%),
-    radial-gradient(26% 22% at 50% 0%, color-mix(in srgb, #7a5cff 26%, transparent), transparent 70%);
+    radial-gradient(40% 36% at 4% 0%, color-mix(in srgb, var(--cherry-accent) 34%, transparent), transparent 70%),
+    radial-gradient(46% 42% at 96% 6%, color-mix(in srgb, #4f8cff 30%, transparent), transparent 72%),
+    radial-gradient(52% 50% at 50% 104%, color-mix(in srgb, #7a5cff 26%, transparent), transparent 70%);
 }
 body[data-cherry-skin][data-ds-dark-theme]::before {
   background:
-    radial-gradient(30% 26% at 6% 2%, color-mix(in srgb, var(--cherry-accent) 40%, transparent), transparent 70%),
-    radial-gradient(34% 30% at 20% 96%, color-mix(in srgb, #4f8cff 32%, transparent), transparent 72%),
-    radial-gradient(26% 22% at 50% 0%, color-mix(in srgb, #7a5cff 26%, transparent), transparent 70%);
+    radial-gradient(40% 36% at 4% 0%, color-mix(in srgb, var(--cherry-accent) 30%, transparent), transparent 70%),
+    radial-gradient(46% 42% at 96% 6%, color-mix(in srgb, #4f8cff 28%, transparent), transparent 72%),
+    radial-gradient(52% 50% at 50% 104%, color-mix(in srgb, #7a5cff 24%, transparent), transparent 70%);
 }
 /* 折叠/展开瞬态过渡：仅由用户点折叠按钮触发（窗口缩放/自动收起不加类，保持实时跟手） */
 body[data-cherry-skin][data-cherry-anim]:not([data-cherry-bot]) div:has(> [data-rightbar-col]) {
@@ -290,10 +293,10 @@ body[data-cherry-skin][data-cherry-sb-closed]:not([data-cherry-bot]):not([data-c
 body[data-cherry-skin][data-cherry-sb-closed] .cherry-resizer { display: none !important; }
 body[data-cherry-skin][data-cherry-sb-closed]:not([data-cherry-bot]) [class*="centerCol"] {
   border-left: 0 !important;
-  border-radius: 0 0 var(--cherry-radius) var(--cherry-radius) !important;
+  border-radius: var(--cherry-radius) !important;
 }
 body[data-cherry-skin][data-cherry-sb-closed][data-cherry-rb-open]:not([data-cherry-bot]) [class*="centerCol"] {
-  border-radius: 0 0 0 var(--cherry-radius) !important;
+  border-radius: var(--cherry-radius) !important;
 }
 
 /* ================= 1b. 顶部浏览器式标签栏（外壳） ================= */
@@ -442,9 +445,9 @@ body[data-cherry-skin]:not([data-cherry-bot]) [class*="sidebarCol"] {
   -webkit-backdrop-filter: saturate(180%) blur(30px) !important;
   backdrop-filter: saturate(180%) blur(30px) !important;
   border: 0 !important;
-  /* 左上角贴着图标栏与顶栏，直角；其余三角圆角 */
-  border-radius: 0 var(--cherry-radius) 0 var(--cherry-radius) !important;
-  box-shadow: none !important;
+  /* 浮岛：四角圆角 + 一圈柔影，和外壳之间留出缝隙 */
+  border-radius: var(--cherry-radius) !important;
+  box-shadow: 0 1px 2px var(--cherry-glass-shadow), 0 8px 24px -12px var(--cherry-glass-shadow) !important;
   overflow: hidden !important;
 }
 body[data-cherry-skin]:not([data-cherry-bot]) [class*="centerCol"] {
@@ -452,9 +455,9 @@ body[data-cherry-skin]:not([data-cherry-bot]) [class*="centerCol"] {
   /* 阅读面保持实色：正文要清晰，玻璃只给外壳与浮层 */
   background: var(--cherry-content) !important;
   border: 0 !important;
-  /* 右上角贴着顶栏，直角；右下角圆角 */
-  border-radius: 0 0 var(--cherry-radius) 0 !important;
-  box-shadow: none !important;
+  /* 浮岛：四角圆角 + 一圈柔影 */
+  border-radius: var(--cherry-radius) !important;
+  box-shadow: 0 1px 2px var(--cherry-glass-shadow), 0 8px 24px -12px var(--cherry-glass-shadow) !important;
   overflow: hidden !important;
   --dsw-alias-bg-base: var(--cherry-content);
   --dsw-radius-panel: 10px;
