@@ -1468,14 +1468,10 @@ body[data-cherry-skin] [data-composer-dock] [class*="pill"] {
     white-space: nowrap !important;
   }
 }
-/* 聚焦：柔光而不是硬描边——保留玻璃内高光，再叠一圈低透明强调色描边 + 大模糊光晕 */
+/* 聚焦不加任何边框或光晕：点进输入框外观不变，只有光标和文字在响应 */
 body[data-cherry-skin] [data-composer-card]:focus-within {
   border: 0 !important;
-  box-shadow:
-    var(--cherry-glass-sheen),
-    0 0 0 1px color-mix(in srgb, var(--cherry-accent) 42%, transparent),
-    0 0 22px -2px color-mix(in srgb, var(--cherry-accent) 40%, transparent),
-    0 6px 20px -12px var(--cherry-glass-shadow) !important;
+  box-shadow: var(--cherry-glass-sheen), 0 6px 20px -12px var(--cherry-glass-shadow) !important;
 }
 
 /* ================= 7. 用户气泡：中性灰圆泡 ================= */
@@ -1836,12 +1832,10 @@ body[data-cherry-skin][data-cherry-bot] .bt-row:hover {
   background: var(--cherry-row-active) !important;
 }
 
-/* 文本层键盘聚焦：给一圈可见的强调色环（鼠标点不显示），不裸删 outline */
+/* 输入框文本层聚焦不画任何环（整块玻璃卡已说明这是输入区） */
 body[data-cherry-skin] [data-composer-seat] [contenteditable="true"]:focus-visible,
 body[data-cherry-skin] [data-composer-seat] textarea:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--cherry-accent) 60%, transparent) !important;
-  outline-offset: 2px !important;
-  border-radius: 8px;
+  outline: none !important;
 }
 .cherry-resizer:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--cherry-accent) 65%, transparent);
