@@ -249,6 +249,31 @@ body[data-cherry-skin][data-cherry-anim]:not([data-cherry-bot]) div:has(> [data-
   body[data-cherry-skin][data-cherry-anim] div:has(> [data-rightbar-col]) { transition: none !important; }
 }
 
+/* 系统「降低透明度 / 提高对比度」：玻璃整体退回实色，文字对比不受影响（与 Glisse 同一套原则） */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  body[data-cherry-skin] {
+    --cherry-glass: var(--cherry-chrome);
+    --cherry-glass-strong: var(--cherry-chrome);
+    --cherry-glass-edge: transparent;
+  }
+  body[data-cherry-skin] .cherry-tabbar,
+  body[data-cherry-skin] .cherry-rail,
+  body[data-cherry-skin]:not([data-cherry-bot]) [class*="sidebarCol"],
+  body[data-cherry-skin] .cherry-menu,
+  body[data-cherry-skin] .cherry-rail-menu,
+  body[data-cherry-skin] .cherry-moremenu,
+  body[data-cherry-skin] .cherry-update-toast,
+  body[data-cherry-skin] .cherry-tab--active,
+  body[data-cherry-skin] .cherry-viewtab.is-active,
+  body[data-cherry-skin] .cherry-set-group__body,
+  body[data-cherry-skin] .cherry-set__input,
+  body[data-cherry-skin] .cherry-set__opt.is-on {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  body[data-cherry-skin]::before { display: none; }
+}
+
 /* 侧栏收起（跟随宿主 data-sidebar-collapsed / 抽屉态）：首列真正归 0，内容面板补回左圆角，不留残宽 */
 body[data-cherry-skin][data-cherry-sb-closed]:not([data-cherry-bot]) div:has(> [data-rightbar-col]) {
   grid-template-columns: 0px minmax(0px, 1fr) 0px !important;
@@ -350,7 +375,7 @@ body[data-cherry-skin][data-cherry-sb-closed][data-cherry-rb-open]:not([data-che
   border: 0; padding: 0; border-radius: 8px;
   background: transparent; color: var(--cherry-icon); cursor: pointer;
 }
-.cherry-tabbar__btn:hover { background: color-mix(in srgb, var(--cherry-icon) 16%, transparent); color: var(--dsw-alias-label-primary); }
+.cherry-tabbar__btn:hover { background: var(--cherry-glass-strong); -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px); box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge); color: var(--dsw-alias-label-primary); }
 /* 会话区原来的「对话/记忆/技能…」视图行，移植到顶栏：镜像按钮，点击转派到原生标签 */
 .cherry-viewtabs {
   display: flex; align-items: center; gap: 2px; justify-content: flex-end;
@@ -577,8 +602,11 @@ body[data-cherry-skin] [data-chat-running] [class*="runningContent"]::before {
   height: 28px;
   padding: 0 8px;
   border: 0.5px solid var(--dsw-alias-border-l2, rgba(0,0,0,0.12));
-  border-radius: 6px;
-  background: var(--cherry-input, #f6f6f6);
+  border-radius: 8px;
+  background: var(--cherry-glass);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  backdrop-filter: saturate(180%) blur(14px);
+  box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge);
   color: inherit;
   font-size: 13px;
   box-sizing: border-box;
@@ -611,20 +639,23 @@ body[data-cherry-skin] [data-chat-running] [class*="runningContent"]::before {
 .cherry-set__pair .cherry-set__input { min-width: 0; }
 .cherry-set__logo-preview {
   flex: 0 0 28px; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
-  border-radius: 6px; background: var(--cherry-input, #f6f6f6); overflow: hidden;
+  border-radius: 8px; background: var(--cherry-glass); box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge); overflow: hidden;
 }
 .cherry-set__logo-preview img { width: 24px; height: 24px; object-fit: contain; display: block; }
 .cherry-set__logo-emoji { font-size: 16px; line-height: 1; }
 .cherry-set__logo-btn {
   flex: 0 0 auto; height: 28px; padding: 0 8px; border-radius: 6px; cursor: pointer;
   border: 0.5px solid var(--dsw-alias-border-l2, rgba(0,0,0,0.12));
-  background: var(--cherry-input, #f6f6f6); color: inherit; font-size: 12px;
+  background: var(--cherry-glass); color: inherit; font-size: 12px;
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  backdrop-filter: saturate(180%) blur(14px);
+  box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge);
 }
-.cherry-set__logo-btn:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(0,0,0,0.06)); }
+.cherry-set__logo-btn:hover { background: var(--cherry-glass-strong); }
 .cherry-set__file { display: none !important; }
 .cherry-set-group { display: flex; flex-direction: column; gap: 8px; }
 .cherry-set-group__title { font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: var(--dsw-alias-label-secondary, #666); padding-left: 2px; }
-.cherry-set-group__body { display: flex; flex-direction: column; border: 0.5px solid var(--dsw-alias-border-l2, rgba(0,0,0,0.1)); border-radius: 10px; overflow: hidden; }
+.cherry-set-group__body { display: flex; flex-direction: column; border: 0.5px solid var(--dsw-alias-border-l2, rgba(0,0,0,0.1)); border-radius: 12px; overflow: hidden; background: var(--cherry-glass); -webkit-backdrop-filter: saturate(180%) blur(22px); backdrop-filter: saturate(180%) blur(22px); box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge); }
 .cherry-set-group__body > .cherry-set__row { padding: 9px 12px; min-height: 42px; }
 .cherry-set-group__body > .cherry-set__row + .cherry-set__row { border-top: 0.5px solid var(--dsw-alias-border-l2, rgba(0,0,0,0.07)); }
 body[data-cherry-skin] [class*="sidebarCol"] [class*="_root"] {
@@ -711,7 +742,10 @@ body[data-cherry-skin] [class*="pageBar"]::before {
   aspect-ratio: 1 / 1;
   border-radius: 9999px !important; overflow: hidden; border: 0; padding: 0;
   display: grid; place-items: center; cursor: pointer;
-  background: color-mix(in srgb, var(--cherry-icon) 20%, transparent);
+  background: var(--cherry-glass-strong);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  backdrop-filter: saturate(180%) blur(14px);
+  box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge);
   color: var(--dsw-alias-label-primary); font-size: 13px; font-weight: 600;
   transition: transform 120ms ease-out;
 }
@@ -1340,7 +1374,10 @@ body[data-cherry-skin] .cherry-act {
   cursor: pointer;
 }
 body[data-cherry-skin] .cherry-act:hover {
-  background: var(--dsw-alias-interactive-bg-hover);
+  background: var(--cherry-glass-strong);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  backdrop-filter: saturate(180%) blur(14px);
+  box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge);
   color: var(--cherry-accent);
 }
 body[data-cherry-skin] .cherry-act svg { width: 16px; height: 16px; }
@@ -1438,7 +1475,7 @@ body[data-cherry-skin] [role="treeitem"][aria-expanded="true"] [class*="folder"]
 .cherry-set__label { font-size: 13px; color: var(--dsw-alias-label-primary, #111); }
 .cherry-set__seg { display: inline-flex; gap: 2px; background: color-mix(in srgb, var(--cherry-icon) 12%, transparent); border-radius: 8px; padding: 2px; }
 .cherry-set__opt { font-size: 12px; line-height: 24px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: var(--dsw-alias-label-secondary, #666); cursor: pointer; transition: background-color 160ms ease-out, color 160ms ease-out; }
-.cherry-set__opt.is-on { background: var(--dsw-alias-bg-base, #fff); color: var(--dsw-alias-label-primary, #111); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+.cherry-set__opt.is-on { background: var(--cherry-glass-strong); -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px); color: var(--dsw-alias-label-primary, #111); box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge), 0 1px 3px rgba(0,0,0,0.12); }
 .cherry-set__switch { position: relative; width: 40px; height: 22px; border-radius: 11px; border: 0; background: color-mix(in srgb, var(--cherry-icon) 26%, transparent); cursor: pointer; transition: background-color 160ms ease-out; padding: 0; flex: 0 0 auto; }
 .cherry-set__switch.is-on { background: var(--cherry-accent, #ee5a4d); }
 .cherry-set__knob { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 160ms ease-out; }
@@ -1462,7 +1499,7 @@ body[data-cherry-skin][data-cherry-tick="off"] [class*="_4if9eW_frame"] { displa
   outline-offset: 2px;
 }
 .cherry-tab__label { font-weight: 600; }
-.cherry-viewtab.is-active { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
+.cherry-viewtab.is-active { box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge), 0 1px 2px rgba(0, 0, 0, 0.06); }
 body[data-cherry-skin] [data-rightbar-col] { min-width: 0 !important; }
 body[data-cherry-skin] [data-rightbar-col] * { min-width: 0; }
 /* ================= 10. DS Bot 适配层 =================
