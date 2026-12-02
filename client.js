@@ -349,6 +349,23 @@ body[data-cherry-skin][data-cherry-sb-closed][data-cherry-rb-open]:not([data-che
   border-radius: var(--cherry-radius) !important;
 }
 
+/* 窄屏抽屉浮层（宿主 <768px 时把侧栏切成 absolute 浮层 + drawerMask 遮罩）：
+   宿主负责定位（position:absolute / z-index:71 / 宽度内联）与遮罩点击关闭，皮肤只补外观——
+   玻璃底、右侧圆角、投影，并让出顶部自建标签栏的高度，避免被顶栏压住。 */
+body[data-cherry-skin][data-cherry-sb-drawer]:not([data-cherry-bot]) [class*="sidebarCol"] {
+  top: calc(var(--cherry-tab-h) + var(--cherry-gap)) !important;
+  border-radius: 0 var(--cherry-radius) var(--cherry-radius) 0 !important;
+  background: var(--cherry-glass-strong) !important;
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur));
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur));
+  box-shadow: var(--cherry-glass-sheen), var(--cherry-shadow-island) !important;
+  overflow: hidden !important;
+}
+/* 抽屉打开时遮罩层要盖住中间内容、但落在顶栏之下，避免顶栏被遮罩糊住 */
+body[data-cherry-skin][data-cherry-sb-drawer]:not([data-cherry-bot]) [data-sidebar-mask] {
+  top: calc(var(--cherry-tab-h) + var(--cherry-gap)) !important;
+}
+
 /* ================= 1b. 顶部浏览器式标签栏（外壳） ================= */
 .cherry-tabbar {
   position: fixed;
@@ -440,7 +457,25 @@ body[data-cherry-skin][data-cherry-sb-closed][data-cherry-rb-open]:not([data-che
   min-width: 0; flex: 0 1 auto; max-width: 60%; overflow-x: auto; overflow-y: hidden; height: 100%;
   scrollbar-width: none;
   -webkit-app-region: no-drag;
+  position: relative;
 }
+/* 溢出渐隐：标签超出可用宽度时，在还有内容的那一侧压一道渐隐，提示可以横向滑。
+   滚动条是隐藏的，没有这道渐隐时溢出完全看不出来。 */
+.cherry-viewtabs::before,
+.cherry-viewtabs::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 22px;
+  pointer-events: none; opacity: 0; transition: opacity 150ms ease-out; z-index: 1;
+}
+.cherry-viewtabs::before {
+  left: 0;
+  background: linear-gradient(to right, var(--cherry-glass), transparent);
+}
+.cherry-viewtabs::after {
+  right: 0;
+  background: linear-gradient(to left, var(--cherry-glass), transparent);
+}
+.cherry-viewtabs[data-overflow-start="1"]::before { opacity: 1; }
+.cherry-viewtabs[data-overflow-end="1"]::after { opacity: 1; }
 .cherry-viewtab {
   display: inline-flex; align-items: center;
   height: 26px; padding: 0 10px; max-width: 168px;
@@ -993,6 +1028,8 @@ body[data-cherry-skin] [data-sidebar-workspace-header] [class*="sectionLabel"]::
   display: inline-flex;
   align-items: center;
   height: 30px;
+  /* 显式用次级正文色：此前继承宿主 sectionLabel 的偏淡灰，浅色下只有约 3.6:1，小字不达标 */
+  color: var(--dsw-alias-label-secondary) !important;
 }
 body[data-cherry-skin] [class*="sidebarCol"] [class*="scrollArea"] {
   grid-template-rows: 2px max-content 2px max-content !important;
@@ -1644,17 +1681,11 @@ body[data-cherry-skin] [data-composer-dock] [class*="label"] {
 body[data-cherry-skin] [data-composer-dock] [class*="pill"] {
   flex: none !important;
 }
-/* 窄屏兜底：宿主通常会在约 1000px 以下自动把左列表收成抽屉；
-   万一宿主行为变了，这里自己兜一层——窗口窄于 900px 时把左列表列宽压到 0，
-   对话区铺满，避免列表挤占把对话区压成一条缝。 */
-@media (max-width: 900px) {
-  body[data-cherry-skin]:not([data-cherry-bot]) div:has(> [data-rightbar-col]) {
-    grid-template-columns: 0px minmax(0px, 1fr) 0px !important;
-  }
-  body[data-cherry-skin]:not([data-cherry-bot]) [class*="sidebarCol"] {
-    display: none !important;
-  }
-}
+/* 窄屏：不再用媒体查询硬藏左列表。
+   宿主在 <1024px 自动收起侧栏（narrow），<768px 切成 absolute 抽屉浮层（drawer + drawerMask）。
+   皮肤只跟随宿主状态（data-cherry-sb-closed / data-cherry-sb-drawer）收放，不自己按宽度一刀切，
+   否则收起态点折叠按钮展开、或窄屏抽屉打开时，侧栏仍被 display:none 藏死、永远看不到。
+   收起时首列归 0 已由下方 data-cherry-sb-closed 规则统一处理。 */
 @media (max-width: 720px) {
   body[data-cherry-skin] [data-composer-dock] [class*="pill"] svg { display: none !important; }
   body[data-cherry-skin] [data-composer-dock] [class*="pill"] { padding: 0 2px !important; gap: 0 !important; }
@@ -3445,6 +3476,21 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
           clearRailDropMarks();
           if (from && from !== label) moveRail(from, { before: label });
         });
+        // 键盘排序：Shift+↑/↓ 上移下移、Shift+Home/End 移到最上最下，与置顶区一致。
+        // 图标栏此前只有鼠标拖拽和右键菜单，键盘用户要重排得先开菜单，这里补上直接快捷键。
+        b.addEventListener("keydown", function (ev) {
+          if (!ev.shiftKey) return;
+          let mode = "";
+          if (ev.key === "ArrowUp") mode = "up";
+          else if (ev.key === "ArrowDown") mode = "down";
+          else if (ev.key === "Home") mode = "top";
+          else if (ev.key === "End") mode = "bottom";
+          else return;
+          ev.preventDefault();
+          ev.stopPropagation();
+          moveRail(label, { mode: mode });
+          refocusRail(label);
+        });
         // 右键菜单（移动排序）
         b.addEventListener("contextmenu", function (ev) {
           ev.preventDefault();
@@ -3650,6 +3696,10 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
           e.preventDefault();
           tabs[ni].focus();
         });
+        // 横向滚动时刷新溢出渐隐（左/右哪边还有内容）
+        viewWrap.addEventListener("scroll", function () {
+          try { updateViewTabsOverflow(); } catch (e) { /* ignore */ }
+        }, { passive: true });
       }
       function nativeTabButtons() {
         const src = document.querySelector('[data-conversation-tabs]');
@@ -3818,6 +3868,19 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
           } catch (e) { /* ignore */ }
         }
         try { applyMemBadge(); } catch (e) { /* ignore */ }
+        try { updateViewTabsOverflow(); } catch (e) { /* ignore */ }
+      }
+      /* 顶栏标签溢出提示：标签超出可用宽度时给右/左缘一道渐隐，让用户知道还能横向滑。
+         滚动条本身是隐藏的，没有这道渐隐时溢出完全看不出来。 */
+      function updateViewTabsOverflow() {
+        if (!viewWrap) return;
+        const max = viewWrap.scrollWidth - viewWrap.clientWidth;
+        const overflow = max > 1;
+        const atStart = viewWrap.scrollLeft <= 1;
+        const atEnd = viewWrap.scrollLeft >= max - 1;
+        viewWrap.setAttribute("data-overflow", overflow ? "1" : "0");
+        viewWrap.setAttribute("data-overflow-start", overflow && !atStart ? "1" : "0");
+        viewWrap.setAttribute("data-overflow-end", overflow && !atEnd ? "1" : "0");
       }
       var moreMenuEl = null;
       function moreTrigger() { return viewWrap ? viewWrap.querySelector(".cherry-viewtab--more") : null; }
