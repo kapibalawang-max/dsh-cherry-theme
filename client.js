@@ -483,17 +483,20 @@ body[data-cherry-skin] [data-rightbar-col] {
 /* 浮层右侧栏整体下移，避开自建顶栏，露出自身的「分屏 / 全屏 / 收起」按钮；
    全屏态保持宿主原始的整窗铺满 */
 body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) {
-  /* 抽屉式右侧栏：贴着窗口右侧、上下与窗口齐高，从右往左滑入 */
-  top: var(--cherry-tab-h) !important;
-  bottom: 0 !important;
-  right: 0 !important;
+  /* 抽屉式右侧栏：浮岛形态（顶部条下方、四周留缝、四角圆角），从右往左滑入。
+     材质与左侧列表一致：半透明玻璃 + 强磨砂 + 内高光 + 浮岛投影。 */
+  top: calc(var(--cherry-tab-h) + var(--cherry-gap)) !important;
+  bottom: var(--cherry-gap) !important;
+  right: var(--cherry-gap) !important;
   left: auto !important;
-  background: var(--cherry-content) !important;
+  background: var(--cherry-glass) !important;
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
   border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
+  border-radius: var(--cherry-radius) !important;
+  box-shadow: var(--cherry-glass-sheen), var(--cherry-glass-drop) !important;
   overflow: hidden !important;
-  transform: translateX(100%);
+  transform: translateX(calc(100% + var(--cherry-gap)));
   transition: transform 260ms cubic-bezier(0.4, 0, 0.2, 1);
   will-change: transform;
   pointer-events: none;
@@ -522,10 +525,11 @@ body[data-cherry-skin] [data-rightbar-col] [data-dockkit-host="float"] {
    表现为「全屏后点不到关闭标签」。与非全屏抽屉一样从顶栏下面起算即可。 */
 body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel="fullscreen"] {
   top: var(--cherry-tab-h) !important;
+  /* 全屏铺满整窗：保持实色，否则玻璃会透出底下的会话内容、正文读不清 */
   background: var(--cherry-content) !important;
 }
 body[data-cherry-skin][data-ds-dark-theme] [data-rightbar-col] [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) {
-  box-shadow: none !important;
+  box-shadow: var(--cherry-glass-sheen), var(--cherry-glass-drop) !important;
 }
 
 /* 右侧栏页签标题：可关闭页签（打开文件 / 图片后的「标题 + ×」）保留宿主自带的右侧渐隐，
