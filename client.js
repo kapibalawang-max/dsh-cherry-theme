@@ -1142,7 +1142,22 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="sl
   z-index: 1 !important;
   color: var(--dsw-alias-label-tertiary) !important;
 }
-/* 槽位里只剩定时图标时，给它一点尺寸和颜色 */
+/* 含定时图标的槽位：整体绝对定位到灰色树线上（left:14px），不占标题前的位置 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"]:has([data-session-schedule-mark]) {
+  position: absolute !important;
+  left: 14px !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: 14px !important;
+  height: 14px !important;
+  margin: 0 !important;
+  z-index: 3 !important;
+}
+/* 有时钟的会话行：标题右移一点，别和树线上的时钟贴在一起 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:has([data-session-schedule-mark]) [class*="title"] {
+  padding-left: 6px !important;
+}
+/* 定时图标本身：14px、次级文字色，落在树线上 */
 body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] > * > [data-session-schedule-mark],
 body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] > [data-session-schedule-mark] {
   visibility: visible !important;
@@ -1152,6 +1167,8 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="sl
   width: 14px !important;
   height: 14px !important;
   color: var(--dsw-alias-label-tertiary) !important;
+  background: var(--cherry-content) !important;
+  border-radius: 50% !important;
 }
 body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] > * > [data-session-schedule-mark] svg,
 body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] > [data-session-schedule-mark] svg {
