@@ -1176,6 +1176,12 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="sl
   height: 14px !important;
   display: block !important;
 }
+/* 状态点优先：同一行既有状态点又有定时图标时，树线位置让给状态点，定时图标隐藏。
+   这条必须排在时钟「可见」规则之后，否则会被 display:inline-flex !important 盖回去。 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:has([data-state="ongoing"], [data-state="done"], [data-state="warning"], [data-state="error"]) [class*="slot"] [data-session-schedule-mark],
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:has([data-state="ongoing"], [data-state="done"], [data-state="warning"], [data-state="error"]) [data-session-schedule-mark] {
+  display: none !important;
+}
 /* 隐藏宿主原来的状态点（转圈 svg / 圆点，含空闲态那颗），状态改由行上的 ::after 画在树线上。
    slot 里的内容被插槽渲染器包了一层 div（display:contents），所以状态点可能在第 2 层。
    只藏带 data-state 的元素，定时时钟图标 [data-session-schedule-mark] 不受影响。 */

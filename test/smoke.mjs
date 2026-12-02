@@ -125,6 +125,11 @@ must(/\[class\*="sessionRow"\]:has\(\[data-state="ongoing"\][^{]*\{[^}]*left:\s*
 must(/\[class\*="sessionRow"\]:has\(\[data-state="ongoing"\], \[data-state="done"\], \[data-state="warning"\], \[data-state="error"\]\)::after[^}]*background:\s*var\(--cherry-accent\)/.test(src), "运行状态点用强调色");
 must(!/\[class\*="sessionRow"\] :has\(\[data-state/.test(src), "状态点选择器不能有 sessionRow 后的多余空格（会变成后代选择器，动画失效）");
 must(/\[class\*="sessionRow"\]:has\(\[data-state="ongoing"\]\)::after[^}]*animation:\s*cherry-run-slide/.test(src), "运行中状态点滑动动画生效");
+{
+  const visIdx = src.indexOf('> [class*="slot"] > [data-session-schedule-mark] {');
+  const hideIdx = src.indexOf(':has([data-state="ongoing"], [data-state="done"], [data-state="warning"], [data-state="error"]) [class*="slot"] [data-session-schedule-mark]');
+  must(visIdx !== -1 && hideIdx !== -1 && hideIdx > visIdx, "状态点优先：隐藏时钟的规则排在时钟可见规则之后");
+}
 must(/\[class\*="slot"\] \[data-state\]\s*\{[^}]*display:\s*none/.test(src), "隐藏宿主原状态点，保留定时标记");
 must(/\[data-session-schedule-mark\][^}]*visibility:\s*visible/.test(src), "定时任务时钟图标保持可见");
 must(/@keyframes cherry-run-slide[\s\S]{0,200}translateY/.test(src), "运行点沿竖线上下滑动");
