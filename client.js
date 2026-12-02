@@ -603,15 +603,36 @@ body[data-cherry-skin][data-cherry-rb-open] [class*="centerCol"] {
   body[data-cherry-skin] [class*="centerCol"] { transition: none !important; }
 }
 /* 会话区滚动条隐藏（滚动能力保留；不影响右侧栏/左侧栏） */
+/* 滚动条：细玻璃条，平时几乎看不见，滚动时浮现（webkit 用 thumb 透明度 + 悬停加深） */
 body[data-cherry-skin] [class*="scrollBody"] {
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: color-mix(in srgb, var(--cherry-icon) 28%, transparent) transparent !important;
+  -ms-overflow-style: auto !important;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
 }
 body[data-cherry-skin] [class*="scrollBody"]::-webkit-scrollbar {
-  width: 0 !important;
-  height: 0 !important;
-  display: none !important;
+  width: 8px !important;
+  height: 8px !important;
+  display: block !important;
+  background: transparent !important;
 }
+body[data-cherry-skin] [class*="scrollBody"]::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--cherry-icon) 24%, transparent) !important;
+  border: 2px solid transparent !important;
+  background-clip: padding-box !important;
+  border-radius: 999px !important;
+  transition: background-color 180ms ease-out;
+}
+body[data-cherry-skin] [class*="scrollBody"]:hover::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--cherry-icon) 42%, transparent) !important;
+  background-clip: padding-box !important;
+}
+body[data-cherry-skin] [class*="scrollBody"]::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--cherry-icon) 58%, transparent) !important;
+  background-clip: padding-box !important;
+}
+body[data-cherry-skin] [class*="scrollBody"]::-webkit-scrollbar-track { background: transparent !important; }
 /* 「深度求索中…」思考提示行：鲸鱼尾巴图标 + 文字统一改皮肤强调色 */
 body[data-cherry-skin] [data-chat-running] {
   --dsw-alias-label-deep-diving: var(--cherry-accent) !important;
@@ -1100,13 +1121,23 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:hover [class*
 body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:focus-within [class*="rowResting"] {
   display: flex !important;
 }
+/* 会话行 / 工作区行：悬停浮起一片玻璃（半透明、透出岛面色，不贴成实心块） */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"],
+body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] {
+  transition: background-color 180ms ease-out, box-shadow 180ms ease-out, transform 180ms ease-out;
+}
 body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:hover,
 body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"]:hover {
-  background: var(--dsw-alias-interactive-bg-hover) !important;
+  background: var(--cherry-glass-strong) !important;
+  box-shadow: var(--cherry-glass-sheen) !important;
 }
-/* 当前会话：只靠半透明薄底表示，不加粗（会话标题一律常规字重） */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:active {
+  transform: scale(0.985);
+}
+/* 当前会话：玻璃底 + 内高光（半透明，透出岛面色），不加粗 */
 body[data-cherry-skin] [class*="sidebarCol"] [role="treeitem"][aria-selected="true"] {
-  background: var(--cherry-row-active) !important;
+  background: var(--cherry-glass-strong) !important;
+  box-shadow: var(--cherry-glass-sheen), 0 1px 3px var(--cherry-glass-shadow) !important;
 }
 
 /* ================= 4. 对话标题：头像 + 名字 ================= */
@@ -1713,6 +1744,10 @@ body[data-cherry-skin] ._4if9eW_preview {
 }
 @media (prefers-reduced-motion: reduce) {
   .cherry-tabbar__btn, .cherry-tab__add, .cherry-rail__btn, .cherry-rail__avatar { transition: none; }
+  body[data-cherry-skin] [class*="scrollBody"] { scroll-behavior: auto; }
+  body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"],
+  body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] { transition: none; }
+  body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:active { transform: none; }
   .cherry-tabbar__btn:active, .cherry-tab__add:active, .cherry-rail__btn:active { transform: none; }
 }
 /* 全屏会话宽度：纯 CSS 实现——切会话、拉窗口都即时生效，无闪跳、无逐帧脚本开销。
