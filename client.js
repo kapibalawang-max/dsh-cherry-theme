@@ -531,6 +531,15 @@ body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel="fullscreen
   /* 全屏铺满整窗：保持实色，否则玻璃会透出底下的会话内容、正文读不清 */
   background: var(--cherry-content) !important;
 }
+/* 全屏态内层恢复实色（上面把 dock 内层清透明了，全屏要盖回来） */
+body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel="fullscreen"] [data-dockkit-host="dock"],
+body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel="fullscreen"] [data-dockkit-pane],
+body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel="fullscreen"] [data-dockkit-pane-body],
+body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel="fullscreen"] [data-dockkit-tab-host],
+body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel="fullscreen"] [data-dockkit-tab-host-body],
+body[data-cherry-skin] [data-rightbar-col] [data-sidebar-right-panel="fullscreen"] [data-dockkit-content] {
+  background: var(--cherry-content) !important;
+}
 body[data-cherry-skin][data-ds-dark-theme] [data-rightbar-col] [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) {
   box-shadow: var(--cherry-glass-sheen), var(--cherry-glass-drop) !important;
 }
@@ -553,6 +562,17 @@ body[data-cherry-skin] [data-rightbar-col] [data-dockkit-column],
 body[data-cherry-skin] [data-dockkit-host="dock"] {
   border-radius: 0 !important;
   overflow: hidden !important;
+}
+/* 关键：宿主给 dock 面板内层铺了不透明底色（--dsw-alias-bg-base），会把外层玻璃整个盖死，
+   表现为「右侧栏没有玻璃效果」。把这些内层底色清成透明，外层玻璃才透得出来。
+   全屏态除外（铺满整窗要实色，见下方规则）。 */
+body[data-cherry-skin] [data-rightbar-col] [data-dockkit-host="dock"],
+body[data-cherry-skin] [data-rightbar-col] [data-dockkit-pane],
+body[data-cherry-skin] [data-rightbar-col] [data-dockkit-pane-body],
+body[data-cherry-skin] [data-rightbar-col] [data-dockkit-tab-host],
+body[data-cherry-skin] [data-rightbar-col] [data-dockkit-tab-host-body],
+body[data-cherry-skin] [data-rightbar-col] [data-dockkit-content] {
+  background: transparent !important;
 }
 /* 右侧栏抽屉左缘的拖拽手柄（自由调节宽度） */
 .cherry-rb-resizer {
