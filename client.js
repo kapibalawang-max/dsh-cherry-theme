@@ -1573,6 +1573,22 @@ body[data-cherry-skin] [role="treeitem"][aria-expanded="true"] [class*="folder"]
 .cherry-set__label { font-size: 13px; color: var(--dsw-alias-label-primary, #111); }
 .cherry-set__seg { display: inline-flex; gap: 2px; background: color-mix(in srgb, var(--cherry-icon) 10%, transparent); border-radius: 10px; padding: 2px; box-shadow: inset 0 1px 2px rgba(20,20,25,0.10); }
 .cherry-set__opt { font-size: 12px; line-height: 24px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--dsw-alias-label-secondary, #666); cursor: pointer; transition: background-color 160ms ease-out, color 160ms ease-out, box-shadow 160ms ease-out; }
+.cherry-set__row--swatch { align-items: center; }
+/* 主题色色板：一排圆点，选中项白环 + 柔光 */
+.cherry-swatches { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.cherry-swatch {
+  width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--sw, #888); cursor: pointer; flex: 0 0 auto;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.16), 0 1px 2px rgba(0, 0, 0, 0.14);
+  transition: transform 140ms ease-out, box-shadow 140ms ease-out;
+}
+.cherry-swatch:hover { transform: scale(1.12); }
+.cherry-swatch:active { transform: scale(0.96); }
+.cherry-swatch.is-on {
+  box-shadow: 0 0 0 2px var(--cherry-content), 0 0 0 3.5px var(--sw, #888), 0 2px 8px -2px color-mix(in srgb, var(--sw, #888) 60%, transparent);
+}
+.cherry-swatch:focus-visible { outline: 2px solid color-mix(in srgb, var(--cherry-accent) 65%, transparent); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .cherry-swatch { transition: none; } }
 .cherry-set__opt.is-on { background: var(--cherry-glass-strong); color: var(--dsw-alias-label-primary, #111); -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm)); backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm)); box-shadow: var(--cherry-glass-sheen), 0 1px 3px rgba(0,0,0,0.12); }
 .cherry-set__switch { position: relative; width: 40px; height: 22px; border-radius: 11px; border: 0; background: color-mix(in srgb, var(--cherry-icon) 24%, transparent); cursor: pointer; transition: background-color 200ms ease-out; padding: 0; flex: 0 0 auto; box-shadow: inset 0 1px 2px rgba(20,20,25,0.14); }
 .cherry-set__switch.is-on { background: var(--cherry-accent, #ee5a4d); }
@@ -2197,6 +2213,53 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         };
         reader.readAsDataURL(f);
       };
+      /* 主题色色板：一排圆形色块，点一下换色。比文字分段控件更直观，8 个色也不会排成两行。
+         选中项外圈一道白环 + 一圈柔光，键盘方向键可切换。 */
+      const swatches = function (label, field, keys) {
+        const cur = s[field];
+        const idx = keys.indexOf(cur);
+        const dark = document.body && document.body.hasAttribute("data-ds-dark-theme");
+        const palette = dark ? CHERRY_ACCENTS_DARK : CHERRY_ACCENTS;
+        return React.createElement("div", { className: "cherry-set__row cherry-set__row--swatch" },
+          React.createElement("span", { className: "cherry-set__label" }, label),
+          React.createElement("div", {
+            className: "cherry-swatches", role: "radiogroup", "aria-label": label,
+            onKeyDown: function (e) {
+              const dir = (e.key === "ArrowRight" || e.key === "ArrowDown") ? 1
+                : (e.key === "ArrowLeft" || e.key === "ArrowUp") ? -1 : 0;
+              if (!dir) return;
+              const base = idx < 0 ? 0 : idx;
+              const next = (base + dir + keys.length) % keys.length;
+              e.preventDefault();
+              const p = {}; p[field] = keys[next];
+              update(p);
+              try {
+                const box = e.currentTarget;
+                setTimeout(function () {
+                  const dots = box ? box.querySelectorAll(".cherry-swatch") : [];
+                  if (dots[next]) dots[next].focus();
+                }, 0);
+              } catch (err) { /* ignore */ }
+            }
+          },
+            keys.map(function (k) {
+              const on = k === cur;
+              return React.createElement("button", {
+                key: k,
+                type: "button",
+                className: "cherry-swatch" + (on ? " is-on" : ""),
+                role: "radio",
+                "aria-checked": on ? "true" : "false",
+                "aria-label": tx("acc_" + k),
+                title: tx("acc_" + k),
+                tabIndex: on ? 0 : -1,
+                style: { "--sw": palette[k] || palette.cherry },
+                onClick: function () { const p = {}; p[field] = k; update(p); }
+              });
+            })
+          )
+        );
+      };
       const seg = function (label, field, options, fmt) {
         return React.createElement("div", { className: "cherry-set__row" },
           React.createElement("span", { className: "cherry-set__label" }, label),
@@ -2320,7 +2383,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         ),
         group(tx("appearance"), [
           seg(tx("radius"), "radius", ["sm", "md", "lg"], function (o) { return tx("rad_" + o); }),
-          seg(tx("accent"), "accent", ["blue", "mint", "purple", "pink", "orange", "graphite", "cherry", "indigo"], function (o) { return tx("acc_" + o); }),
+          swatches(tx("accent"), "accent", ["blue", "mint", "purple", "pink", "orange", "graphite", "cherry", "indigo"]),
           seg(tx("convWidth"), "convWidth", ["official", "full"], function (o) { return tx("w_" + o); }),
           seg(tx("bodyWeight"), "bodyWeight", ["normal", "medium", "bold"], function (o) { return tx("wt_" + o); })
         ]),
