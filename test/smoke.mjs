@@ -37,7 +37,7 @@ must(src.includes('[data-sidebar-right-panel="fullscreen"][aria-hidden="true"] {
 must(/\[class\*="sessionRow"\] \[class\*="title"\] \{\s*font-size:\s*var\(--cherry-fs-body\)/.test(src), "会话标题走正文档令牌");
 must(/\[class\*="projectRow"\] \[class\*="title"\] \{\s*font-size:\s*var\(--cherry-fs-body\)/.test(src), "目录名走正文档令牌");
 must(/\.cherry-pin__label \{[^}]*font-size:\s*var\(--cherry-fs-body\)/.test(src), "置顶条目走正文档令牌");
-must(!/\.cherry-pin__label \{[^}]*font-weight:\s*600/.test(src) && !/cherry-pin__label[^{]*\{[^}]*font-weight:\s*600/.test(src), "置顶条目一律不加粗（当前项只靠底色区分）");
+must(!/\.cherry-pin\.is-(active|unread|failed)[^{]*\{[^}]*font-weight/.test(src) && !/\.cherry-pin\[aria-current[^{]*\{[^}]*font-weight/.test(src), "置顶条目不因选中/未读/失败加粗（只靠底色区分）");
 must(!/aria-selected="true"\] \[class\*="title"\] \{\s*font-weight:\s*600/.test(src), "当前会话标题不再加粗（只靠底色）");
 
 // 2. 主输入框聚焦环：不能裸删 outline，必须给聚焦可见样式
@@ -172,7 +172,11 @@ must(src.includes("unreadHint") && src.includes("已跑完，未查看"), "未�
 must(/const unread = !running/.test(src), "运行中不算未读");
 must(/\.cherry-pin\.is-failed \.cherry-pin__dot\s*\{[^}]*background:\s*var\(--cherry-accent\)/.test(src), "失败是实心红点（不是更淡的红）");
 must(/\.cherry-pin\.is-failed \.cherry-pin__label\s*\{[^}]*color:\s*var\(--cherry-accent\)/.test(src), "失败态标题用强调色区分，不加粗");
-must(!/\.cherry-pin__label\s*\{[^}]*font-weight:\s*[56]00/.test(src), "置顶标题不因未读/失败加粗");
+{
+  // 只检查不带 body-weight 前缀的基础规则；字重跟随正文字重设置是允许的
+  const base = (src.match(/(?:^|\})\s*\.cherry-pin__label\s*\{[^}]*\}/gm) || []).join("\n");
+  must(!/font-weight:\s*[56]00/.test(base), "置顶标题基础规则不加粗（字重由正文字重设置决定）");
+}
 
 // 10b-2. 会话区顶部标题：16px / 600（2026-12-01 定稿，别按左栏「14 号常规」口径回退）
 must(/\[class\*="crumbCurrent"\]\s*\{[^}]*font-size:\s*var\(--cherry-fs-title\)/.test(src), "会话区顶部标题走标题档令牌");

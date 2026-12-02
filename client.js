@@ -2101,6 +2101,14 @@ body[data-cherry-skin][data-cherry-body-weight="bold"] [data-conversation-conten
 body[data-cherry-skin][data-cherry-body-weight="bold"] [data-conversation-content] [class*="markdown"] :where(strong, b) { font-weight: 700 !important; }
 /* 代码不跟随正文：等宽字形本来就显重，跟着变粗会糊成一团。 */
 body[data-cherry-skin][data-cherry-body-weight] [data-conversation-content] [class*="markdown"] :where(pre, pre code) { font-weight: 400 !important; }
+/* 左栏目录名 / 会话标题 / 置顶条目：字重跟随「正文字重」设置，和会话区保持一致。
+   默认（normal）仍是 400；medium 跟到 500，bold 跟到 600。 */
+body[data-cherry-skin][data-cherry-body-weight="medium"] [class*="sidebarCol"] [class*="projectRow"] [class*="title"],
+body[data-cherry-skin][data-cherry-body-weight="medium"] [class*="sidebarCol"] [class*="sessionRow"] [class*="title"],
+body[data-cherry-skin][data-cherry-body-weight="medium"] .cherry-pin__label { font-weight: 500 !important; }
+body[data-cherry-skin][data-cherry-body-weight="bold"] [class*="sidebarCol"] [class*="projectRow"] [class*="title"],
+body[data-cherry-skin][data-cherry-body-weight="bold"] [class*="sidebarCol"] [class*="sessionRow"] [class*="title"],
+body[data-cherry-skin][data-cherry-body-weight="bold"] .cherry-pin__label { font-weight: 600 !important; }
 /* 时间 / 计数 / 角标 / 表格数字用等宽数字，纵向对齐更齐整 */
 body[data-cherry-skin] [class*="time"],
 body[data-cherry-skin] .cherry-pins__count,
