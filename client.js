@@ -1126,9 +1126,11 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] {
   position: relative !important;
 }
 /* 会话槽位改成挂在竖线上的状态点：运行中转圈时就是线上的一个小圈，空闲时什么都没有 */
-/* 运行状态：不转圈了，改成「沿竖线上下滑动的点」。
-   槽位本身只当定位锚点，里面的转圈 svg 隐藏，用 ::after 画一颗强调色圆点，
-   在树线（left:14px）上做上下滑动 + 微微呼吸，表示「这一条在跑」。 */
+/* 会话状态点：槽位当定位锚点，隐藏宿主原来的转圈/圆点，用 ::after 自绘一颗点。
+   三种状态靠宿主写在槽位里的 data-state 区分（StateDot 会带 data-state）：
+   - ongoing（运行中）：强调色，沿树线上下滑动；
+   - done（运行结束未查看）：绿色，静止不动；
+   - idle（空闲）：宿主本来就不渲染内容，槽位为空，什么都不画。 */
 body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] {
   position: absolute !important;
   left: 14px !important;
@@ -1145,11 +1147,11 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="sl
   z-index: 2 !important;
   color: var(--cherry-accent) !important;
 }
-/* 隐藏宿主原来的转圈 svg（含底环与弧），只留我们自己画的点 */
+/* 隐藏宿主原来的转圈 svg / 圆点，只留我们自己画的点 */
 body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] > * {
   display: none !important;
 }
-/* 只有真在跑（槽位里有内容）时才画点；空闲时槽位是空的，什么都不显示 */
+/* 基础点：槽位里有内容（非空闲）才画 */
 body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"]:not(:empty)::after {
   content: "" !important;
   position: absolute !important;
@@ -1161,7 +1163,33 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="sl
   border-radius: 50% !important;
   background: var(--cherry-accent) !important;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--cherry-accent) 18%, transparent) !important;
+}
+/* 运行中：强调色 + 沿树线上下滑动 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"]:has([data-state="ongoing"])::after {
+  background: var(--cherry-accent) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cherry-accent) 18%, transparent) !important;
   animation: cherry-run-slide 1.4s var(--cherry-ease-out) infinite !important;
+}
+/* 运行结束未查看：绿色，静止 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"]:has([data-state="done"])::after {
+  background: var(--dsw-alias-state-success-primary, #34c759) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-success-primary, #34c759) 20%, transparent) !important;
+  animation: none !important;
+  transform: none !important;
+}
+/* 等待审批 / 计划确认 / 待回答：琥珀色，静止（宿主给 warning） */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"]:has([data-state="warning"])::after {
+  background: var(--dsw-alias-state-warn-primary, #ff9f0a) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-warn-primary, #ff9f0a) 20%, transparent) !important;
+  animation: none !important;
+  transform: none !important;
+}
+/* 运行失败：红色，静止 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"]:has([data-state="error"])::after {
+  background: var(--dsw-alias-state-error-primary, #ff3b30) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-error-primary, #ff3b30) 20%, transparent) !important;
+  animation: none !important;
+  transform: none !important;
 }
 /* 沿竖线上下滑动：±4px，两端稍慢，像一颗珠子在轨道上往返 */
 @keyframes cherry-run-slide {

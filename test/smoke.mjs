@@ -125,6 +125,9 @@ must(/\[class\*="sessionRow"\] > \[class\*="slot"\]\s*\{[^}]*position:\s*absolut
 must(/\[class\*="slot"\]:not\(:empty\)::after[^}]*background:\s*var\(--cherry-accent\)/.test(src), "运行状态点用强调色");
 must(/\[class\*="slot"\] > \*\s*\{\s*display:\s*none/.test(src), "隐藏宿主原转圈 svg，只留自绘的点");
 must(/@keyframes cherry-run-slide[\s\S]{0,200}translateY/.test(src), "运行点沿竖线上下滑动");
+must(/\[data-state="ongoing"\]\)::after[^}]*animation:\s*cherry-run-slide/.test(src), "运行中状态点滑动");
+must(/\[data-state="done"\]\)::after[^}]*state-success-primary[^}]*animation:\s*none/.test(src), "运行结束未查看：绿色静止点");
+must(/\[class\*="slot"\]:not\(:empty\)::after/.test(src), "空闲会话（槽位为空）不画点");
 must(/\.cherry-pins__list\s*\{[^}]*padding:\s*1px 0 0/.test(src), "置顶行与工作区行左右起点一致");
 must(/\.cherry-pin\s*\{[^}]*padding:\s*0 8px 0 30px/.test(src), "置顶行文字与工作区会话名对齐");
 must(/\.cherry-pin::before\s*\{[^}]*left:\s*17px/.test(src), "置顶行并入同一条竖线");
