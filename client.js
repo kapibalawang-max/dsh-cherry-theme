@@ -1367,6 +1367,21 @@ body[data-cherry-skin] [data-composer-card] {
   transition: none !important;
 }
 
+/* ===== 输入框的「权限 / 模型」选择弹窗：液态玻璃 =====
+   这两个弹窗都走宿主的 MenuSurface（[data-menu-material="translucent"]），
+   材质由内层 .material（背景 --dsw-menu-surface-fill + backdrop-filter --dsw-menu-backdrop-filter）画。
+   宿主默认给的是一层偏灰的半透明底，这里换成皮肤的玻璃令牌：更透、强磨砂、内高光。
+   只针对「从输入框触发的菜单」——用 [data-anchor-side] 区分不了来源，所以按「弹窗里含菜单项」+
+   限定在输入卡片附近弹出的菜单，用 body 上的标记类由 JS 打（见 mountComposerMenuGlass）。 */
+body[data-cherry-skin][data-cherry-composer-menu] [data-menu-material="translucent"] > [aria-hidden="true"] {
+  background: var(--cherry-glass-strong) !important;
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
+}
+body[data-cherry-skin][data-cherry-composer-menu] [data-menu-material="translucent"] {
+  box-shadow: var(--cherry-glass-sheen), 0 16px 40px -12px var(--cherry-glass-shadow) !important;
+  border-radius: 14px !important;
+}
 /* 输入框里的「权限选择器 / 模型选择器」触发按钮：默认透明，悬停浮起一片玻璃。
    宿主给它们的是透明底 + 无边框（.trigger 类），这里补玻璃材质；
    用属性选择器定位（class 名带哈希，不可依赖），并限定在输入卡片内，避免误伤别处。 */
@@ -3772,7 +3787,50 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       return !!(content && scroll);
     }
 
+    /* 输入框的「权限 / 模型」选择弹窗：宿主用同一个 MenuSurface 渲染所有菜单，
+       没法从 DOM 直接区分来源。做法：菜单弹出时看它离输入卡片最近的那个触发按钮是谁——
+       只要弹窗的锚点按钮在输入卡片内，就给 body 打标记，CSS 据此把弹窗换成玻璃。 */
+    let composerMenuObserver = null;
+    function markComposerMenus() {
+      try {
+        const card = document.querySelector("[data-composer-card]");
+        const menus = document.querySelectorAll('[data-menu-material="translucent"]');
+        let fromComposer = false;
+        for (let i = 0; i < menus.length; i++) {
+          const m = menus[i];
+          if (m.getAttribute("aria-hidden") === "true") continue;
+          // 弹窗是否贴着输入卡片：比较两者的包围盒，弹窗在卡片上方且水平有重叠即算
+          if (!card) continue;
+          const cr = card.getBoundingClientRect();
+          const mr = m.getBoundingClientRect();
+          if (!mr.width || !mr.height) continue;
+          const above = mr.bottom <= cr.top + 8;
+          const overlapX = mr.left < cr.right && mr.right > cr.left;
+          if (above && overlapX) fromComposer = true;
+        }
+        const b = document.body;
+        if (fromComposer && !b.hasAttribute("data-cherry-composer-menu")) b.setAttribute("data-cherry-composer-menu", "");
+        else if (!fromComposer && b.hasAttribute("data-cherry-composer-menu")) b.removeAttribute("data-cherry-composer-menu");
+      } catch (e) { /* ignore */ }
+    }
+    let composerMenuTickOff = null;
+    function mountComposerMenuGlass() {
+      if (composerMenuObserver) return;
+      try {
+        composerMenuObserver = new MutationObserver(function () { markComposerMenus(); });
+        composerMenuObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-hidden", "data-menu-phase"] });
+      } catch (e) { composerMenuObserver = null; }
+      // 兜底：弹窗是 CSS 锚定定位，弹出瞬间可能还没量出包围盒，轻量轮询补几拍
+      try { if (!composerMenuTickOff) composerMenuTickOff = addTick(markComposerMenus, 1); } catch (e) { /* ignore */ }
+    }
+    function unmountComposerMenuGlass() {
+      if (composerMenuObserver) { try { composerMenuObserver.disconnect(); } catch (e) { /* ignore */ } composerMenuObserver = null; }
+      if (composerMenuTickOff) { try { composerMenuTickOff(); } catch (e) { /* ignore */ } composerMenuTickOff = null; }
+      try { document.body.removeAttribute("data-cherry-composer-menu"); } catch (e) { /* ignore */ }
+    }
+
     function mountContentHooks() {
+      try { mountComposerMenuGlass(); } catch (e) { /* ignore */ }
       if (ensureContentHooks()) return;
       // 不再自递归重试：外层 tick 每 1.2 秒会再调一次 ensureContentHooks，
       // 停在插件市场这类没有对话内容的页面时不会堆起无上限的定时器。
@@ -3780,6 +3838,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
     }
 
     function unmountContentHooks() {
+      try { unmountComposerMenuGlass(); } catch (e) { /* ignore */ }
       if (contentHooksTickOff) { try { contentHooksTickOff(); } catch (e) { /* ignore */ } contentHooksTickOff = null; }
       if (contentObserver) { try { contentObserver.disconnect(); } catch (e) { /* ignore */ } contentObserver = null; }
       contentEl = null;
