@@ -679,8 +679,8 @@ body[data-cherry-skin] [class*="pageBar"]::before {
 /* ================= 3. 左侧图标栏（真正的布局骨架） ================= */
 .cherry-rail {
   position: fixed;
-  /* 浮岛：上下各让出 gap，不贴窗口边 */
-  left: var(--cherry-gap); top: var(--cherry-gap); bottom: var(--cherry-gap);
+  /* 浮岛：顶部从顶部条下方起算（顶栏高度 + 一道缝），左右下各让出 gap */
+  left: var(--cherry-gap); top: calc(var(--cherry-tab-h) + var(--cherry-gap)); bottom: var(--cherry-gap);
   width: var(--cherry-rail);
   z-index: 30;
   display: flex;
