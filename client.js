@@ -3717,7 +3717,8 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       try {
         const p = rbPanelEl();
         const pw = p ? p.getBoundingClientRect().width : 0;
-        const pad = (val > 0 && pw >= 20 ? Math.round(pw) : 0) + "px";
+        // 让位宽度 = 抽屉宽度 + 右侧那道缝（与 placeRbResizer 口径一致）
+        const pad = (val > 0 && pw >= 20 ? Math.round(pw + SIDEBAR_GAP_PX()) : 0) + "px";
         if (b.style.getPropertyValue("--cherry-rb-pad").trim() !== pad) b.style.setProperty("--cherry-rb-pad", pad);
       } catch (e) { /* ignore */ }
     }
@@ -4113,7 +4114,9 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       }
       if (rbResizerEl && !w) rbResizerEl.style.display = "none";
       try {
-        const pad = Math.round(w) + "px";
+        // 让位宽度 = 抽屉宽度 + 抽屉右侧那道缝（面板右缘离窗口边留了 gap），
+        // 否则会话区右缘会被抽屉盖住一条。
+        const pad = (w > 0 ? Math.round(w + SIDEBAR_GAP_PX()) : 0) + "px";
         if (document.body.style.getPropertyValue("--cherry-rb-pad").trim() !== pad) document.body.style.setProperty("--cherry-rb-pad", pad);
       } catch (e) { /* ignore */ }
     }
