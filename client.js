@@ -682,9 +682,9 @@ body[data-cherry-skin] [data-chat-history] > button:disabled {
 /* 会话区滚动条隐藏（滚动能力保留；不影响右侧栏/左侧栏） */
 /* 滚动条：细玻璃条，平时几乎看不见，滚动时浮现（webkit 用 thumb 透明度 + 悬停加深） */
 body[data-cherry-skin] [class*="scrollBody"] {
-  scrollbar-width: thin !important;
-  scrollbar-color: color-mix(in srgb, var(--cherry-icon) 28%, transparent) transparent !important;
-  -ms-overflow-style: auto !important;
+  /* 会话区不显示滚动条（滚动能力保留），和右侧栏、左栏的滚动条区分开 */
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
   /* 不要写 overscroll-behavior: contain —— 它会让触控板/滚轮滚到边界时"粘住"，
      表现为滚不到头、到底后继续滚没反馈。宿主自己按需用 none，交给它管。 */
   /* 不要写 scroll-behavior: smooth —— 宿主切会话时用 scrollTop 直接定位到底部，
@@ -697,29 +697,11 @@ body[data-cherry-skin] [class*="scrollBody"] {
   overflow-anchor: auto;
 }
 body[data-cherry-skin] [class*="scrollBody"]::-webkit-scrollbar {
-  /* 10px + 2px 透明边 = 视觉 6px；宿主用 scrollbar-gutter:stable 预留了位置，
-     宽度别压得太窄，否则有/无滚动条时内容会轻微横移 */
-  width: 10px !important;
-  height: 10px !important;
-  display: block !important;
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
   background: transparent !important;
 }
-body[data-cherry-skin] [class*="scrollBody"]::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--cherry-icon) 24%, transparent) !important;
-  border: 2px solid transparent !important;
-  background-clip: padding-box !important;
-  border-radius: 999px !important;
-  transition: background-color 180ms ease-out;
-}
-body[data-cherry-skin] [class*="scrollBody"]:hover::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--cherry-icon) 42%, transparent) !important;
-  background-clip: padding-box !important;
-}
-body[data-cherry-skin] [class*="scrollBody"]::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--cherry-icon) 58%, transparent) !important;
-  background-clip: padding-box !important;
-}
-body[data-cherry-skin] [class*="scrollBody"]::-webkit-scrollbar-track { background: transparent !important; }
 /* 「深度求索中…」思考提示行：鲸鱼尾巴图标 + 文字统一改皮肤强调色 */
 body[data-cherry-skin] [data-chat-running] {
   --dsw-alias-label-deep-diving: var(--cherry-accent) !important;
@@ -2089,18 +2071,7 @@ body[data-cherry-skin][data-ds-dark-theme] [data-conversation-content] blockquot
 body[data-cherry-skin][data-ds-dark-theme] [data-conversation-content] :not(pre) > code {
   background: rgba(255, 255, 255, 0.10) !important;
 }
-/* 滚动条：深色下提亮，才看得见 */
-body[data-cherry-skin][data-ds-dark-theme] [class*="scrollBody"] {
-  scrollbar-color: rgba(255, 255, 255, 0.28) transparent !important;
-}
-body[data-cherry-skin][data-ds-dark-theme] [class*="scrollBody"]::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.24) !important;
-  background-clip: padding-box !important;
-}
-body[data-cherry-skin][data-ds-dark-theme] [class*="scrollBody"]:hover::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.42) !important;
-  background-clip: padding-box !important;
-}
+/* 会话区滚动条在深色下同样隐藏（滚动能力保留） */
 /* 侧栏时间戳：深色下再提亮一点，别太淡 */
 body[data-cherry-skin][data-ds-dark-theme] [class*="sidebarCol"] [class*="time"] { color: #a8acb4 !important; }
 
