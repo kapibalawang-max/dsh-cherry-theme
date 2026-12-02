@@ -1149,10 +1149,23 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="sl
 }
 /* 隐藏宿主原来的转圈 svg / 圆点（含空闲态那颗），只留我们自己画的点。
    用 visibility 而不是 display:none —— 保留元素参与 :has() 判定，
-   否则 :has([data-state="idle"]) 永远不成立。 */
-body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] > * {
+   否则 :has([data-state="idle"]) 永远不成立。
+   注意排除「定时任务标记」[data-session-schedule-mark]：那是另一个插件注入到
+   同一槽位的时钟图标，不属于状态点，必须放出来，否则定时会话的图标会消失。 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] > *:not([data-session-schedule-mark]) {
   visibility: hidden !important;
   display: none !important;
+}
+/* 定时任务标记：放出来，用次级文字色，和状态点并列显示 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] > [data-session-schedule-mark] {
+  visibility: visible !important;
+  display: inline-flex !important;
+  color: var(--dsw-alias-label-tertiary) !important;
+}
+/* 槽位里同时有状态点和定时图标时，两者并排；槽位本身放宽一点 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"]:has([data-session-schedule-mark]) {
+  width: auto !important;
+  gap: 3px !important;
 }
 /* 基础点：只有明确处于 ongoing / done / warning / error 时才画。
    用白名单而不是「非空且非 idle」——宿主空闲时渲染的 StateDot 带 data-state="idle"，
