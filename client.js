@@ -149,21 +149,25 @@ body[data-cherry-skin] {
   /* ===== 液态玻璃配方 =====
      玻璃 = 半透明底（够透，能看见后面的光）+ 强磨砂 + 饱和度提升 + 内高光 + 外柔影。
      三层高光：顶边一道亮线、左上角一团柔光、底边一道内阴影，做出「有厚度的玻璃」。 */
-  --cherry-glass: color-mix(in srgb, #ffffff 46%, transparent);
-  --cherry-glass-strong: color-mix(in srgb, #ffffff 66%, transparent);
-  --cherry-glass-edge: rgba(255, 255, 255, 0.92);
-  --cherry-glass-shadow: rgba(20, 20, 25, 0.16);
+  /* 浅色底上玻璃最容易「看不见」：白玻璃压浅底 = 没有对比。
+     所以浅色这档：底更透（彩色光透上来）、加一圈冷色描边立住轮廓、投影压深。 */
+  --cherry-glass: color-mix(in srgb, #ffffff 34%, transparent);
+  --cherry-glass-strong: color-mix(in srgb, #ffffff 58%, transparent);
+  --cherry-glass-edge: rgba(255, 255, 255, 0.95);
+  --cherry-glass-rim: rgba(120, 132, 158, 0.30);
+  --cherry-glass-shadow: rgba(20, 20, 25, 0.22);
   --cherry-glass-blur: 34px;
-  --cherry-glass-sat: 190%;
-  /* 玻璃内高光：顶边亮线 + 左上柔光 + 底边内阴影 */
+  --cherry-glass-sat: 200%;
+  /* 玻璃内高光：顶边亮线 + 左上柔光 + 底边内阴影，外面再套一圈冷色描边 */
   --cherry-glass-sheen:
     inset 0 1px 0 var(--cherry-glass-edge),
-    inset 0 18px 28px -22px rgba(255, 255, 255, 0.9),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.28);
+    inset 0 20px 30px -22px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.4),
+    0 0 0 0.5px var(--cherry-glass-rim);
   /* 浮岛投影：贴地一层 + 大范围柔影，浮起来才像一块玻璃板 */
-  --cherry-glass-drop: 0 1px 1.5px rgba(20, 20, 25, 0.10), 0 10px 30px -10px rgba(20, 20, 25, 0.22);
+  --cherry-glass-drop: 0 1px 2px rgba(20, 20, 25, 0.14), 0 14px 34px -12px rgba(20, 20, 25, 0.30);
   /* 浮岛外壳底：比玻璃深一档的柔和渐变，浮岛浮在上面才有层次 */
-  --cherry-shell: linear-gradient(135deg, #e9ecf3 0%, #e3e6ee 46%, #edf0f5 100%);
+  --cherry-shell: linear-gradient(135deg, #dfe4ee 0%, #d8dde8 46%, #e6eaf2 100%);
   background: var(--cherry-chrome) !important;
 }
 body[data-cherry-skin][data-ds-dark-theme] {
@@ -184,11 +188,13 @@ body[data-cherry-skin][data-ds-dark-theme] {
   --cherry-glass: color-mix(in srgb, #1b1b1f 46%, transparent);
   --cherry-glass-strong: color-mix(in srgb, #1b1b1f 66%, transparent);
   --cherry-glass-edge: rgba(255, 255, 255, 0.30);
+  --cherry-glass-rim: rgba(255, 255, 255, 0.14);
   --cherry-glass-shadow: rgba(0, 0, 0, 0.62);
   --cherry-glass-sheen:
     inset 0 1px 0 var(--cherry-glass-edge),
     inset 0 18px 28px -22px rgba(255, 255, 255, 0.22),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 0 0 0.5px var(--cherry-glass-rim);
   --cherry-glass-drop: 0 1px 1.5px rgba(0, 0, 0, 0.5), 0 12px 34px -10px rgba(0, 0, 0, 0.7);
   /* 自足深色令牌：即使宿主主题引擎未及时切换，皮肤也强制整套深色（跟随系统兜底） */
   --dsw-alias-bg-base: var(--dsw-static-neutral-bluish-950);
@@ -252,10 +258,10 @@ body[data-cherry-skin]::before {
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(42% 40% at 2% 0%, color-mix(in srgb, var(--cherry-accent) 58%, transparent), transparent 68%),
-    radial-gradient(48% 46% at 98% 4%, color-mix(in srgb, #4f8cff 52%, transparent), transparent 70%),
-    radial-gradient(56% 54% at 46% 106%, color-mix(in srgb, #7a5cff 44%, transparent), transparent 68%),
-    radial-gradient(34% 30% at 78% 88%, color-mix(in srgb, #ffb347 30%, transparent), transparent 70%);
+    radial-gradient(44% 42% at 2% 0%, color-mix(in srgb, var(--cherry-accent) 72%, transparent), transparent 68%),
+    radial-gradient(50% 48% at 98% 4%, color-mix(in srgb, #4f8cff 66%, transparent), transparent 70%),
+    radial-gradient(58% 56% at 46% 106%, color-mix(in srgb, #7a5cff 56%, transparent), transparent 68%),
+    radial-gradient(36% 32% at 78% 88%, color-mix(in srgb, #ffb347 40%, transparent), transparent 70%);
 }
 body[data-cherry-skin][data-ds-dark-theme]::before {
   background:
@@ -278,6 +284,7 @@ body[data-cherry-skin][data-cherry-anim]:not([data-cherry-bot]) div:has(> [data-
     --cherry-glass: var(--cherry-chrome);
     --cherry-glass-strong: var(--cherry-chrome);
     --cherry-glass-edge: transparent;
+    --cherry-glass-rim: transparent;
     --cherry-glass-sheen: none;
     --cherry-glass-drop: 0 1px 2px rgba(20, 20, 25, 0.12);
   }
