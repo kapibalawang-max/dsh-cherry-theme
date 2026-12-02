@@ -1367,6 +1367,19 @@ body[data-cherry-skin] [data-composer-card] {
   transition: none !important;
 }
 
+/* ===== 输入框「加号」命令菜单（/ 命令、附件等）：液态玻璃 =====
+   它走宿主 MenuSurface，带 data-trigger-menu 标记，材质同样由内层 .material 画。
+   这里按 [data-trigger-menu] 定位，不依赖哈希类名。 */
+body[data-cherry-skin] [data-trigger-menu] > [aria-hidden="true"] {
+  background: var(--cherry-glass-strong) !important;
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
+}
+body[data-cherry-skin] [data-trigger-menu] {
+  border-radius: 14px !important;
+  box-shadow: var(--cherry-glass-sheen), 0 16px 40px -12px var(--cherry-glass-shadow) !important;
+}
+
 /* ===== 输入框的「权限 / 模型」选择弹窗：液态玻璃 =====
    这两个弹窗都走宿主的 MenuSurface（[data-menu-material="translucent"]），
    材质由内层 .material（背景 --dsw-menu-surface-fill + backdrop-filter --dsw-menu-backdrop-filter）画。
