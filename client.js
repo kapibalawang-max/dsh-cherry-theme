@@ -307,9 +307,8 @@ body[data-cherry-skin][data-cherry-sb-closed][data-cherry-rb-open]:not([data-che
   height: var(--cherry-tab-h);
   z-index: 26;
   display: flex; align-items: center; justify-content: space-between;
-  /* 左侧让出 macOS 窗口按钮（红黄绿）的位置：系统把它们画在窗口 (16,18)，
-     顶栏从 rail+gap 起算，这里再让 72px，品牌块才不会压在按钮下面 */
-  padding: 0 12px 0 72px;
+  /* 交通灯已落在左侧图标栏那块浮岛上，顶栏不必再让位，品牌块紧凑贴左 */
+  padding: 0 12px 0 16px;
   box-sizing: border-box;
   background: var(--cherry-glass);
   -webkit-backdrop-filter: saturate(180%) blur(30px);
@@ -688,7 +687,9 @@ body[data-cherry-skin] [class*="pageBar"]::before {
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  padding: 14px 0;
+  /* 顶部留出 macOS 红黄绿按钮的空位：系统画在窗口 (16,18)，图标栏从 gap 起算，
+     这里再留 40px，三颗按钮正好浮在图标栏这块玻璃上，第一颗图标落在按钮下方 */
+  padding: 40px 0 14px;
   box-sizing: border-box;
   background: var(--cherry-glass);
   -webkit-backdrop-filter: saturate(180%) blur(30px);
@@ -699,13 +700,12 @@ body[data-cherry-skin] [class*="pageBar"]::before {
   -webkit-app-region: no-drag;
   font-family: inherit;
 }
-/* 图标栏最顶部这条也做成可拖动/双击最大化区；图标栏已浮岛化、从 gap 起算，
-   这里只覆盖顶部一小段，不压到第一颗按钮 */
+/* 图标栏最顶部这条也做成可拖动/双击最大化区：从交通灯下方起算，不压到系统按钮 */
 .cherry-rail::before {
   content: "";
   position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 12px;
+  top: 32px; left: 0; right: 0;
+  height: 10px;
   -webkit-app-region: drag;
 }
 .cherry-rail__btn {
