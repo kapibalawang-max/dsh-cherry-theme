@@ -651,10 +651,35 @@ body[data-cherry-skin][data-cherry-rb-open] [class*="centerCol"] {
   body[data-cherry-skin] [class*="centerCol"] { transition: none !important; }
 }
 /* 消息列表：给每条消息加布局/绘制隔离，长会话滚动时只重绘可见区域，
-   减少整条列表的样式重算与重绘（content-visibility 让屏幕外的消息跳过渲染）。 */
-body[data-cherry-skin] [data-conversation-content] [data-chat-flow-kind] {
+   减少整条列表的样式重算与重绘（content-visibility 让屏幕外的消息跳过渲染）。
+   只作用于真正的消息条目；「加载更早」那一条是宿主的历史加载条，不套隔离，
+   否则它的高度会被 contain-intrinsic-size 估错，滚到顶部时按钮被挤掉看不见。 */
+body[data-cherry-skin] [data-conversation-content] [data-chat-flow-kind]:not([data-chat-history]) {
   content-visibility: auto;
   contain-intrinsic-size: auto 120px;
+}
+/* 「加载更早」按钮：宿主默认底色是 interactive-bg-hover-solid（浅色下几乎和背景同色），
+   皮肤里换成玻璃小胶囊，保证滚到顶部时看得见、点得到。 */
+body[data-cherry-skin] [data-chat-history] {
+  padding: 10px 0 6px !important;
+}
+body[data-cherry-skin] [data-chat-history] > button {
+  background: var(--cherry-glass-strong) !important;
+  color: var(--dsw-alias-label-primary) !important;
+  border: 0.5px solid var(--cherry-glass-edge) !important;
+  border-radius: 999px !important;
+  padding: 5px 14px !important;
+  font-size: var(--cherry-fs-caption) !important;
+  line-height: 18px !important;
+  box-shadow: var(--cherry-glass-sheen) !important;
+  transition: background-color var(--cherry-dur-fast) var(--cherry-ease-out), box-shadow var(--cherry-dur-fast) var(--cherry-ease-out) !important;
+}
+body[data-cherry-skin] [data-chat-history] > button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--cherry-accent) 14%, var(--cherry-glass-strong)) !important;
+  box-shadow: var(--cherry-glass-sheen), var(--cherry-shadow-ground) !important;
+}
+body[data-cherry-skin] [data-chat-history] > button:disabled {
+  opacity: 0.72 !important;
 }
 /* 会话区滚动条隐藏（滚动能力保留；不影响右侧栏/左侧栏） */
 /* 滚动条：细玻璃条，平时几乎看不见，滚动时浮现（webkit 用 thumb 透明度 + 悬停加深） */
