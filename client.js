@@ -1126,6 +1126,9 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] {
   position: relative !important;
 }
 /* 会话槽位改成挂在竖线上的状态点：运行中转圈时就是线上的一个小圈，空闲时什么都没有 */
+/* 运行状态：不转圈了，改成「沿竖线上下滑动的点」。
+   槽位本身只当定位锚点，里面的转圈 svg 隐藏，用 ::after 画一颗强调色圆点，
+   在树线（left:14px）上做上下滑动 + 微微呼吸，表示「这一条在跑」。 */
 body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] {
   position: absolute !important;
   left: 14px !important;
@@ -1139,18 +1142,38 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="sl
   min-width: 0 !important;
   margin: 0 !important;
   overflow: visible !important;
-  z-index: 1 !important;
+  z-index: 2 !important;
   color: var(--cherry-accent) !important;
 }
-body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] svg {
-  width: 13px !important;
-  height: 13px !important;
-  flex: 0 0 auto !important;
-  color: var(--cherry-accent) !important;
+/* 隐藏宿主原来的转圈 svg（含底环与弧），只留我们自己画的点 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] > * {
+  display: none !important;
 }
-/* 只留转的那段弧，灰色底环不显示，小尺寸下才看得清「在跑」 */
-body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] [class*="Track"] {
-  opacity: 0.16 !important;
+/* 只有真在跑（槽位里有内容）时才画点；空闲时槽位是空的，什么都不显示 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"]:not(:empty)::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  width: 6px !important;
+  height: 6px !important;
+  margin: -3px 0 0 -3px !important;
+  border-radius: 50% !important;
+  background: var(--cherry-accent) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cherry-accent) 18%, transparent) !important;
+  animation: cherry-run-slide 1.4s var(--cherry-ease-out) infinite !important;
+}
+/* 沿竖线上下滑动：±4px，两端稍慢，像一颗珠子在轨道上往返 */
+@keyframes cherry-run-slide {
+  0%   { transform: translateY(-4px); }
+  50%  { transform: translateY(4px); }
+  100% { transform: translateY(-4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"]:not(:empty)::after {
+    animation: none !important;
+    transform: none !important;
+  }
 }
 body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]::before {
   content: "";
