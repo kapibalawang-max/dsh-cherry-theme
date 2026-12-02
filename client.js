@@ -181,10 +181,12 @@ body[data-cherry-skin] {
 }
 body[data-cherry-skin][data-ds-dark-theme] {
   --cherry-chrome: #17171a;
-  --cherry-content: #171717;
-  --cherry-content-2: #1a1a1a;
-  --cherry-input: #232324;
-  --cherry-bubble: #242426;
+  /* 会话区底色：原来 #171717 太黑、和外壳几乎同色，浮岛浮不起来；
+     提到 #1f1f22，比外壳亮一档，正文长时间看也不刺眼。 */
+  --cherry-content: #1f1f22;
+  --cherry-content-2: #232327;
+  --cherry-input: #2a2a2e;
+  --cherry-bubble: #2b2b30;
   --cherry-tab-active: #454548;
   --cherry-accent: #ff5a4d;
   --cherry-accent-hover: #ff7767;
@@ -192,7 +194,7 @@ body[data-cherry-skin][data-ds-dark-theme] {
   --cherry-icon: #a6a6ac;
   --cherry-tree-line: rgba(255, 255, 255, 0.16);
   --cherry-row-active: rgba(255, 255, 255, 0.13);
-  --cherry-composer-fill: #26262a;
+  --cherry-composer-fill: #2c2c31;
   /* 液态玻璃（深色）：深色底要立得住——太透会让桌面亮色透上来、面板发灰、文字对比掉。
      52% / 72% 仍能看见桌面在动，但深色面板不糊。 */
   --cherry-glass: color-mix(in srgb, #1b1b1f 52%, transparent);
