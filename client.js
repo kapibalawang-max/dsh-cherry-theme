@@ -1367,6 +1367,29 @@ body[data-cherry-skin] [data-composer-card] {
   transition: none !important;
 }
 
+/* 输入框里的「权限选择器 / 模型选择器」触发按钮：默认透明，悬停浮起一片玻璃。
+   宿主给它们的是透明底 + 无边框（.trigger 类），这里补玻璃材质；
+   用属性选择器定位（class 名带哈希，不可依赖），并限定在输入卡片内，避免误伤别处。 */
+body[data-cherry-skin] [data-composer-card] [class*="trigger"]:not([class*="triggerIcon"]):not([class*="triggerLabel"]):not([class*="triggerEffort"]) {
+  border-radius: 9px !important;
+  transition: background-color 160ms ease-out, box-shadow 160ms ease-out, transform 160ms ease-out;
+}
+body[data-cherry-skin] [data-composer-card] [class*="trigger"]:not([class*="triggerIcon"]):not([class*="triggerLabel"]):not([class*="triggerEffort"]):hover {
+  background: var(--cherry-glass-strong) !important;
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm)) !important;
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur-sm)) !important;
+  box-shadow: var(--cherry-glass-sheen), 0 2px 8px -3px var(--cherry-glass-shadow) !important;
+  color: var(--dsw-alias-label-primary) !important;
+}
+body[data-cherry-skin] [data-composer-card] [class*="trigger"]:not([class*="triggerIcon"]):not([class*="triggerLabel"]):not([class*="triggerEffort"]):active {
+  transform: scale(0.97);
+}
+/* 展开中（aria-expanded=true）保持玻璃底，和弹出的菜单连成一片 */
+body[data-cherry-skin] [data-composer-card] [class*="trigger"][aria-expanded="true"] {
+  background: var(--cherry-glass-strong) !important;
+  box-shadow: var(--cherry-glass-sheen) !important;
+  color: var(--dsw-alias-label-primary) !important;
+}
 /* 底部状态读数：宿主给每一项的标签加了 overflow:hidden + 省略号，空间一紧就把数字
    吃掉，只剩「缓存命中 …」这种读不懂的残句。读数本身不能被截，把这部分改成不收缩，
    窄屏先牺牲图标和内边距，数字留全。 */
