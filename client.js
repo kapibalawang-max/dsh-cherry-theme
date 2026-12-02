@@ -1230,17 +1230,17 @@ body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) {
   align-content: center !important;
   border-bottom: none !important;
   /* 液态玻璃浮层：底色够实（≥90%），滚过去的正文不会糊成重影；
-     顶边一道高光 + 下沿同色渐变，做出玻璃的厚度感 */
-  background: color-mix(in srgb, var(--cherry-content) 92%, transparent) !important;
-  -webkit-backdrop-filter: saturate(180%) blur(26px) !important;
-  backdrop-filter: saturate(180%) blur(26px) !important;
+     玻璃配方与浮岛一致——强磨砂 + 饱和度 + 三层内高光 + 下沿柔影 */
+  background: color-mix(in srgb, var(--cherry-content) 90%, transparent) !important;
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
   position: absolute !important;
   top: 0 !important;
   left: 0 !important;
   right: 0 !important;
   width: 100% !important;
   z-index: 7 !important;
-  box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge), 0 5px 10px -10px rgba(20, 20, 25, 0.16) !important;
+  box-shadow: var(--cherry-glass-sheen), 0 8px 20px -12px var(--cherry-glass-shadow) !important;
 }
 /* 标题行下沿再垫一段同色渐变：内容滚进来时不会在边界处被切出一条硬线 */
 body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"])::after {
@@ -1251,7 +1251,7 @@ body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"])::af
   top: 100% !important;
   height: 10px !important;
   pointer-events: none !important;
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--cherry-content) 92%, transparent), transparent) !important;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--cherry-content) 90%, transparent), transparent) !important;
 }
 /* 标题行改为浮层后不再占位：滚动区顶部让出 54px，内容滚到标题行下方时透过磨砂可见 */
 body[data-cherry-skin] [data-conversation-content] [class*="scrollBody"] {
@@ -1263,8 +1263,8 @@ body[data-cherry-skin] [data-conversation-content] [class*="bannerWrap"] {
   top: var(--cherry-header-h) !important;
 }
 body[data-cherry-skin][data-ds-dark-theme] header[data-window-drag]:has([class*="titleCluster"]) {
-  border-bottom: 0.5px solid rgba(255, 255, 255, 0.18) !important;
-  box-shadow: 0 7px 18px -6px rgba(0, 0, 0, 0.7) !important;
+  border-bottom: none !important;
+  box-shadow: var(--cherry-glass-sheen), 0 10px 24px -12px rgba(0, 0, 0, 0.75) !important;
 }
 
 /* 审批弹窗（ApprovalPanel）：宿主把「命令 / 说明」用 tertiary 低对比色，看不清；提高到主/次文字色 */
