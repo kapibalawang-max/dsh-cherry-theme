@@ -147,13 +147,24 @@ body[data-cherry-skin] {
   --cherry-pin-active: rgba(15, 17, 21, 0.09);
   /* 输入卡片不画边框：靠一层比内容底稍深的填充色分区；聚焦不改变外观 */
   --cherry-composer-fill: #f2f2f2;
-  /* 液态玻璃：外壳与浮层用的半透明底 + 高光/描边；阅读面（内容面板）保持实色 */
-  --cherry-glass: color-mix(in srgb, #ffffff 72%, transparent);
-  --cherry-glass-strong: color-mix(in srgb, #ffffff 88%, transparent);
-  --cherry-glass-edge: rgba(255, 255, 255, 0.85);
-  --cherry-glass-shadow: rgba(20, 20, 25, 0.14);
+  /* ===== 液态玻璃配方 =====
+     玻璃 = 半透明底（够透，能看见后面的光）+ 强磨砂 + 饱和度提升 + 内高光 + 外柔影。
+     三层高光：顶边一道亮线、左上角一团柔光、底边一道内阴影，做出「有厚度的玻璃」。 */
+  --cherry-glass: color-mix(in srgb, #ffffff 46%, transparent);
+  --cherry-glass-strong: color-mix(in srgb, #ffffff 66%, transparent);
+  --cherry-glass-edge: rgba(255, 255, 255, 0.92);
+  --cherry-glass-shadow: rgba(20, 20, 25, 0.16);
+  --cherry-glass-blur: 34px;
+  --cherry-glass-sat: 190%;
+  /* 玻璃内高光：顶边亮线 + 左上柔光 + 底边内阴影 */
+  --cherry-glass-sheen:
+    inset 0 1px 0 var(--cherry-glass-edge),
+    inset 0 18px 28px -22px rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.28);
+  /* 浮岛投影：贴地一层 + 大范围柔影，浮起来才像一块玻璃板 */
+  --cherry-glass-drop: 0 1px 1.5px rgba(20, 20, 25, 0.10), 0 10px 30px -10px rgba(20, 20, 25, 0.22);
   /* 浮岛外壳底：比玻璃深一档的柔和渐变，浮岛浮在上面才有层次 */
-  --cherry-shell: linear-gradient(135deg, #eceef3 0%, #e7e9ef 48%, #eef0f4 100%);
+  --cherry-shell: linear-gradient(135deg, #e9ecf3 0%, #e3e6ee 46%, #edf0f5 100%);
   background: var(--cherry-chrome) !important;
 }
 body[data-cherry-skin][data-ds-dark-theme] {
@@ -171,11 +182,16 @@ body[data-cherry-skin][data-ds-dark-theme] {
   --cherry-row-active: rgba(255, 255, 255, 0.13);
   --cherry-pin-active: rgba(255, 255, 255, 0.13);
   --cherry-composer-fill: #26262a;
-  /* 液态玻璃（深色）：更暗的半透明底 + 一道冷白顶边高光 */
-  --cherry-glass: color-mix(in srgb, #1b1b1f 72%, transparent);
-  --cherry-glass-strong: color-mix(in srgb, #1b1b1f 88%, transparent);
-  --cherry-glass-edge: rgba(255, 255, 255, 0.22);
-  --cherry-glass-shadow: rgba(0, 0, 0, 0.6);
+  /* 液态玻璃（深色）：更暗的半透明底 + 冷白顶边高光 */
+  --cherry-glass: color-mix(in srgb, #1b1b1f 46%, transparent);
+  --cherry-glass-strong: color-mix(in srgb, #1b1b1f 66%, transparent);
+  --cherry-glass-edge: rgba(255, 255, 255, 0.30);
+  --cherry-glass-shadow: rgba(0, 0, 0, 0.62);
+  --cherry-glass-sheen:
+    inset 0 1px 0 var(--cherry-glass-edge),
+    inset 0 18px 28px -22px rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  --cherry-glass-drop: 0 1px 1.5px rgba(0, 0, 0, 0.5), 0 12px 34px -10px rgba(0, 0, 0, 0.7);
   /* 自足深色令牌：即使宿主主题引擎未及时切换，皮肤也强制整套深色（跟随系统兜底） */
   --dsw-alias-bg-base: var(--dsw-static-neutral-bluish-950);
   --dsw-alias-bg-layer-1: var(--dsw-static-neutral-bluish-875);
@@ -238,15 +254,17 @@ body[data-cherry-skin]::before {
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(40% 36% at 4% 0%, color-mix(in srgb, var(--cherry-accent) 34%, transparent), transparent 70%),
-    radial-gradient(46% 42% at 96% 6%, color-mix(in srgb, #4f8cff 30%, transparent), transparent 72%),
-    radial-gradient(52% 50% at 50% 104%, color-mix(in srgb, #7a5cff 26%, transparent), transparent 70%);
+    radial-gradient(42% 40% at 2% 0%, color-mix(in srgb, var(--cherry-accent) 58%, transparent), transparent 68%),
+    radial-gradient(48% 46% at 98% 4%, color-mix(in srgb, #4f8cff 52%, transparent), transparent 70%),
+    radial-gradient(56% 54% at 46% 106%, color-mix(in srgb, #7a5cff 44%, transparent), transparent 68%),
+    radial-gradient(34% 30% at 78% 88%, color-mix(in srgb, #ffb347 30%, transparent), transparent 70%);
 }
 body[data-cherry-skin][data-ds-dark-theme]::before {
   background:
-    radial-gradient(40% 36% at 4% 0%, color-mix(in srgb, var(--cherry-accent) 30%, transparent), transparent 70%),
-    radial-gradient(46% 42% at 96% 6%, color-mix(in srgb, #4f8cff 28%, transparent), transparent 72%),
-    radial-gradient(52% 50% at 50% 104%, color-mix(in srgb, #7a5cff 24%, transparent), transparent 70%);
+    radial-gradient(42% 40% at 2% 0%, color-mix(in srgb, var(--cherry-accent) 52%, transparent), transparent 68%),
+    radial-gradient(48% 46% at 98% 4%, color-mix(in srgb, #4f8cff 48%, transparent), transparent 70%),
+    radial-gradient(56% 54% at 46% 106%, color-mix(in srgb, #7a5cff 42%, transparent), transparent 68%),
+    radial-gradient(34% 30% at 78% 88%, color-mix(in srgb, #ffb347 24%, transparent), transparent 70%);
 }
 /* 折叠/展开瞬态过渡：仅由用户点折叠按钮触发（窗口缩放/自动收起不加类，保持实时跟手） */
 body[data-cherry-skin][data-cherry-anim]:not([data-cherry-bot]) div:has(> [data-rightbar-col]) {
@@ -262,6 +280,8 @@ body[data-cherry-skin][data-cherry-anim]:not([data-cherry-bot]) div:has(> [data-
     --cherry-glass: var(--cherry-chrome);
     --cherry-glass-strong: var(--cherry-chrome);
     --cherry-glass-edge: transparent;
+    --cherry-glass-sheen: none;
+    --cherry-glass-drop: 0 1px 2px rgba(20, 20, 25, 0.12);
   }
   body[data-cherry-skin] .cherry-tabbar,
   body[data-cherry-skin] .cherry-rail,
@@ -312,10 +332,10 @@ body[data-cherry-skin][data-cherry-sb-closed][data-cherry-rb-open]:not([data-che
   padding: 0 12px 0 84px;
   box-sizing: border-box;
   background: var(--cherry-glass);
-  -webkit-backdrop-filter: saturate(180%) blur(30px);
-  backdrop-filter: saturate(180%) blur(30px);
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur));
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur));
   border-radius: 0;
-  box-shadow: 0 1px 0 var(--cherry-glass-edge);
+  box-shadow: var(--cherry-glass-sheen), 0 6px 18px -12px var(--cherry-glass-shadow);
   -webkit-app-region: drag;
   font-family: inherit;
 }
@@ -410,11 +430,11 @@ body[data-cherry-skin][data-cherry-sb-closed][data-cherry-rb-open]:not([data-che
 .cherry-menu {
   min-width: 148px; padding: 6px;
   background: var(--cherry-glass-strong);
-  -webkit-backdrop-filter: saturate(180%) blur(30px);
-  backdrop-filter: saturate(180%) blur(30px);
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur));
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur));
   border: 0.5px solid var(--dsw-alias-border-l2);
-  border-radius: 10px;
-  box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge), 0 8px 24px var(--cherry-glass-shadow);
+  border-radius: 12px;
+  box-shadow: var(--cherry-glass-sheen), 0 12px 34px -10px var(--cherry-glass-shadow);
   display: flex; flex-direction: column; gap: 2px;
   -webkit-app-region: no-drag;
 }
@@ -444,25 +464,24 @@ body[data-cherry-skin]:not([data-cherry-bot]) [data-side="rightbar"] { margin-le
 body[data-cherry-skin]:not([data-cherry-bot]) [class*="sidebarCol"] {
   /* 右边留一道缝，与对话区隔开；缝宽和外壳其它缝一致 */
   margin: 0 var(--cherry-gap) 0 0 !important;
-  /* 液态玻璃：列表面板是外壳的一部分，半透明 + 磨砂，让底光透上来 */
+  /* 液态玻璃：列表面板是外壳的一部分，半透明 + 强磨砂 + 内高光，让底光透上来 */
   background: var(--cherry-glass) !important;
   background-image: none !important;
-  -webkit-backdrop-filter: saturate(180%) blur(30px) !important;
-  backdrop-filter: saturate(180%) blur(30px) !important;
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
   border: 0 !important;
-  /* 浮岛：四角圆角 + 一圈柔影，和外壳之间留出缝隙 */
+  /* 浮岛：四角圆角 + 玻璃内高光 + 浮起投影 */
   border-radius: var(--cherry-radius) !important;
-  box-shadow: 0 1px 2px var(--cherry-glass-shadow), 0 8px 24px -12px var(--cherry-glass-shadow) !important;
+  box-shadow: var(--cherry-glass-sheen), var(--cherry-glass-drop) !important;
   overflow: hidden !important;
 }
 body[data-cherry-skin]:not([data-cherry-bot]) [class*="centerCol"] {
   margin: 0 !important;
-  /* 阅读面保持实色：正文要清晰，玻璃只给外壳与浮层 */
+  /* 阅读面保持实色（正文要清晰），外圈仍给玻璃内高光与浮岛投影，和另外两块一致 */
   background: var(--cherry-content) !important;
   border: 0 !important;
-  /* 浮岛：四角圆角 + 一圈柔影 */
   border-radius: var(--cherry-radius) !important;
-  box-shadow: 0 1px 2px var(--cherry-glass-shadow), 0 8px 24px -12px var(--cherry-glass-shadow) !important;
+  box-shadow: var(--cherry-glass-sheen), var(--cherry-glass-drop) !important;
   overflow: hidden !important;
   --dsw-alias-bg-base: var(--cherry-content);
   --dsw-radius-panel: 10px;
@@ -693,10 +712,10 @@ body[data-cherry-skin] [class*="pageBar"]::before {
   padding: 14px 0;
   box-sizing: border-box;
   background: var(--cherry-glass);
-  -webkit-backdrop-filter: saturate(180%) blur(30px);
-  backdrop-filter: saturate(180%) blur(30px);
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur));
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur));
   border-radius: var(--cherry-radius);
-  box-shadow: 0 1px 2px var(--cherry-glass-shadow), 0 8px 24px -12px var(--cherry-glass-shadow);
+  box-shadow: var(--cherry-glass-sheen), var(--cherry-glass-drop);
   color: var(--cherry-icon);
   -webkit-app-region: no-drag;
   font-family: inherit;
@@ -764,11 +783,11 @@ body[data-cherry-skin] [class*="pageBar"]::before {
   position: fixed; z-index: 9999; min-width: 132px;
   padding: 4px; margin: 0;
   background: var(--cherry-glass-strong);
-  -webkit-backdrop-filter: saturate(180%) blur(30px);
-  backdrop-filter: saturate(180%) blur(30px);
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur));
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur));
   border: 0.5px solid var(--cherry-divider);
-  border-radius: 8px;
-  box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge), 0 8px 24px var(--cherry-glass-shadow);
+  border-radius: 12px;
+  box-shadow: var(--cherry-glass-sheen), 0 12px 34px -10px var(--cherry-glass-shadow);
   display: flex; flex-direction: column; gap: 1px;
   font-family: inherit;
 }
@@ -1171,7 +1190,7 @@ body[data-cherry-skin] [data-conversation-tabs] [role="tab"][aria-selected="true
 }
 
 .cherry-viewtab--more { font-weight: 500; }
-.cherry-moremenu { z-index: 60; min-width: 132px; padding: 6px; border-radius: 10px; background: var(--cherry-glass-strong, #fff); -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px); box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge, transparent), 0 8px 28px var(--cherry-glass-shadow, rgba(0,0,0,0.16)); border: 0.5px solid var(--cherry-divider, rgba(0,0,0,0.12)); }
+.cherry-moremenu { z-index: 60; min-width: 132px; padding: 6px; border-radius: 12px; background: var(--cherry-glass-strong, #fff); -webkit-backdrop-filter: saturate(var(--cherry-glass-sat, 190%)) blur(var(--cherry-glass-blur, 34px)); backdrop-filter: saturate(var(--cherry-glass-sat, 190%)) blur(var(--cherry-glass-blur, 34px)); box-shadow: var(--cherry-glass-sheen, inset 0 0.5px 0 transparent), 0 12px 34px -10px var(--cherry-glass-shadow, rgba(0,0,0,0.16)); border: 0.5px solid var(--cherry-divider, rgba(0,0,0,0.12)); }
 .cherry-moremenu__item { display: block; width: 100%; text-align: left; padding: 8px 10px; border: 0; background: transparent; color: var(--cherry-icon, #333); font-size: 13px; border-radius: 6px; cursor: pointer; }
 .cherry-moremenu__item:hover, .cherry-moremenu__item:focus-visible { background: var(--cherry-glass-strong); box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge); outline: none; }
 .cherry-moremenu__item:focus-visible { outline: 2px solid color-mix(in srgb, var(--cherry-accent) 65%, transparent); outline-offset: -2px; background: var(--dsw-alias-interactive-bg-hover, rgba(0,0,0,0.06)); }
@@ -1723,11 +1742,11 @@ body[data-cherry-skin][data-cherry-conv-width="full"] [class*="widthHandle"] {
   position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
   z-index: 9999; border: 0.5px solid var(--dsw-alias-border-l2);
   background: var(--cherry-glass-strong);
-  -webkit-backdrop-filter: saturate(180%) blur(30px);
-  backdrop-filter: saturate(180%) blur(30px);
+  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur));
+  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur));
   color: var(--dsw-alias-label-primary);
   font-size: 13px; line-height: 1; padding: 10px 16px; border-radius: 9999px;
-  box-shadow: inset 0 0.5px 0 var(--cherry-glass-edge), 0 8px 24px var(--cherry-glass-shadow); cursor: pointer;
+  box-shadow: var(--cherry-glass-sheen), 0 12px 34px -10px var(--cherry-glass-shadow); cursor: pointer;
 }
 .cherry-update-toast:hover { color: var(--cherry-accent); }
 /* ====== 本轮修复：选中色 / 置顶行高 / 侧栏时间戳 / 窄窗会话列表开关 / 视图标签切换器 / 会话页签区分 ====== */
