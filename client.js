@@ -216,8 +216,8 @@ body[data-cherry-skin][data-ds-dark-theme] {
 /* ================= 1. 外框：留出左侧图标栏，底色用 chrome ================= */
 body[data-cherry-skin]:not([data-cherry-bot]) div:has(> [data-rightbar-col]) {
   box-sizing: border-box !important;
-  /* 顶部让出顶栏高度 + 上下两个缝隙；左侧让出图标栏宽度 + 左右两个缝隙 */
-  padding: calc(var(--cherry-tab-h) + var(--cherry-gap) * 2) var(--cherry-gap) var(--cherry-gap) calc(var(--cherry-rail) + var(--cherry-gap) * 2) !important;
+  /* 顶部让出顶栏高度 + 上下两个缝隙；左侧让出图标栏宽度 + 两个缝隙 + 图标栏与面板之间那一道 */
+  padding: calc(var(--cherry-tab-h) + var(--cherry-gap) * 2) var(--cherry-gap) var(--cherry-gap) calc(var(--cherry-rail) + var(--cherry-gap) * 3) !important;
   /* 浮岛之间的缝隙：外壳本身铺一层柔和渐变，两块玻璃浮在上面才看得出「浮起来」 */
   gap: var(--cherry-gap) !important;
   background: var(--cherry-shell) !important;
@@ -302,16 +302,18 @@ body[data-cherry-skin][data-cherry-sb-closed][data-cherry-rb-open]:not([data-che
 /* ================= 1b. 顶部浏览器式标签栏（外壳） ================= */
 .cherry-tabbar {
   position: fixed;
-  left: var(--cherry-rail); right: 0; top: 0; height: var(--cherry-tab-h);
+  /* 浮岛：左右各让出 gap，不贴窗口边 */
+  left: calc(var(--cherry-rail) + var(--cherry-gap) * 2); right: var(--cherry-gap); top: var(--cherry-gap);
+  height: var(--cherry-tab-h);
   z-index: 26;
   display: flex; align-items: center; justify-content: space-between;
-  padding: 0 12px 0 38px;
+  padding: 0 12px 0 16px;
   box-sizing: border-box;
   background: var(--cherry-glass);
   -webkit-backdrop-filter: saturate(180%) blur(30px);
   backdrop-filter: saturate(180%) blur(30px);
-  /* 右上角与右侧面板同心；左上角贴着图标栏，直角 */
-  border-radius: 0 var(--cherry-radius) 0 0;
+  border-radius: var(--cherry-radius);
+  box-shadow: 0 1px 2px var(--cherry-glass-shadow), 0 8px 24px -12px var(--cherry-glass-shadow);
   -webkit-app-region: drag;
   font-family: inherit;
 }
@@ -676,20 +678,21 @@ body[data-cherry-skin] [class*="pageBar"]::before {
 /* ================= 3. 左侧图标栏（真正的布局骨架） ================= */
 .cherry-rail {
   position: fixed;
-  left: 0; top: 0; bottom: 0;
+  /* 浮岛：上下各让出 gap，不贴窗口边 */
+  left: var(--cherry-gap); top: var(--cherry-gap); bottom: var(--cherry-gap);
   width: var(--cherry-rail);
   z-index: 30;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  padding: 56px 0 14px;
+  padding: 14px 0;
   box-sizing: border-box;
   background: var(--cherry-glass);
   -webkit-backdrop-filter: saturate(180%) blur(30px);
   backdrop-filter: saturate(180%) blur(30px);
-  /* 左下角与列表面板同心；左上角与顶栏一致，直角 */
-  border-radius: 0 0 0 var(--cherry-radius);
+  border-radius: var(--cherry-radius);
+  box-shadow: 0 1px 2px var(--cherry-glass-shadow), 0 8px 24px -12px var(--cherry-glass-shadow);
   color: var(--cherry-icon);
   -webkit-app-region: no-drag;
   font-family: inherit;
