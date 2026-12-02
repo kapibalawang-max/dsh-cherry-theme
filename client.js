@@ -1126,57 +1126,51 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] {
   position: relative !important;
 }
 /* 会话槽位改成挂在竖线上的状态点：运行中转圈时就是线上的一个小圈，空闲时什么都没有 */
-/* 会话状态点：槽位当定位锚点，隐藏宿主原来的转圈/圆点，用 ::after 自绘一颗点。
-   三种状态靠宿主写在槽位里的 data-state 区分（StateDot 会带 data-state）：
-   - ongoing（运行中）：强调色，沿树线上下滑动；
-   - done（运行结束未查看）：绿色，静止不动；
-   - idle（空闲）：宿主本来就不渲染内容，槽位为空，什么都不画。 */
+/* 会话槽位：默认回到正常流（标题前），这样宿主注入的定时时钟图标能正常显示在标题前。
+   状态点不再占用槽位，改用行上的 ::after 画在树线上（见下方状态点规则）。
+   空闲时槽位里只有宿主那颗 idle 状态点，会被隐藏，等于不占位。 */
 body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] {
-  position: absolute !important;
-  left: 14px !important;
-  top: 50% !important;
-  transform: translate(-50%, -50%) !important;
-  display: flex !important;
+  position: static !important;
+  display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  width: 13px !important;
-  height: 13px !important;
+  width: auto !important;
   min-width: 0 !important;
-  margin: 0 !important;
+  height: auto !important;
+  margin: 0 4px 0 0 !important;
   overflow: visible !important;
-  z-index: 2 !important;
-  color: var(--cherry-accent) !important;
+  z-index: 1 !important;
+  color: var(--dsw-alias-label-tertiary) !important;
 }
-/* 隐藏宿主原来的转圈 svg / 圆点（含空闲态那颗），只留我们自己画的点。
-   注意：slot 里的内容被 slot 渲染器包了一层 div（display:contents），
-   所以真正要藏的是「包裹层里的内容」，选择器用 > * > *，不能只写 > *。
-   用 visibility 而不是 display:none —— 保留元素参与 :has() 判定。
-   排除「定时任务标记」[data-session-schedule-mark]：那是另一个插件注入到
-   同一槽位的时钟图标，不属于状态点，必须放出来。 */
-body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] > * > *:not([data-session-schedule-mark]),
-body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] > *:not([data-session-schedule-mark]):not(:has(*)) {
-  visibility: hidden !important;
-  display: none !important;
-}
-/* 定时任务标记：放出来，用次级文字色，和状态点并列显示 */
+/* 槽位里只剩定时图标时，给它一点尺寸和颜色 */
 body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] > * > [data-session-schedule-mark],
 body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] > [data-session-schedule-mark] {
   visibility: visible !important;
   display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 14px !important;
+  height: 14px !important;
   color: var(--dsw-alias-label-tertiary) !important;
 }
-/* 槽位里同时有状态点和定时图标时，两者并排；槽位本身放宽一点 */
-body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"]:has([data-session-schedule-mark]) {
-  width: auto !important;
-  gap: 3px !important;
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] > * > [data-session-schedule-mark] svg,
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] > [data-session-schedule-mark] svg {
+  width: 14px !important;
+  height: 14px !important;
+  display: block !important;
 }
-/* 基础点：只有明确处于 ongoing / done / warning / error 时才画。
-   用白名单而不是「非空且非 idle」——宿主空闲时渲染的 StateDot 带 data-state="idle"，
-   白名单直接把它排除，空闲会话就只剩灰色细线。 */
-body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"]:has([data-state="ongoing"], [data-state="done"], [data-state="warning"], [data-state="error"])::after {
+/* 隐藏宿主原来的状态点（转圈 svg / 圆点，含空闲态那颗），状态改由行上的 ::after 画在树线上。
+   slot 里的内容被插槽渲染器包了一层 div（display:contents），所以状态点可能在第 2 层。
+   只藏带 data-state 的元素，定时时钟图标 [data-session-schedule-mark] 不受影响。 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"] [data-state] {
+  display: none !important;
+}
+/* 基础点：状态点画在「会话行」上，绝对定位到灰色树线（left:14px）。
+   只有明确处于 ongoing / done / warning / error 时才画；空闲会话不画，只剩灰色细线。 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]:has([data-state="ongoing"], [data-state="done"], [data-state="warning"], [data-state="error"])::after {
   content: "" !important;
   position: absolute !important;
-  left: 50% !important;
+  left: 14px !important;
   top: 50% !important;
   width: 6px !important;
   height: 6px !important;
@@ -1184,29 +1178,31 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="sl
   border-radius: 50% !important;
   background: var(--cherry-accent) !important;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--cherry-accent) 18%, transparent) !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
 }
 /* 运行中：强调色 + 沿树线上下滑动 */
-body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"]:has([data-state="ongoing"])::after {
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] :has([data-state="ongoing"])::after {
   background: var(--cherry-accent) !important;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--cherry-accent) 18%, transparent) !important;
   animation: cherry-run-slide 1.4s var(--cherry-ease-out) infinite !important;
 }
 /* 运行结束未查看：绿色，静止 */
-body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"]:has([data-state="done"])::after {
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] :has([data-state="done"])::after {
   background: var(--dsw-alias-state-success-primary, #34c759) !important;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-success-primary, #34c759) 20%, transparent) !important;
   animation: none !important;
   transform: none !important;
 }
 /* 等待审批 / 计划确认 / 待回答：琥珀色，静止（宿主给 warning） */
-body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"]:has([data-state="warning"])::after {
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] :has([data-state="warning"])::after {
   background: var(--dsw-alias-state-warn-primary, #ff9f0a) !important;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-warn-primary, #ff9f0a) 20%, transparent) !important;
   animation: none !important;
   transform: none !important;
 }
 /* 运行失败：红色，静止 */
-body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"]:has([data-state="error"])::after {
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] :has([data-state="error"])::after {
   background: var(--dsw-alias-state-error-primary, #ff3b30) !important;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-error-primary, #ff3b30) 20%, transparent) !important;
   animation: none !important;
@@ -1219,20 +1215,17 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="sl
   100% { transform: translateY(-4px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] > [class*="slot"]:has([data-state="ongoing"], [data-state="done"], [data-state="warning"], [data-state="error"])::after {
+  body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] :has([data-state="ongoing"], [data-state="done"], [data-state="warning"], [data-state="error"])::after {
     animation: none !important;
     transform: none !important;
   }
 }
-body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"]::before {
-  content: "";
-  position: absolute;
-  left: 14px;
-  top: 0;
-  bottom: 0;
-  width: 0.5px;
-  background: var(--cherry-tree-line);
-  pointer-events: none;
+/* 灰色树线：用行背景的一条 0.5px 竖线画（不占伪元素），
+   ::before 让给「当前会话强调色细条」，::after 让给「状态点」。 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] {
+  background-image: linear-gradient(to right, transparent 13.75px, var(--cherry-tree-line) 13.75px, var(--cherry-tree-line) 14.25px, transparent 14.25px) !important;
+  background-repeat: no-repeat !important;
+  background-position: 0 0 !important;
 }
 body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"] [class*="title"] {
   font-size: var(--cherry-fs-body) !important;
@@ -1301,10 +1294,11 @@ body[data-cherry-skin] [class*="sidebarCol"] [role="treeitem"][aria-selected="tr
   background: var(--cherry-glass-strong) !important;
   box-shadow: var(--cherry-glass-sheen) !important;
 }
-body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"][aria-selected="true"]::after {
+/* 当前会话的强调色细条：用 ::before 画（树线改由背景渐变承担，见下方树线规则）。
+   这样 ::after 留给状态点，两者不冲突。 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"][aria-selected="true"]::before {
   content: "";
   position: absolute;
-  /* 落在灰色树线上（树线 left:14px、宽 0.5px）：细条中心对齐树线中心 */
   left: 14px;
   top: 50%;
   transform: translate(-50%, -50%);
@@ -1313,6 +1307,7 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"][aria-selected
   border-radius: 2px;
   background: var(--cherry-accent);
   pointer-events: none;
+  z-index: 3;
 }
 
 /* ================= 3.2 左列表空态引导 ================= */
