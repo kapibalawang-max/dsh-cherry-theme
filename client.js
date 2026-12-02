@@ -1023,8 +1023,9 @@ body[data-cherry-skin] [data-sidebar-workspace-header] [class*="searchSlot"]:not
 body[data-cherry-skin] [class*="sidebarCol"] [role="tree"] {
   padding: 4px 0 12px !important;
 }
+/* 工作区组之间留一点呼吸感：组与组之间 8px，第一组不留 */
 body[data-cherry-skin] [class*="sidebarCol"] [class*="groupSection"] {
-  margin-top: 0 !important;
+  margin-top: 8px !important;
 }
 body[data-cherry-skin] [class*="sidebarCol"] [class*="groupSection"]:first-child {
   margin-top: 0 !important;
@@ -1071,6 +1072,15 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="fold
   mask-repeat: no-repeat !important;
   -webkit-mask-position: center !important;
   mask-position: center !important;
+  /* 展开/收起时图标轻微缩放一下，手感更顺（只动 transform，不触发重排） */
+  transition: transform var(--cherry-dur-fast) var(--cherry-ease-out);
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"]:hover [class*="folder"]::before {
+  transform: scale(1.06);
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="folder"]::before { transition: none; }
+  body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"]:hover [class*="folder"]::before { transform: none; }
 }
 /* 展开态：宿主可能换 svg 图，也可能只在行上标 aria-expanded，几条都认 */
 body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="folder"]:has(svg[data-icon*="open"])::before,
@@ -1220,6 +1230,41 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="sessionRow"][aria-selected
   border-radius: 2px;
   background: var(--cherry-accent);
   pointer-events: none;
+}
+
+/* ================= 3.2 左列表空态引导 ================= */
+/* 宿主自己有空态（[class*="emptyState"]，文案「No sessions yet」之类），
+   这里只把它排得更居中、更淡，并在上方补一个极淡的图标，别让整块纯空白。 */
+body[data-cherry-skin] [class*="sidebarCol"] [class*="emptyState"] {
+  margin-top: 56px !important;
+  color: var(--dsw-alias-label-tertiary) !important;
+  font-size: var(--cherry-fs-caption) !important;
+  line-height: 20px !important;
+  text-align: center;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="emptyState"]::before {
+  content: "";
+  display: block;
+  width: 34px; height: 34px;
+  margin: 0 auto 4px;
+  opacity: 0.32;
+  background-color: currentColor;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M4%205.5h16v10.5H9l-5%203.5z'%2F%3E%3C%2Fsvg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M4%205.5h16v10.5H9l-5%203.5z'%2F%3E%3C%2Fsvg%3E") !important;
+  -webkit-mask-size: 34px 34px !important;
+  mask-size: 34px 34px !important;
+  -webkit-mask-repeat: no-repeat !important;
+  mask-repeat: no-repeat !important;
+  -webkit-mask-position: center !important;
+  mask-position: center !important;
+}
+body[data-cherry-skin] [class*="sidebarCol"] [class*="emptyState"] [class*="emptyAction"] {
+  /* 空态动作：强调色 + 下划线 + 加粗，单靠颜色对比不足（约 2.9:1），下划线补足识别 */
+  color: var(--cherry-accent) !important;
+  font-weight: 600 !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px !important;
+  text-decoration-thickness: 1px !important;
 }
 
 /* ================= 4. 对话标题：头像 + 名字 ================= */
