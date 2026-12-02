@@ -1064,8 +1064,8 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="fold
   width: 15px !important;
   height: 15px !important;
   background-color: currentColor !important;
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'2.5'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M4.6%2018.6V7.6a2.9%202.9%200%200%201%202.9-2.9h3.3c.7%200%201.37.27%201.86.75l1.2%201.17c.48.47%201.14.73%201.83.73h3.1a2.9%202.9%200%200%201%202.9%202.9v8.35c0%201.5-1.2%202.7-2.7%202.7H7.3a2.7%202.7%200%200%201-2.7-2.7Z'%2F%3E%3C%2Fsvg%3E") !important;
-  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'2.5'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M4.6%2018.6V7.6a2.9%202.9%200%200%201%202.9-2.9h3.3c.7%200%201.37.27%201.86.75l1.2%201.17c.48.47%201.14.73%201.83.73h3.1a2.9%202.9%200%200%201%202.9%202.9v8.35c0%201.5-1.2%202.7-2.7%202.7H7.3a2.7%202.7%200%200%201-2.7-2.7Z'%2F%3E%3C%2Fsvg%3E") !important;
+  -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3QgeD0iMi44IiB5PSI2LjQiIHdpZHRoPSIxOC40IiBoZWlnaHQ9IjExLjIiIHJ4PSI1LjYiLz48L3N2Zz4=") !important;
+  mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3QgeD0iMi44IiB5PSI2LjQiIHdpZHRoPSIxOC40IiBoZWlnaHQ9IjExLjIiIHJ4PSI1LjYiLz48L3N2Zz4=") !important;
   -webkit-mask-size: 15px 15px !important;
   mask-size: 15px 15px !important;
   -webkit-mask-repeat: no-repeat !important;
@@ -1087,8 +1087,8 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="fold
 body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"][aria-expanded="true"] [class*="folder"]::before,
 body[data-cherry-skin] [class*="sidebarCol"] [role="treeitem"][aria-expanded="true"] [class*="folder"]::before,
 body[data-cherry-skin] [class*="sidebarCol"] [class*="folderActive"]::before {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'2.5'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M4.6%2017.2V7.6a2.9%202.9%200%200%201%202.9-2.9h3.3c.7%200%201.37.27%201.86.75l1.2%201.17c.48.47%201.14.73%201.83.73h2.6a2.9%202.9%200%200%201%202.9%202.9v1.5'%2F%3E%3Cpath%20d%3D'M4.8%2017.4l1.9-4.4a3%203%200%200%201%202.77-1.87h11.1a2.35%202.35%200%200%201%202.24%203.03l-1.5%204.1a3%203%200%200%201-2.82%201.94H7.3a2.6%202.6%200%200%201-2.5-2.8Z'%2F%3E%3C%2Fsvg%3E") !important;
-  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'2.5'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M4.6%2017.2V7.6a2.9%202.9%200%200%201%202.9-2.9h3.3c.7%200%201.37.27%201.86.75l1.2%201.17c.48.47%201.14.73%201.83.73h2.6a2.9%202.9%200%200%201%202.9%202.9v1.5'%2F%3E%3Cpath%20d%3D'M4.8%2017.4l1.9-4.4a3%203%200%200%201%202.77-1.87h11.1a2.35%202.35%200%200%201%202.24%203.03l-1.5%204.1a3%203%200%200%201-2.82%201.94H7.3a2.6%202.6%200%200%201-2.5-2.8Z'%2F%3E%3C%2Fsvg%3E") !important;
+  -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3QgeD0iMi44IiB5PSI2LjQiIHdpZHRoPSIxOC40IiBoZWlnaHQ9IjExLjIiIHJ4PSI1LjYiIG9wYWNpdHk9Ii41Ii8+PGNpcmNsZSBjeD0iOCIgY3k9IjEyIiByPSIyLjQiLz48cmVjdCB4PSIxMiIgeT0iMTAuNiIgd2lkdGg9IjYuNCIgaGVpZ2h0PSIyLjgiIHJ4PSIxLjQiLz48L3N2Zz4=") !important;
+  mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHJlY3QgeD0iMi44IiB5PSI2LjQiIHdpZHRoPSIxOC40IiBoZWlnaHQ9IjExLjIiIHJ4PSI1LjYiIG9wYWNpdHk9Ii41Ii8+PGNpcmNsZSBjeD0iOCIgY3k9IjEyIiByPSIyLjQiLz48cmVjdCB4PSIxMiIgeT0iMTAuNiIgd2lkdGg9IjYuNCIgaGVpZ2h0PSIyLjgiIHJ4PSIxLjQiLz48L3N2Zz4=") !important;
 }
 body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="rowActions"] {
   gap: 2px !important;
