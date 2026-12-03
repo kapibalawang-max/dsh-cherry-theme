@@ -1593,6 +1593,14 @@ body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [cl
   justify-content: center !important;
   min-width: 0 !important;
 }
+/* 右侧按钮组和工具区必须能点：整条标题行设了穿透，这几块要单独放开，
+   否则右侧栏那组按钮（列表 / 更多 / 分屏）点不动。 */
+body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="headerActions"],
+body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="headerUtilities"],
+body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="headerCorner"],
+body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="headerLeading"] {
+  pointer-events: auto !important;
+}
 /* 标题簇内容居中后，右侧的按钮组仍在最右；给整条右侧留出让视图标签的位置，
    按钮才不会压到顶栏右上角那排标签上。 */
 body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) {
