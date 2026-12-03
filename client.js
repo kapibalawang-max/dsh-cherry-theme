@@ -1600,12 +1600,14 @@ body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [cl
 body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="headerLeading"] {
   pointer-events: auto !important;
 }
-/* 顶栏右侧那组操作键（列表 / 更多 / 折叠）移到顶栏最右，排在视图标签「更多」后面。
-   它是工具区（utilities），和中间的模式胶囊不是一组：模式胶囊留在标题旁，
-   这组按键脱离标题行横向布局，贴窗口右缘垂直居中。 */
+/* 顶栏右端那组操作键贴到窗口最右边，排在视图标签「更多」后面。
+   它们是两块独立区域（工具区 utilities ＋ 角落区 corner，折叠按钮在 corner 里），
+   宿主正常布局下角落区只跟在前一个元素后面 8px，不会自己贴右，
+   所以两块都要单独定位，按「工具区在左、折叠键在最右」的顺序错开。 */
 body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="headerUtilities"] {
   position: fixed !important;
-  right: var(--cherry-space-6) !important;
+  /* 紧贴最右那颗折叠键的左边（折叠键 28 宽 + 右偏 12 + 间距 6） */
+  right: 46px !important;
   top: 0 !important;
   height: var(--cherry-tab-h) !important;
   display: flex !important;
@@ -1613,6 +1615,17 @@ body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [cl
   gap: 6px !important;
   margin: 0 !important;
   z-index: 28 !important;
+}
+/* 折叠键：最右一个 */
+body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="headerCorner"] {
+  position: fixed !important;
+  right: var(--cherry-space-6) !important;
+  top: 0 !important;
+  height: var(--cherry-tab-h) !important;
+  display: flex !important;
+  align-items: center !important;
+  margin: 0 !important;
+  z-index: 29 !important;
 }
 /* 模式胶囊（headerActions）继续留在标题旁边，不跟着跑 */
 body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="headerActions"] {
