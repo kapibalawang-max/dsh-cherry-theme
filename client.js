@@ -732,12 +732,9 @@ body[data-cherry-skin] [data-chat-history] > button:hover:not(:disabled) {
 body[data-cherry-skin] [data-chat-history] > button:disabled {
   opacity: 0.72 !important;
 }
-/* 会话区滚动条隐藏（滚动能力保留；不影响右侧栏/左侧栏） */
-/* 滚动条：细玻璃条，平时几乎看不见，滚动时浮现（webkit 用 thumb 透明度 + 悬停加深） */
+/* 会话区滚动条：恢复宿主默认显示（不再隐藏）。皮肤只保留滚动行为相关的必要设定，
+   滚动条本身交回宿主，宽度、颜色、悬停加深都按宿主原样。 */
 body[data-cherry-skin] [class*="scrollBody"] {
-  /* 会话区不显示滚动条（滚动能力保留），和右侧栏、左栏的滚动条区分开 */
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
   /* 不要写 overscroll-behavior: contain —— 它会让触控板/滚轮滚到边界时"粘住"，
      表现为滚不到头、到底后继续滚没反馈。宿主自己按需用 none，交给它管。 */
   /* 不要写 scroll-behavior: smooth —— 宿主切会话时用 scrollTop 直接定位到底部，
@@ -748,12 +745,6 @@ body[data-cherry-skin] [class*="scrollBody"] {
   scroll-padding-top: var(--cherry-header-h);
   /* 新消息追加时靠浏览器原生的滚动锚定保持视口稳定，不要关掉 */
   overflow-anchor: auto;
-}
-body[data-cherry-skin] [class*="scrollBody"]::-webkit-scrollbar {
-  width: 0 !important;
-  height: 0 !important;
-  display: none !important;
-  background: transparent !important;
 }
 /* 「深度求索中…」思考提示行：鲸鱼尾巴图标 + 文字统一改皮肤强调色 */
 body[data-cherry-skin] [data-chat-running] {

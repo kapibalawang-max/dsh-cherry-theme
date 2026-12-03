@@ -1,5 +1,11 @@
 # 更新记录
 
+## 0.1.71
+
+### 修复
+
+- **会话区滚动条恢复宿主默认**：此前用 `scrollbar-width: none` 和 `::-webkit-scrollbar { display: none }` 把会话区滚动条整个藏掉，长对话里看不出自己滚到哪儿、还能滚多远。现在这两条都撤掉，滚动条宽度、颜色、悬停加深全部交回宿主原生（系统「自动隐藏滚动条」设置照常生效）。滚动行为相关的必要设定保留：不写 `overscroll-behavior: contain`（防边界粘住）、`scroll-behavior: auto`（防切会话定位被打断成动画）、`scroll-padding-top`（顶部让出标题行）、`overflow-anchor: auto`（追加消息时视口稳定）。
+
 ## 0.1.70
 
 ### 改动
