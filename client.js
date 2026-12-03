@@ -397,7 +397,7 @@ body[data-cherry-skin][data-cherry-sb-drawer]:not([data-cherry-bot]) [data-sideb
   display: flex; align-items: center; justify-content: space-between;
   /* 左侧让出 macOS 红黄绿按钮（系统画在窗口 (16,18)），品牌块落在按钮右边；
      右侧多让出一组按钮的宽度，会话右侧那组操作键才能排在视图标签后面 */
-  padding: 0 calc(var(--cherry-space-6) + 112px) 0 84px;
+  padding: 0 calc(var(--cherry-space-6) + 76px) 0 84px;
   box-sizing: border-box;
   background: var(--cherry-glass);
   -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur));
@@ -485,12 +485,17 @@ body[data-cherry-skin][data-cherry-sb-drawer]:not([data-cherry-bot]) [data-sideb
    收起态没有「要折叠的东西」，那个位置留给宿主自己的展开按钮。 */
 .cherry-tabbar__fold {
   display: none;
-  width: 28px; height: 28px; flex: 0 0 auto;
+  position: fixed;
+  right: var(--cherry-space-6);
+  top: 0;
+  width: 28px; height: var(--cherry-tab-h);
   align-items: center; justify-content: center;
-  border: 0; padding: 0; margin: 0 0 0 var(--cherry-space-2);
+  border: 0; padding: 0; margin: 0;
   border-radius: var(--cherry-radius-xs);
-  background: transparent; color: var(--cherry-icon);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
   cursor: pointer; -webkit-app-region: no-drag;
+  z-index: 29;
   transition: background-color var(--cherry-dur-fast) var(--cherry-ease-out), color var(--cherry-dur-fast) var(--cherry-ease-out);
 }
 body[data-cherry-skin][data-cherry-rb-open] .cherry-tabbar__fold { display: inline-flex; }
@@ -3780,9 +3785,9 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
           '<div class="cherry-tabbar__drag"></div>' +
           '<div class="cherry-viewtabs"></div>' +
           '<button type="button" class="cherry-tabbar__fold" title="收起右侧栏" aria-label="收起右侧栏">' +
-            '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-              '<rect x="2.2" y="3.4" width="11.6" height="9.2" rx="2"/>' +
-              '<line x1="9.9" y1="3.4" x2="9.9" y2="12.6"/>' +
+            '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke-width="1" aria-hidden="true">' +
+              '<path vector-effect="non-scaling-stroke" d="M13.5 1.5H2.5C1.94772 1.5 1.5 1.94772 1.5 2.5V13.5C1.5 14.0523 1.94772 14.5 2.5 14.5H13.5C14.0523 14.5 14.5 14.0523 14.5 13.5V2.5C14.5 1.94772 14.0523 1.5 13.5 1.5Z" stroke="currentColor"/>' +
+              '<path vector-effect="non-scaling-stroke" d="M5.5 1.5V14.5" stroke="currentColor"/>' +
             '</svg>' +
           '</button>' +
         '</div>';
@@ -3804,7 +3809,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       /* 视图标签：镜像会话头里原生 [data-conversation-tabs] 的可见标签到顶栏。
          原生那一行由 CSS 隐藏（保留 DOM 供读取/点击），点顶栏胶囊时转发给对应原生 tab，
          自身 React onClick 生效完成切换；不点开宿主「更多」菜单、不隐藏弹层，无闪跳。 */
-      /* 折叠键：转发给右侧栏自带的折叠按钮，不自己改宿主状态，避免两套状态打架 */
+      /* 折叠键：转发给右侧栏自带的折叠按钮，不自己改宿主状态 */
       const foldBtn = bar.querySelector(".cherry-tabbar__fold");
       if (foldBtn) {
         foldBtn.addEventListener("click", function (e) {
@@ -3812,7 +3817,6 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
           try {
             const real = document.querySelector('[data-sidebar-right-toggle]');
             if (real) { real.click(); return; }
-            // 兜底：按无障碍名称找（宿主改属性名时不至于失效）
             const alt = document.querySelector('button[aria-label*="收起右侧"], button[aria-label*="Collapse right" i]');
             if (alt) alt.click();
           } catch (err) { /* ignore */ }
