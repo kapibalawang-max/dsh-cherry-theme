@@ -62,7 +62,7 @@ window.__ModuleLoader__.load({
         brandIconPreview: "品牌图标预览", upload: "上传", clear: "清除",
         clearTip: "清除（恢复跟随角色图标）", roleName: "角色名称", brandName: "品牌名称",
         swTabs: "顶栏视图标签", swActions: "消息操作按钮", swTick: "会话导航条",
-        swMe: "我的头像", swPins: "置顶区", swPerf: "性能模式（磨砂减弱）",
+        swMe: "我的头像", swPins: "置顶区", swPerf: "性能模式（关掉磨砂）",
         rad_sm: "小", rad_md: "中", rad_lg: "大",
         acc_blue: "系统蓝", acc_mint: "薄荷绿", acc_purple: "紫罗兰",
         acc_pink: "玫瑰粉", acc_orange: "琥珀橙", acc_graphite: "石墨灰",
@@ -94,7 +94,7 @@ window.__ModuleLoader__.load({
         brandIconPreview: "Brand icon preview", upload: "Upload", clear: "Clear",
         clearTip: "Clear (follow the role icon again)", roleName: "Role name", brandName: "Brand name",
         swTabs: "Top bar view tabs", swActions: "Message action buttons", swTick: "Conversation navigator",
-        swMe: "My avatar", swPins: "Pinned section", swPerf: "Performance mode (lighter blur)",
+        swMe: "My avatar", swPins: "Pinned section", swPerf: "Performance mode (no blur)",
         rad_sm: "Small", rad_md: "Medium", rad_lg: "Large",
         acc_blue: "Blue", acc_mint: "Mint", acc_purple: "Purple",
         acc_pink: "Pink", acc_orange: "Orange", acc_graphite: "Graphite",
@@ -204,8 +204,8 @@ body[data-cherry-skin] {
   --cherry-glass-blur: 16px;
   /* 小控件（页签、选项、输入框、头像）用更小的模糊半径：视觉几乎一样，GPU 便宜很多 */
   --cherry-glass-blur-sm: 8px;
-  /* 性能模式：开启后把大范围玻璃的模糊半径压到最低（见文件末尾的 data-cherry-perf 规则） */
-  --cherry-glass-blur-perf: 10px;
+  /* 性能模式：开启后整块磨砂关掉、玻璃退回实色（见 data-cherry-perf 规则）。
+     只压半径没用——16px 压到 10px，肉眼和帧率都看不出来，等于开关白给。 */
   --cherry-glass-sat: 200%;
   /* 玻璃内高光：顶边亮线 + 左上柔光 + 底边内阴影，外面再套一圈冷色描边 */
   --cherry-glass-sheen:
@@ -372,16 +372,37 @@ body[data-cherry-skin][data-cherry-anim]:not([data-cherry-bot]) div:has(> [data-
 }
 
 /* 系统「降低透明度 / 提高对比度」：玻璃整体退回实色，文字对比不受影响（与 Glisse 同一套原则） */
-/* ===== 性能模式（设置里可开）：把大范围玻璃的模糊半径压小、关掉外层柔影 =====
-   视觉上玻璃还在（半透明 + 内高光 + 描边），只是磨砂没那么重，GPU 便宜一大截。
-   只降大范围元素（外壳/面板/浮层），小控件本来就是小半径，不动。 */
+/* ===== 性能模式（设置里可开）：整块磨砂关掉，玻璃退回实色 =====
+   原来只把半径 16px 压到 10px，肉眼分不出、合成开销也几乎没降，开关等于白给。
+   现在直接 blur 0 + 实色底：背后壁纸不再参与模糊，界面变成哑光平面板，
+   只留一圈极淡描边把层次分开，皮肤自己的过渡也一起归零。
+   壁纸是纯色时不糊东西，差别主要落在「内高光消失 + 切换不再渐变」上。 */
 body[data-cherry-skin][data-cherry-perf="on"] {
-  --cherry-glass-blur: var(--cherry-glass-blur-perf);
+  --cherry-glass-blur: 0px;
+  --cherry-glass-blur-sm: 0px;
+  --cherry-glass: var(--cherry-chrome);
+  --cherry-glass-strong: var(--cherry-chrome);
+  --cherry-glass-sheen: 0 0 0 0.5px var(--cherry-glass-rim);
+  --cherry-glass-drop: 0 1px 2px rgba(20, 20, 25, 0.10);
+  /* 浮起的柔影也收掉：卡片回到同一个平面上，只留 1px 贴地影，
+     投影是大面积合成项，去掉之后整窗重绘明显变轻。 */
+  --cherry-shadow-island: var(--cherry-shadow-ground);
+  --cherry-shadow-popover: var(--cherry-shadow-ground);
+  /* 皮肤自己的过渡一并归零：展开/收起、页签切换、悬停浮起都变成瞬间到位，
+     不用再等 140-260ms，手感更利落，也少一批逐帧重绘。 */
+  --cherry-dur-fast: 0ms;
+  --cherry-dur-base: 0ms;
+  --cherry-dur-slow: 0ms;
 }
+/* 大面板直接不建 backdrop root：光把半径写 0 仍然会采样背后的图层，
+   面积一大就还是白花钱，这里干脆摘掉。 */
+body[data-cherry-skin][data-cherry-perf="on"] .cherry-tabbar,
+body[data-cherry-skin][data-cherry-perf="on"] .cherry-rail,
+body[data-cherry-skin][data-cherry-perf="on"] [data-composer-card],
 body[data-cherry-skin][data-cherry-perf="on"] [class*="sidebarCol"],
-body[data-cherry-skin][data-cherry-perf="on"] [data-rightbar-col] [data-sidebar-right-panel],
-body[data-cherry-skin][data-cherry-perf="on"] [data-composer-card] {
-  box-shadow: var(--cherry-glass-sheen) !important;
+body[data-cherry-skin][data-cherry-perf="on"] [data-rightbar-col] [data-sidebar-right-panel] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   body[data-cherry-skin] {
