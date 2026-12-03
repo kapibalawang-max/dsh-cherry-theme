@@ -395,8 +395,9 @@ body[data-cherry-skin][data-cherry-sb-drawer]:not([data-cherry-bot]) [data-sideb
   height: var(--cherry-tab-h);
   z-index: 26;
   display: flex; align-items: center; justify-content: space-between;
-  /* 左侧让出 macOS 红黄绿按钮（系统画在窗口 (16,18)），品牌块落在按钮右边 */
- padding: 0 var(--cherry-space-6) 0 84px;
+  /* 左侧让出 macOS 红黄绿按钮（系统画在窗口 (16,18)），品牌块落在按钮右边；
+     右侧多让出一组按钮的宽度，会话右侧那组操作键才能排在视图标签后面 */
+  padding: 0 calc(var(--cherry-space-6) + 112px) 0 84px;
   box-sizing: border-box;
   background: var(--cherry-glass);
   -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur));
@@ -1593,13 +1594,25 @@ body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [cl
   justify-content: center !important;
   min-width: 0 !important;
 }
-/* 右侧按钮组和工具区必须能点：整条标题行设了穿透，这几块要单独放开，
-   否则右侧栏那组按钮（列表 / 更多 / 分屏）点不动。 */
+/* 右侧按钮组必须能点：整条标题行设了穿透，这几块要单独放开。 */
 body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="headerActions"],
 body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="headerUtilities"],
 body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="headerCorner"],
 body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="headerLeading"] {
   pointer-events: auto !important;
+}
+/* 右侧按钮组移到顶栏最右，排在视图标签「更多」的后面。
+   它不再参与标题行的横向布局，改为贴窗口右缘垂直居中。 */
+body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="headerActions"] {
+  position: fixed !important;
+  right: var(--cherry-space-6) !important;
+  top: 0 !important;
+  height: var(--cherry-tab-h) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  z-index: 28 !important;
 }
 /* 标题簇内容居中后，右侧的按钮组仍在最右；给整条右侧留出让视图标签的位置，
    按钮才不会压到顶栏右上角那排标签上。 */
