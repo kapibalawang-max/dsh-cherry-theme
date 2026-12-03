@@ -397,7 +397,7 @@ body[data-cherry-skin][data-cherry-sb-drawer]:not([data-cherry-bot]) [data-sideb
   display: flex; align-items: center; justify-content: space-between;
   /* 左侧让出 macOS 红黄绿按钮（系统画在窗口 (16,18)），品牌块落在按钮右边；
      右侧多让出一组按钮的宽度，会话右侧那组操作键才能排在视图标签后面 */
-  padding: 0 calc(var(--cherry-space-6) + 76px) 0 84px;
+  padding: 0 calc(var(--cherry-space-6) + 118px) 0 84px;
   box-sizing: border-box;
   background: var(--cherry-glass);
   -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur));
