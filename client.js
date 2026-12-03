@@ -57,7 +57,7 @@ window.__ModuleLoader__.load({
         wt_normal: "常规", wt_medium: "中粗", wt_bold: "较粗",
         brandRole: "品牌与角色", elements: "界面元素", reset: "恢复默认",
         roleBrandIcon: "角色 / 品牌图标", roleIcon: "角色图标", brandIcon: "品牌图标",
-        roleIconTip: "角色图标（会话标题、思考提示、小桃子共用）",
+        roleIconTip: "角色图标（思考提示、小桃子署名共用）",
         brandIconTip: "品牌图标：可填 emoji / 图片链接，或点「上传」；留空则跟随角色图标",
         brandIconPreview: "品牌图标预览", upload: "上传", clear: "清除",
         clearTip: "清除（恢复跟随角色图标）", roleName: "角色名称", brandName: "品牌名称",
@@ -89,7 +89,7 @@ window.__ModuleLoader__.load({
         wt_normal: "Regular", wt_medium: "Medium", wt_bold: "Bold",
         brandRole: "Brand and role", elements: "Interface elements", reset: "Reset to defaults",
         roleBrandIcon: "Role / brand icon", roleIcon: "Role icon", brandIcon: "Brand icon",
-        roleIconTip: "Role icon, shared by the session title, thinking hint and assistant signature",
+        roleIconTip: "Role icon, shared by the thinking hint and assistant signature",
         brandIconTip: "Brand icon: emoji or image URL, or use Upload; leave empty to follow the role icon",
         brandIconPreview: "Brand icon preview", upload: "Upload", clear: "Clear",
         clearTip: "Clear (follow the role icon again)", roleName: "Role name", brandName: "Brand name",
@@ -1195,9 +1195,11 @@ body[data-cherry-skin] [class*="sidebarCol"] [class*="scrollArea"] {
   grid-template-rows: 2px max-content 2px max-content !important;
 }
 
-/* 工作区标题行右侧的搜索：入口必须留着。
-   宿主这行没有别的搜索入口，宽栏下只靠这颗按钮（窄栏那套 36px 控件是另一条分支），
-   藏了它鼠标用户就只剩快捷键。这里只把尺寸和色收进皮肤的圆角小按钮，不再隐藏。 */
+/* 工作区标题行右侧的搜索：收起态不显示（2026-12-03 用户要求隐藏这颗图标）。
+   展开态不能藏——那时这一格就是搜索输入框本身。 */
+body[data-cherry-skin] [data-sidebar-workspace-header] [class*="searchSlot"]:not([class*="Expanded"]) {
+  display: none !important;
+}
 body[data-cherry-skin] [data-sidebar-workspace-header] [class*="searchSlot"] {
   display: flex !important;
   align-items: center !important;
@@ -1555,10 +1557,20 @@ body[data-cherry-skin] [class*="titleCluster"] [class*="crumbs"] {
   flex: 1 1 auto !important;
   min-width: 0 !important;
 }
+/* 顶栏会话标题前的标记：固定一枚强调色圆点，不跟角色图标走。
+   --cherry-role-icon 仍在用，只是退出这个位置——思考提示和助手署名「🍑 小桃子」照旧。 */
 body[data-cherry-skin] [class*="titleCluster"]::before {
-  content: var(--cherry-role-icon, "🍑");
-  font-size: var(--cherry-fs-title) !important;
-  line-height: 1 !important;
+  content: "" !important;
+  flex: 0 0 auto !important;
+  align-self: center !important;
+  width: 8px !important;
+  height: 8px !important;
+  margin-right: 2px !important;
+  border-radius: 50% !important;
+  /* 小尺寸下光靠 border-radius 在部分像素密度上会被栅格化成圆角方块，
+     再补一层圆形裁切，保证任何缩放下都是正圆。 */
+  clip-path: circle(50% at 50% 50%) !important;
+  background: var(--cherry-accent) !important;
 }
 /* Agent 预设（标准模式/创造模式等）：会话标题右侧一枚小胶囊，不再隐藏 */
 /* display 由下面的容器查询决定：标题行够宽就显示，太窄（标题会挤成两三个字）才交给宿主收起 */
@@ -2020,13 +2032,8 @@ body[data-cherry-skin][data-cherry-actions="on"] [class*="actions"][data-clock] 
   user-select: none;
 }
 .cherry-pins__title { font-size: var(--cherry-fs-caption); line-height: 20px; font-weight: 600; letter-spacing: 0.02em; color: var(--dsw-alias-label-secondary, var(--cherry-fb-fg2)); display: inline-flex; align-items: center; gap: var(--cherry-space-2); }
-/* 置顶区标题前加一枚强调色小点，和工作区的纯文字标题区分开，扫读时两块区域一眼分开 */
-.cherry-pins__title::before {
-  content: "";
-  width: 5px; height: 5px; border-radius: var(--cherry-radius-round);
-  background: var(--cherry-accent);
-  flex: 0 0 auto;
-}
+/* 置顶区标题前不再画强调色小点：顶部窗口标题已经有一枚，两块重复（2026-12-03 用户要求去掉）。
+   置顶区靠上方位置和计数胶囊与工作区分开。 */
 .cherry-pins__count {
   font-size: var(--cherry-fs-badge); line-height: 1;
   min-width: 16px; height: 16px; padding: 0 var(--cherry-space-2);

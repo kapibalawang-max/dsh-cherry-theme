@@ -99,6 +99,8 @@ must(src.includes('[data-dockkit-tab-quiet] [class*="tabTitle"]'), "只有不可
 // 右侧栏全屏态：宿主面板 top:0，会被自建顶栏压住页签行（× 关闭按钮点不到），必须从顶栏下起算
 must(/\[data-sidebar-right-panel="fullscreen"\]\s*\{[^}]*top:\s*var\(--cherry-tab-h\)/.test(src), "全屏右侧面板从顶栏下方开始（页签与关闭按钮不被顶栏盖住）");
 must(src.includes("buildRailUtil") === false, "图标栏不再放新建工作区/搜索会话");
+must(/\[class\*="searchSlot"\]:not\(\[class\*="Expanded"\]\)\s*\{\s*display:\s*none/.test(src), "工作区搜索图标收起态隐藏");
+must(/\.cherry-pins__title::before/.test(src) === false, "置顶区标题不再画圆点");
 must(src.includes('function syncSidebar()') && src.includes('data-cherry-sb-closed'), "侧栏收放跟随宿主状态");
 must(src.includes("if (was !== closed && !sbFirstSync)") && src.includes("let sbFirstSync = true"), "窗口收窄自动折叠时也走过渡动画（首次加载不闪）");
 // DS Bot 共存：它接管左栏与会话区时，皮肤必须让位而不是两边抢同一块位置
@@ -358,9 +360,12 @@ must(/pinDropsBelow\(item\) \? \{ after: rowId\(to\) \} : \{ before: rowId\(to\)
 must(/function\s+unmountPins\s*\(\s*\)\s*\{[\s\S]{0,200}closePinMenu\(\)/.test(src), "卸载置顶区时关掉右键菜单");
 must(/orderPinnedRows: orderPinnedRows/.test(src) && /movePinOrder: movePinOrder/.test(src), "__test__ 暴露排序纯函数");
 
-// 20. 角色图标统一：会话标题 / 助手消息头 / 思考提示共用一个自定义图标
-must(!src.includes('content: "🍑";'), "会话标题图标不再写死 🍑");
-must(src.includes('content: var(--cherry-role-icon, "🍑")'), "会话标题用 --cherry-role-icon");
+// 20. 顶栏标题前的标记固定成强调色圆点；角色图标只留在助手署名与思考提示
+must(!src.includes('content: "🍑";'), "图标不再写死 🍑");
+must(/\[class\*="titleCluster"\]::before\s*\{[^}]*content:\s*""/.test(src), "顶栏会话标题前是纯色圆点，不画角色图标");
+must(/\[class\*="titleCluster"\]::before\s*\{[^}]*background:\s*var\(--cherry-accent\)/.test(src), "圆点用强调色");
+must(/\[class\*="titleCluster"\]::before\s*\{[^}]*border-radius:\s*50%/.test(src), "圆点是正圆");
+must(/\[data-cherry-done\]::before\s*\{\s*content:\s*var\(--cherry-role-icon/.test(src), "助手署名仍用 --cherry-role-icon");
 must(src.includes('var(--cherry-role-name, "小桃子")') && src.includes('"--cherry-role-name"'), "助手标识名称可自定义（--cherry-role-name）并跟随角色图标");
 must(src.includes('txt(tx("roleName")') && src.includes("roleName: \"小桃子\""), "设置页含「角色名称」项（i18n），默认小桃子");
 must(src.includes('setProperty("--cherry-role-icon"'), "applyCherrySettings 写入 --cherry-role-icon");
