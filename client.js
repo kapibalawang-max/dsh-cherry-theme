@@ -200,7 +200,8 @@ body[data-cherry-skin] {
   --cherry-glass-shadow: rgba(20, 20, 25, 0.22);
   /* 会话区顶部的玻璃反光：面板是实色（正文要清晰），只靠顶部一层很淡的白渐变
      让它看起来像被一块玻璃压着，和外壳的玻璃连成一片。 */
-  --cherry-content-sheen: rgba(255, 255, 255, 0.55);
+  --cherry-content-sheen: rgba(255, 255, 255, 0.52);
+  --cherry-content-edge: rgba(255, 255, 255, 0.95);
   /* 16px 是实测出来的上限：34px 时侧栏滚动只有 45-50 帧（每三帧掉一帧），
      16px 满 60 帧，再往上 20px 又开始掉。玻璃的质感主要来自内高光与描边，
      模糊半径只是背后的桌面糊多少，16px 与 34px 肉眼几乎分不出，所以取 16。 */
@@ -306,7 +307,8 @@ body[data-cherry-skin][data-ds-dark-theme] {
   --cherry-glass-rim: rgba(255, 255, 255, 0.18);
   --cherry-glass-shadow: rgba(0, 0, 0, 0.7);
   /* 深色同样只取很淡的一档：再高正文区就开始发灰。 */
-  --cherry-content-sheen: rgba(255, 255, 255, 0.055);
+  --cherry-content-sheen: rgba(255, 255, 255, 0.115);
+  --cherry-content-edge: rgba(255, 255, 255, 0.62);
   --cherry-glass-sheen:
     inset 0 1px 0 var(--cherry-glass-edge),
     inset 0 20px 30px -22px rgba(255, 255, 255, 0.30),
@@ -690,8 +692,7 @@ body[data-cherry-skin]:not([data-cherry-bot]) [class*="sidebarCol"] {
 body[data-cherry-skin]:not([data-cherry-bot]) [class*="centerCol"] { margin: 0 !important;
   /* 阅读面保持实色（正文要清晰），外圈仍给玻璃内高光与浮岛投影，和另外两块一致；
      顶部再叠一层很淡的白渐变，读起来像玻璃压在面板上沿。 */
-  background-color: var(--cherry-content) !important;
-  background-image: linear-gradient(to bottom, var(--cherry-content-sheen), transparent 72px) !important;
+  background: var(--cherry-content) !important;
   border: 0 !important;
   border-radius: var(--cherry-radius) !important;
   box-shadow: var(--cherry-glass-sheen), var(--cherry-glass-drop) !important;
@@ -699,15 +700,27 @@ body[data-cherry-skin]:not([data-cherry-bot]) [class*="centerCol"] { margin: 0 !
   --dsw-alias-bg-base: var(--cherry-content);
   --dsw-radius-panel: 10px;
 }
-/* 深色下会话区顶边的高光按深色底重算：.34 压在 #1f1f22 上只剩一条灰线，
-   看起来像漏了玻璃。阅读面本身仍是实色（正文要清晰），只把外圈那一层补厚。 */
-body[data-cherry-skin][data-ds-dark-theme]:not([data-cherry-bot]):not([data-cherry-perf="on"]) [class*="centerCol"] {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.52),
-    inset 0 26px 36px -28px rgba(255, 255, 255, 0.38),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
-    0 0 0 0.5px rgba(255, 255, 255, 0.22),
-    var(--cherry-glass-drop) !important;
+/* 会话区顶部那道玻璃。
+   会话面板本身是实色阅读面（正文要清晰），但它内部的会话容器还铺了一层实色，
+   把面板自己的内高光和渐变全盖住了——这就是深色下顶边看着「没上玻璃」的原因。
+   所以玻璃不做在面板背景上，改成压在内容上面的一层：顶部一条亮边 + 一段往下淡掉的白雾，
+   和左边栏顶部那块玻璃接得上。指针事件穿透，不影响点选。 */
+body[data-cherry-skin]:not([data-cherry-bot]):not([data-cherry-perf="on"]) [class*="centerCol"] {
+  position: relative !important;
+}
+body[data-cherry-skin]:not([data-cherry-bot]):not([data-cherry-perf="on"]) [class*="centerCol"]::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 0; right: 0; top: 0;
+  height: 104px;
+  pointer-events: none !important;
+  z-index: 3;
+  border-radius: var(--cherry-radius) var(--cherry-radius) 0 0;
+  background: linear-gradient(to bottom,
+    var(--cherry-content-sheen) 0,
+    color-mix(in srgb, var(--cherry-content-sheen) 22%, transparent) 56px,
+    transparent 100%);
+  box-shadow: inset 0 1px 0 var(--cherry-content-edge);
 }
 body[data-cherry-skin] [data-rightbar-col] {
   position: static !important;
