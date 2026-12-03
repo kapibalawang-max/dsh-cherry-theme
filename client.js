@@ -481,6 +481,23 @@ body[data-cherry-skin][data-cherry-sb-drawer]:not([data-cherry-bot]) [data-sideb
   -webkit-app-region: no-drag;
   position: relative;
 }
+/* 右侧栏折叠键：放在视图标签最右边。只在右侧栏展开时出现——
+   收起态没有「要折叠的东西」，那个位置留给宿主自己的展开按钮。 */
+.cherry-tabbar__fold {
+  display: none;
+  width: 28px; height: 28px; flex: 0 0 auto;
+  align-items: center; justify-content: center;
+  border: 0; padding: 0; margin: 0 0 0 var(--cherry-space-2);
+  border-radius: var(--cherry-radius-xs);
+  background: transparent; color: var(--cherry-icon);
+  cursor: pointer; -webkit-app-region: no-drag;
+  transition: background-color var(--cherry-dur-fast) var(--cherry-ease-out), color var(--cherry-dur-fast) var(--cherry-ease-out);
+}
+body[data-cherry-skin][data-cherry-rb-open] .cherry-tabbar__fold { display: inline-flex; }
+.cherry-tabbar__fold:hover { background: var(--cherry-glass-strong); box-shadow: var(--cherry-glass-sheen); color: var(--dsw-alias-label-primary); }
+.cherry-tabbar__fold:active { transform: scale(0.95); }
+.cherry-tabbar__fold:focus-visible { outline: 2px solid color-mix(in srgb, var(--cherry-accent) 65%, transparent); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { .cherry-tabbar__fold { transition: none; } .cherry-tabbar__fold:active { transform: none; } }
 /* 溢出渐隐：标签超出可用宽度时，在还有内容的那一侧压一道渐隐，提示可以横向滑。
    滚动条是隐藏的，没有这道渐隐时溢出完全看不出来。 */
 .cherry-viewtabs::before,
@@ -1628,8 +1645,10 @@ body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [cl
   margin: 0 !important;
   z-index: 29 !important;
 }
-/* 右侧栏展开时：顶栏那个折叠键收起，避免和右侧栏内部的折叠键重复；收起态再出现 */
-body[data-cherry-skin][data-cherry-rb-open] header[data-window-drag]:has([class*="titleCluster"]) [class*="headerCorner"] {
+/* 右侧栏面板内自带的折叠键收起来：折叠入口统一放在顶栏，
+   和原来的「展开」按钮同一个位置，不再分散在面板里。
+   全屏态例外——全屏时面板铺满整窗，顶栏被盖住，必须保留面板内的折叠键。 */
+body[data-cherry-skin][data-cherry-rb-open] [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) [data-sidebar-right-toggle] {
   display: none !important;
 }
 /* 模式胶囊（headerActions）继续留在标题旁边，不跟着跑 */
@@ -3760,6 +3779,12 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
           '</div>' +
           '<div class="cherry-tabbar__drag"></div>' +
           '<div class="cherry-viewtabs"></div>' +
+          '<button type="button" class="cherry-tabbar__fold" title="收起右侧栏" aria-label="收起右侧栏">' +
+            '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+              '<rect x="2.2" y="3.4" width="11.6" height="9.2" rx="2"/>' +
+              '<line x1="9.9" y1="3.4" x2="9.9" y2="12.6"/>' +
+            '</svg>' +
+          '</button>' +
         '</div>';
       document.body.appendChild(bar);
       tabEl = bar;
@@ -3779,6 +3804,20 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       /* 视图标签：镜像会话头里原生 [data-conversation-tabs] 的可见标签到顶栏。
          原生那一行由 CSS 隐藏（保留 DOM 供读取/点击），点顶栏胶囊时转发给对应原生 tab，
          自身 React onClick 生效完成切换；不点开宿主「更多」菜单、不隐藏弹层，无闪跳。 */
+      /* 折叠键：转发给右侧栏自带的折叠按钮，不自己改宿主状态，避免两套状态打架 */
+      const foldBtn = bar.querySelector(".cherry-tabbar__fold");
+      if (foldBtn) {
+        foldBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          try {
+            const real = document.querySelector('[data-sidebar-right-toggle]');
+            if (real) { real.click(); return; }
+            // 兜底：按无障碍名称找（宿主改属性名时不至于失效）
+            const alt = document.querySelector('button[aria-label*="收起右侧"], button[aria-label*="Collapse right" i]');
+            if (alt) alt.click();
+          } catch (err) { /* ignore */ }
+        });
+      }
       const viewWrap = bar.querySelector(".cherry-viewtabs");
       if (viewWrap) {
         viewWrap.addEventListener("keydown", function (e) {

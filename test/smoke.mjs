@@ -134,6 +134,9 @@ must(/\[class\*="sessionRow"\]:has\(\[data-state="ongoing"\]\)::after[^}]*animat
 }
 must(/\[class\*="slot"\] \[data-state\]\s*\{[^}]*display:\s*none/.test(src), "隐藏宿主原状态点，保留定时标记");
 must(/\[data-session-schedule-mark\][^}]*visibility:\s*visible/.test(src), "定时任务时钟图标保持可见");
+must(/\.cherry-tabbar__fold/.test(src), "顶栏自带折叠键");
+must(/\[data-cherry-rb-open\] \.cherry-tabbar__fold\s*\{\s*display:\s*inline-flex/.test(src), "折叠键只在右侧栏展开时出现");
+must(/\[data-sidebar-right-panel\]:not\(\[data-sidebar-right-panel="fullscreen"\]\) \[data-sidebar-right-toggle\]/.test(src), "面板内折叠键收起（全屏态保留）");
 must(/@keyframes cherry-run-slide[\s\S]{0,200}translateY/.test(src), "运行点沿竖线上下滑动");
 must(/\[data-state="ongoing"\]\)::after[^}]*animation:\s*cherry-run-slide/.test(src), "运行中状态点滑动");
 must(/\[data-state="done"\]\)::after[^}]*state-success-primary[^}]*animation:\s*none/.test(src), "运行结束未查看：绿色静止点");
