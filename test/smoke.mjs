@@ -28,7 +28,7 @@ must(!src.includes("data-cherry-forced-open"), "无旧 forced-open 残留");
 must(!src.includes("data-cherry-compact"), "无旧 compact 残留");
 // 左栏开合要有像右栏那样的过渡：首列必须是纯像素长度（min()/max() 表达式无法插值 → 硬跳）
 must(src.includes("grid-template-columns: var(--cherry-sidebar-w, 280px) minmax(0px, 1fr) 0px"), "左栏首列用纯像素长度（可被过渡插值）");
-must(/transition:\s*grid-template-columns\s*260ms/.test(src), "左栏开合有 260ms 过渡动画");
+must(/transition:\s*grid-template-columns\s*var\(--cherry-dur-slow\)/.test(src) && src.includes("--cherry-dur-slow: 260ms;"), "左栏开合走慢档过渡（260ms 令牌）");
 // 窄窗（<768）宿主把右侧面板切成 fullscreen 形态；皮肤不能对全屏形态强行 display:flex，否则收起时白板盖住内容
 must(src.includes('[data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) { display: flex !important; }'), "只对非全屏右侧面板强制 flex");
 must(src.includes('[data-sidebar-right-panel="fullscreen"][aria-hidden="true"] { display: none !important; }'), "全屏右侧面板收起态交回宿主隐藏（防窄窗白屏）");
@@ -75,7 +75,7 @@ must(/\[class\*="userStack"\]::after\s*\{[^}]*top:\s*50%/.test(src), "用户头�
 must(/\[class\*="userStack"\]::after\s*\{[^}]*transform:\s*translateY\(-50%\)/.test(src), "用户头像 translateY(-50%) 垂直居中");
 must(src.includes('data-cherry-me="off"'), "我的头像有开关样式（data-cherry-me）");
 must(/\[class\*="userStack"\]::after\s*\{[^}]*background:\s*var\(--cherry-accent\)/.test(src), "用户头像用强调色背景");
-must(/\[class\*="userStack"\]::after\s*\{[^}]*border-radius:\s*50%/.test(src), "用户头像正圆（border-radius:50%）");
+must(/\[class\*="userStack"\]::after\s*\{[^}]*border-radius:\s*var\(--cherry-radius-round/.test(src), "用户头像正圆（走正圆令牌）");
 must(/\[data-chat-flow-kind="user"\]\s*\{\s*padding-right:\s*48px/.test(src), "消息行右侧留足头像位（padding-right:48px）");
 
 // 8b. 侧栏「工作区」小标题：文案走语言变量、12 号 600、工作区列表按文件树排版
@@ -83,13 +83,15 @@ must(src.includes('content: var(--cherry-ws-label, "Workspaces")'), "侧栏标�
 must(src.includes('--cherry-ws-label", JSON.stringify(tx("workspaces"))'), "工作区标题跟随宿主语言");
 must(/\[class\*="sectionLabel"\]::before\s*\{[^}]*font-size:\s*var\(--cherry-fs-caption\)[^}]*font-weight:\s*600/.test(src), "侧栏标题走次要档令牌 + 600");
 must(/\[class\*="sidebarCol"\] \[class\*="projectRow"\]\s*\{[^}]*height:\s*34px/.test(src), "目录名行与会话行同高（34px）");
-must(/\[class\*="sidebarCol"\] \[class\*="sessionRow"\]\s*\{[^}]*padding:\s*0 8px 0 21px/.test(src), "会话行缩进挂在工作区下（与目录标题左对齐）");
+must(/\[class\*="sidebarCol"\] \[class\*="sessionRow"\]\s*\{[^}]*padding:\s*0 var\(--cherry-space-4\) 0 21px/.test(src), "会话行缩进挂在工作区下（与目录标题左对齐）");
 must(/\[class\*="projectRow"\] \[class\*="chevron"\]\s*\{\s*display:\s*none/.test(src), "工作区行不画展开三角");
 must(/\[class\*="projectRow"\]:hover \[class\*="folder"\][\s\S]*?display:\s*flex/.test(src), "悬停工作区行时文件夹图标不消失");
 must(/\[class\*="projectRow"\] \[class\*="folder"\] > svg\s*\{\s*display:\s*none/.test(src), "藏掉宿主的文件夹图标");
-must(src.includes('mask-image: url("data:image/svg+xml,') && src.includes("mask-size: 18px 18px"), "目录图标用蒙版画自己的图标（18px）");
-must(/folder"\]:has\(svg\[data-icon\*="open"\]\)::before[\s\S]{0,400}mask-image/.test(src) && src.includes('[aria-expanded="true"]'), "展开态换成分离前板的粗边文件夹，aria-expanded 也算展开");
-must(/\[class\*="folder"\]::before[^}]*mask-image:\s*url\("data:image\/svg\+xml;base64,[A-Za-z0-9+/=]+"\)/.test(src), "目录图标用 base64 实心图形（圆角胶囊目录），不靠描边");
+must(src.includes("background-size: 18px 18px"), "目录图标用背景图画自己的玻璃胶囊（18px）");
+must(/folder"\]:has\(svg\[data-icon\*="open"\]\)::after/.test(src) && src.includes("opacity: 1;") && src.includes('[aria-expanded="true"]'), "展开态叠一层强调色，aria-expanded 也算展开");
+must(src.includes("background-color: var(--cherry-accent) !important") && src.includes("mask-image: url(\"data:image/svg+xml;base64,"), "强调色层用蒙版裁成胶囊，颜色跟主题走");
+must(/\[class\*="folder"\]::before[^}]*background-image:\s*url\("data:image\/svg\+xml;base64,[A-Za-z0-9+/=]+"\)/.test(src), "液态玻璃图标走 base64 背景图（要渐变与半透明，蒙版画不出）");
+must(/body\[data-cherry-skin\]\[data-ds-dark-theme\][^}]*\[class\*="folder"\]::before\s*\{[\s\S]{0,200}background-image/.test(src), "深色另有一套玻璃图标");
 must(src.includes('body[data-cherry-skin][data-cherry-sb-closed]:not([data-cherry-bot]):not([data-cherry-sb-drawer]) [class*="sidebarCol"]'), "收起态侧栏不再画边框（抽屉浮层与 DS Bot 模式除外）");
 must(src.includes('body[data-cherry-skin][data-cherry-sb-closed]:not([data-cherry-bot]) div:has(> [data-rightbar-col])'), "收起态栅格首列收为 0（DS Bot 模式除外）");
 // 右侧栏页签：可关闭页签（打开文件/图片后的「标题 + ×」）必须保留宿主渐隐，否则长标题压住 × 关闭按钮
@@ -137,7 +139,7 @@ must(/\[data-state="ongoing"\]\)::after[^}]*animation:\s*cherry-run-slide/.test(
 must(/\[data-state="done"\]\)::after[^}]*state-success-primary[^}]*animation:\s*none/.test(src), "运行结束未查看：绿色静止点");
 must(/\[class\*="sessionRow"\]:has\(\[data-state="ongoing"\], \[data-state="done"\], \[data-state="warning"\], \[data-state="error"\]\)::after/.test(src), "空闲会话（idle）不画点，只有白名单状态画");
 must(/\.cherry-pins__list\s*\{[^}]*padding:\s*1px 0 0/.test(src), "置顶行与工作区行左右起点一致");
-must(/\.cherry-pin\s*\{[^}]*padding:\s*0 8px 0 30px/.test(src), "置顶行文字与工作区会话名对齐");
+must(/\.cherry-pin\s*\{[^}]*padding:\s*0 var\(--cherry-space-4\) 0 30px/.test(src), "置顶行文字与工作区会话名对齐");
 must(/\.cherry-pin::before\s*\{[^}]*left:\s*17px/.test(src), "置顶行并入同一条竖线");
 must(/\.cherry-pin__dot\s*\{[^}]*left:\s*14px/.test(src), "置顶红点落在竖线上");
 must(!/\.cherry-pins__head\s*\{[^}]*background:/.test(src), "「会话置顶」标题头不再加背景");
@@ -404,7 +406,7 @@ must(src.includes('visibility: hidden !important; pointer-events: none !importan
 must(src.includes('[class*="nIjNjW_label"]'), "保留 Agent 预设标签 nIjNjW_label（模式胶囊）");
 must(!/\[class\*="nIjNjW_label"\]\s*\{\s*display:\s*none/.test(src), "模式胶囊不再被 display:none 藏掉");
 must(/@container \(width > 400px\)[\s\S]{0,220}nIjNjW_label[\s\S]{0,120}display: inline-flex/.test(src), "标题行够宽时显示模式胶囊（容器查询门控）");
-must(src.includes('border-radius: 999px !important;'), "模式胶囊做成圆角胶囊");
+must(src.includes('border-radius: var(--cherry-radius-pill) !important;'), "模式胶囊做成圆角胶囊（走胶囊令牌）");
 
 // 正文字重三档：常规 400 / 中粗 500 / 较粗 600，且必须压在 markdown 根节点上
 // （宿主用 font 简写把 400 写死在根节点，改外层容器无效）
