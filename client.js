@@ -1703,6 +1703,15 @@ body[data-cherry-skin] [data-conversation-content] [class*="scrollBody"] [data-c
 }
 /* 代码块顶部标题栏（语言名 + 复制按钮）天生 sticky top:0：
    吸附点下移到顶栏下沿，避免它钻进顶栏区域被盖住 */
+/* 会话面板浮层：宿主把它绝对定位在会话内容里，位置跟着内容区走。
+   但触发它的按钮已经被挪到顶栏最右，两者不再对齐，看起来像浮层漂了。
+   这里把浮层改成贴着窗口右上角、在触发按钮正下方展开。 */
+body[data-cherry-skin] [data-session-panel] {
+  position: fixed !important;
+  top: calc(var(--cherry-tab-h) + 4px) !important;
+  right: calc(var(--cherry-space-6) + 6px) !important;
+  max-height: calc(100vh - var(--cherry-tab-h) - 20px) !important;
+}
 body[data-cherry-skin] [data-conversation-content] [class*="bannerWrap"] {
   top: var(--cherry-tab-h) !important;
 }
