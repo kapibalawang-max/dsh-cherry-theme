@@ -1,0 +1,32 @@
+[
+  {
+    "file": "page-@2x.png",
+    "state": null,
+    "size": "1440x620",
+    "zoom": 2,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "contrastLow",
+        "label": "文字对比度不达标（14px 以下的小字和占位文字低于 4.5:1，其他文字低于 3:1，大字低于 2.5:1）",
+        "count": 30,
+        "examples": [
+          "p「一颗玻璃泡：左上高光、右下反光。单色线框，跟着宿」（3.11:1）",
+          "div.hint「这是插件列表里显示的那一枚」（3.11:1）",
+          "span.card__no「01」（3.38:1）"
+        ]
+      },
+      {
+        "rule": "smallText",
+        "label": "文字小于 11px",
+        "count": 16,
+        "examples": [
+          "figcaption「64」（10.5px）",
+          "figcaption「32」（10.5px）",
+          "figcaption「16」（10.5px）"
+        ]
+      }
+    ]
+  }
+]

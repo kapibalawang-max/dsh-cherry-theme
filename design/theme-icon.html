@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>主题图标 三个方向</title>
+<style>
+  :root{
+    --page:#f4f4f5; --card:#ffffff; --line:rgba(20,20,25,.10);
+    --ink:#17171a; --ink-2:#5f5f68; --ink-3:#8a8a93;
+    --accent:#ee5a4d;
+    --chrome:#f1f1f1; --icon:#4a4a52;
+    --chrome-d:#17171a; --icon-d:#d8d8de; --accent-d:#ff5a4d;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--page); color:var(--ink);
+    font:400 13px/1.5 -apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; padding:34px 36px 40px;
+  }
+  .head{display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:22px}
+  .head h1{margin:0; font-size:19px; font-weight:600}
+  .head p{margin:6px 0 0; font-size:12.5px; color:var(--ink-3)}
+  .head .hint{font-size:12px; color:var(--ink-3); padding-bottom:3px}
+  .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; align-items:start}
+  .col{background:var(--card); border:.5px solid var(--line); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:13px}
+  .col__top{display:flex; align-items:baseline; gap:8px}
+  .col__no{font-size:11px; font-weight:600; color:var(--accent); letter-spacing:.6px}
+  .col__name{font-size:14px; font-weight:600}
+  .col__desc{margin:-7px 0 0; font-size:11.5px; color:var(--ink-3); min-height:34px}
+
+  .stage{background:var(--chrome); border-radius:10px; padding:16px 10px; display:flex; align-items:flex-end; justify-content:center; gap:26px; color:var(--icon)}
+  .stage.is-dark{background:var(--chrome-d); color:var(--icon-d)}
+  .stage figure{margin:0; display:flex; flex-direction:column; align-items:center; gap:8px}
+  .stage figcaption{font-size:10.5px; color:var(--ink-3); letter-spacing:.2px}
+  .stage.is-dark figcaption{color:#77777f}
+  .stage svg{display:block}
+
+  /* 宿主设置页里的样子：一行插件条 */
+  .hostrow{display:flex; align-items:center; gap:9px; padding:9px 10px; border-radius:9px; background:var(--chrome); color:var(--ink)}
+  .hostrow.is-dark{background:var(--chrome-d); color:#e6e6ea}
+  .hostrow .tile{width:26px; height:26px; border-radius:7px; display:flex; align-items:center; justify-content:center; background:rgba(20,20,25,.06); color:var(--icon)}
+  .hostrow.is-dark .tile{background:rgba(255,255,255,.08); color:var(--icon-d)}
+  .hostrow .n{font-size:12.5px}
+  .hostrow .s{font-size:11px; color:var(--ink-3); margin-left:auto}
+  .hostrow.is-dark .s{color:#7d7d86}
+
+  .sizes{display:flex; align-items:center; justify-content:space-between; padding:10px 8px; background:var(--chrome); border-radius:10px; color:var(--icon)}
+  .sizes.is-dark{background:var(--chrome-d); color:var(--icon-d)}
+  .sizes .s{display:flex; flex-direction:column; align-items:center; gap:6px; font-size:10.5px; color:var(--ink-3)}
+  .sizes.is-dark .s{color:#77777f}
+</style>
+</head>
+<body>
+<div class="head">
+  <div>
+    <h1>主题图标 三个方向</h1>
+    <p>跟邻居一样走单色线框，跟着主题色走。三个方向，挑一个当插件列表里的图标。</p>
+  </div>
+  <div class="hint">挑一个，我换成 icon.svg</div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<script>
+const AC = "#ee5a4d";
+
+const SETS = [
+  {
+    no: "01", name: "玻璃杯",
+    desc: "一个口宽底窄的杯子，杯里一道斜高光。最直白，一眼就是玻璃。",
+    draw: () => `
+      <path d="M3.4 3.2h9.2l-1.2 8.6a2.4 2.4 0 0 1-2.4 2.1H7a2.4 2.4 0 0 1-2.4-2.1Z"/>
+      <path d="M5.7 5.4 6.3 10.9"/>`
+  },
+  {
+    no: "02", name: "晶体",
+    desc: "一颗菱形晶体，一道横切面。讲通透与折射，最像一块玻璃。",
+    draw: () => `
+      <path d="M8 1.6 14.4 8 8 14.4 1.6 8Z"/>
+      <path d="M8 1.9v12.2"/>`
+  },
+  {
+    no: "03", name: "叠层",
+    desc: "两片玻璃错落叠着，上面那片是斜的。它盖在界面上，正好是主题在做的事。",
+    draw: () => `
+      <path d="M8 2.3 14.2 6.1 8 9.9 1.8 6.1Z"/>
+      <path d="M1.8 9.4 8 13.2 14.2 9.4"/>`
+  }
+];
+
+const svg = (set, size) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="${size}" height="${size}"
+     fill="none" stroke="currentColor" stroke-width="${size >= 32 ? 1.25 : 1.4}"
+     stroke-linecap="round" stroke-linejoin="round">${set.draw()}</svg>`;
+
+const grid = document.getElementById("grid");
+grid.innerHTML = SETS.map(s => `
+  <div class="col">
+    <div class="col__top"><span class="col__no">${s.no}</span><span class="col__name">${s.name}</span></div>
+    <p class="col__desc">${s.desc}</p>
+
+    <div class="stage">
+      <figure>${svg(s, 64)}<figcaption>64</figcaption></figure>
+      <figure>${svg(s, 32)}<figcaption>32</figcaption></figure>
+      <figure>${svg(s, 16)}<figcaption>16</figcaption></figure>
+    </div>
+    <div class="stage is-dark">
+      <figure>${svg(s, 64)}<figcaption>64</figcaption></figure>
+      <figure>${svg(s, 32)}<figcaption>32</figcaption></figure>
+      <figure>${svg(s, 16)}<figcaption>16</figcaption></figure>
+    </div>
+
+    <div class="hostrow">
+      <span class="tile">${svg(s, 18)}</span>
+      <span class="n">玻璃主题</span><span class="s">皮肤</span>
+    </div>
+    <div class="hostrow is-dark">
+      <span class="tile">${svg(s, 18)}</span>
+      <span class="n">玻璃主题</span><span class="s">皮肤</span>
+    </div>
+
+    <div class="sizes">
+      ${[12,14,16,20,24].map(px => `<div class="s">${svg(s, px)}<span>${px}</span></div>`).join("")}
+    </div>
+  </div>
+`).join("");
+</script>
+</body>
+</html>
