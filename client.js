@@ -1616,7 +1616,8 @@ body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [cl
   margin: 0 !important;
   z-index: 28 !important;
 }
-/* 折叠键：最右一个 */
+/* 折叠键：最右一个。展开态要在右侧栏里不显示（那时展开按钮本来也隐藏了），
+   收起态才出现，正好接替「展开」按钮的位置。 */
 body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="headerCorner"] {
   position: fixed !important;
   right: var(--cherry-space-6) !important;
@@ -1626,6 +1627,10 @@ body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [cl
   align-items: center !important;
   margin: 0 !important;
   z-index: 29 !important;
+}
+/* 右侧栏展开时：顶栏那个折叠键收起，避免和右侧栏内部的折叠键重复；收起态再出现 */
+body[data-cherry-skin][data-cherry-rb-open] header[data-window-drag]:has([class*="titleCluster"]) [class*="headerCorner"] {
+  display: none !important;
 }
 /* 模式胶囊（headerActions）继续留在标题旁边，不跟着跑 */
 body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="headerActions"] {
