@@ -2646,8 +2646,6 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
 
     // 把「🍑 小桃子」标识挂到本轮「已完成/用时」按钮前（每个 turn-process 一个）
     function markDoneLabels() {
-      const cur = document.querySelectorAll("[data-cherry-done]");
-      for (let i = 0; i < cur.length; i++) cur[i].removeAttribute("data-cherry-done");
       const seen = {};
       const mark = function (btn) {
         if (!btn) return;
@@ -2656,7 +2654,7 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         const key = turn || "__single";
         if (seen[key]) return;
         seen[key] = 1;
-        btn.setAttribute("data-cherry-done", "1");
+        if (btn.getAttribute("data-cherry-done") !== "1") btn.setAttribute("data-cherry-done", "1");
       };
       // 首选锚点：turn-process 里那颗按钮（老结构）
       const procs = document.querySelectorAll('[data-chat-flow-kind="turn-process"] button');
@@ -2664,13 +2662,13 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       if (Object.keys(seen).length) return;
       // 兜底锚点：宿主把「已完成 / 用时」折叠按钮放在 [data-chat-turn] 容器里，
       // 它带 aria-expanded，是最稳定的结构特征（不依赖文案与哈希类名）。
+      /* 原来对每颗按钮都量一次 getBoundingClientRect —— 那是强制同步布局，
+         几百条消息的会话滚一下就要重排几百次。改用 offsetParent 判断是否在渲染树里，
+         它读的是已算好的布局信息，不会触发新一轮重排。 */
       const heads = document.querySelectorAll("[data-chat-turn] button[aria-expanded]");
-      const visible = [];
       for (let i = 0; i < heads.length; i++) {
-        const r = heads[i].getBoundingClientRect();
-        if (r.width > 0 && r.height > 0) visible.push(heads[i]);
+        if (heads[i].offsetParent !== null) mark(heads[i]);
       }
-      for (let i = 0; i < visible.length; i++) mark(visible[i]);
     }
     /* ---------- 液态玻璃公共件 ----------
        自建控件（图标栏按钮、视图页签、菜单、设置页控件）统一用这一套材质：
@@ -4128,8 +4126,8 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
     let contentScrollTimer = 0;
 
     function decorateContent() {
-      const cleared = document.querySelectorAll("[data-cherry-head],[data-cherry-done]");
-      for (let i = 0; i < cleared.length; i++) { cleared[i].removeAttribute("data-cherry-head"); cleared[i].removeAttribute("data-cherry-done"); }
+      /* 不再「先全清再全设」：那样每次装饰都会产生几百次属性增删，
+         浏览器要跟着重算样式。只补还没标记的，已标记的直接跳过。 */
       markDoneLabels();
       enhanceActions();
     }
@@ -4139,14 +4137,22 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
     const SPK_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.4h2.3L8.8 4v8L5.3 9.6H3z"/><path d="M11 5.7a3.4 3.4 0 0 1 0 4.6"/><path d="M12.8 3.9a6 6 0 0 1 0 8.2"/></svg>';
     const BR_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><circle cx="4" cy="3.6" r="1.5"/><circle cx="4" cy="12.4" r="1.5"/><circle cx="12" cy="6" r="1.5"/><path d="M4 5.1v5.8M5.5 3.6h3.4A1.6 1.6 0 0 1 10.5 5.2v.6"/></svg>';
 
+    /* 取一段文字。原来用 innerText —— 它要读排版结果，等于每次都逼浏览器先算一遍布局，
+       历史会话一长（几百条消息）滚动时就是几十次强制重排。textContent 只读节点树，不触发布局。
+       代价是保留原始空白，所以统一压一下。 */
+    function flatText(el) {
+      const t = (el && el.textContent) || "";
+      return t.replace(/[ \t]+/g, " ").replace(/\n{2,}/g, "\n").trim();
+    }
     function rowText(row) {
       const p = row.parentElement;
       if (!p) return "";
       const b = p.querySelector("[data-message-bubble]");
-      if (b && (b.innerText || "").trim()) return b.innerText.trim();
+      const bt = flatText(b);
+      if (bt) return bt;
       const bodies = p.querySelectorAll('[class*="body"]');
-      for (let i = bodies.length - 1; i >= 0; i--) { const tx = (bodies[i].innerText || "").trim(); if (tx) return tx; }
-      return (p.innerText || "").trim();
+      for (let i = bodies.length - 1; i >= 0; i--) { const tx = flatText(bodies[i]); if (tx) return tx; }
+      return flatText(p);
     }
     function ensureLiveRegion() {
       let el = document.getElementById("cherry-live");
@@ -4274,13 +4280,14 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
       contentRaf = requestAnimationFrame(function () { contentRaf = 0; try { decorateContent(); } catch (e) { /* ignore */ } });
     }
     function onContentScroll() {
-      // 滚动时宿主会复用/回收消息节点，需要补装饰；但每帧都全量扫一遍并量布局太重，
-      // 压到 ~120ms 一次即可（肉眼无感，滚动帧率明显好转）。
-      if (contentScrollTimer) return;
+      // 滚动过程中不补装饰：宿主只在「加载更早」时才重建节点，
+      // 普通滚动不会让皮肤加的东西失效，滚动中反复全量扫描纯属白烧 CPU。
+      // 等手停下来 200ms 再补一次，覆盖「加载更早」那种真正需要补的情况。
+      if (contentScrollTimer) { try { clearTimeout(contentScrollTimer); } catch (e) { /* ignore */ } }
       contentScrollTimer = setTimeout(function () {
         contentScrollTimer = 0;
         scheduleDecorate();
-      }, 120);
+      }, 200);
     }
 
     // 宿主打开/切换会话时会把 [data-conversation-content] 与 [data-conversation-scroll]
@@ -4301,8 +4308,10 @@ body[data-cherry-skin] kbd { font-family: "SF Mono", "JetBrains Mono", ui-monosp
         rebound = !!content;
         if (content && typeof MutationObserver !== "undefined") {
           try {
+            /* 只盯节点增删。原来还盯 characterData，流式输出时每个字都会触发一次
+               全量扫描 + 补按钮，几百条消息的会话里这是主要卡顿源；文字变化不需要补装饰。 */
             contentObserver = new MutationObserver(scheduleDecorate);
-            contentObserver.observe(content, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["data-shimmer-text"] });
+            contentObserver.observe(content, { childList: true, subtree: true });
           } catch (e) { contentObserver = null; }
         }
       }
