@@ -1566,27 +1566,46 @@ body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"])::af
   content: none !important;
   display: none !important;
 }
-/* 标题簇在顶栏正中：绝对居中，宽度自适应内容，两端留够产品名和视图标签的位置。
-   只有标题簇本身接收鼠标（双击改名、悬浮菜单），其余区域继续穿透给顶栏。 */
+/* 标题簇留在流里继续撑开（宿主靠它的 flex:1 把右侧按钮顶到右边，
+   一旦把它抽离流，右侧的按钮就会掉到最左边），只让它的内容居中。
+   只有标题簇接收鼠标（双击改名、悬浮菜单），其余区域继续穿透给顶栏。 */
 body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="titleRow"] {
-  position: relative !important;
   padding: 0 !important;
   gap: 0 !important;
   pointer-events: none !important;
 }
 body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="titleCluster"] {
-  position: absolute !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  max-width: min(52vw, 620px) !important;
+  flex: 1 1 auto !important;
+  justify-content: center !important;
   min-width: 0 !important;
+  max-width: none !important;
   pointer-events: auto !important;
+  /* 左内边距和上面给整条右侧让的宽度对齐：可用区间左右对称，
+     里面的内容居中后正好落在窗口正中；窗口变宽变窄也仍然居中。 */
+  padding: 4px 0 4px 288px !important;
+  overflow: visible !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+/* 里层的路径条不撑满，宽度跟着内容走，外层才居中得起来 */
+body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="crumbs"] {
+  flex: 0 1 auto !important;
+  justify-content: center !important;
+  min-width: 0 !important;
+}
+/* 标题簇内容居中后，右侧的按钮组仍在最右；给整条右侧留出让视图标签的位置，
+   按钮才不会压到顶栏右上角那排标签上。 */
+body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) {
+  padding-right: max(288px, calc(var(--cherry-rb-pad, 0px) + 24px)) !important;
 }
 /* 窄窗：顶栏一行要放产品名 + 会话名 + 视图标签，挤不下时标题收窄并截断，
    避免三个区块互相压字。 */
 @media (max-width: 900px) {
+  body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) {
+    padding-right: max(240px, calc(var(--cherry-rb-pad, 0px) + 24px)) !important;
+  }
   body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="titleCluster"] {
-    max-width: 30vw !important;
+    padding-left: 240px !important;
   }
   body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="crumbs"] {
     overflow: hidden !important;
