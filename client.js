@@ -1567,23 +1567,22 @@ body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"])::af
   content: none !important;
   display: none !important;
 }
-/* 标题簇留在流里继续撑开（宿主靠它的 flex:1 把右侧按钮顶到右边，
-   一旦把它抽离流，右侧的按钮就会掉到最左边），只让它的内容居中。
-   只有标题簇接收鼠标（双击改名、悬浮菜单），其余区域继续穿透给顶栏。 */
+/* 标题 + 模式胶囊作为一组整体居中：标题不再撑开，两者紧贴一起落在窗口正中。
+   左右留白对称，窗口变宽变窄仍然居中。
+   只有标题和胶囊接收鼠标（双击改名、悬浮菜单），其余区域继续穿透给顶栏。 */
 body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="titleRow"] {
   padding: 0 !important;
   gap: 0 !important;
+  justify-content: center !important;
   pointer-events: none !important;
 }
 body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="titleCluster"] {
-  flex: 1 1 auto !important;
+  flex: 0 1 auto !important;
   justify-content: center !important;
   min-width: 0 !important;
   max-width: none !important;
   pointer-events: auto !important;
-  /* 左内边距和上面给整条右侧让的宽度对齐：可用区间左右对称，
-     里面的内容居中后正好落在窗口正中；窗口变宽变窄也仍然居中。 */
-  padding: 4px 0 4px 288px !important;
+  padding: 4px 0 !important;
   overflow: visible !important;
   -webkit-mask-image: none !important;
   mask-image: none !important;
@@ -1601,9 +1600,10 @@ body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [cl
 body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="headerLeading"] {
   pointer-events: auto !important;
 }
-/* 右侧按钮组移到顶栏最右，排在视图标签「更多」的后面。
-   它不再参与标题行的横向布局，改为贴窗口右缘垂直居中。 */
-body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="headerActions"] {
+/* 顶栏右侧那组操作键（列表 / 更多 / 折叠）移到顶栏最右，排在视图标签「更多」后面。
+   它是工具区（utilities），和中间的模式胶囊不是一组：模式胶囊留在标题旁，
+   这组按键脱离标题行横向布局，贴窗口右缘垂直居中。 */
+body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="headerUtilities"] {
   position: fixed !important;
   right: var(--cherry-space-6) !important;
   top: 0 !important;
@@ -1614,19 +1614,25 @@ body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [cl
   margin: 0 !important;
   z-index: 28 !important;
 }
+/* 模式胶囊（headerActions）继续留在标题旁边，不跟着跑 */
+body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="headerActions"] {
+  position: static !important;
+  flex: 0 0 auto !important;
+  margin: 0 0 0 8px !important;
+}
 /* 标题簇内容居中后，右侧的按钮组仍在最右；给整条右侧留出让视图标签的位置，
    按钮才不会压到顶栏右上角那排标签上。 */
 body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) {
-  padding-right: max(288px, calc(var(--cherry-rb-pad, 0px) + 24px)) !important;
+  /* 左右对称留白：中间那组（标题 + 模式）才能真正落在窗口正中 */
+  padding-left: 288px !important;
+  padding-right: 288px !important;
 }
 /* 窄窗：顶栏一行要放产品名 + 会话名 + 视图标签，挤不下时标题收窄并截断，
    避免三个区块互相压字。 */
 @media (max-width: 900px) {
   body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) {
-    padding-right: max(240px, calc(var(--cherry-rb-pad, 0px) + 24px)) !important;
-  }
-  body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="titleCluster"] {
-    padding-left: 240px !important;
+    padding-left: 180px !important;
+    padding-right: 180px !important;
   }
   body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="crumbs"] {
     overflow: hidden !important;
