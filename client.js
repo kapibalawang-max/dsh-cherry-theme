@@ -1536,51 +1536,87 @@ body[data-cherry-skin] [class*="tabs"]:has(> [data-conversation-tabs]) {
   overflow: hidden !important; margin: 0 !important; padding: 0 !important;
 }
 
-/* 会话区标题行：高度 54px，去掉下面的横线（仅会话标题行，避免影响插件页 header） */
+/* 会话标题搬到顶栏：标题行浮到窗口最上方那条上，和顶栏同一水平线。
+   它还是原来那个元素，所以双击改名、会话菜单、模式胶囊、切会话跟随全都照旧。
+   - 定位：跟顶栏同高同位置，横贯整窗，但背景透明（透出顶栏自己的玻璃）
+   - 不挡操作：整行 pointer-events:none，只有标题簇本身可点
+   - 会话区不再为它留 54px：内容直接从窗口顶开始，靠 scroll-padding 让开顶栏 */
 body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) {
-  min-height: var(--cherry-header-h) !important;
-  height: var(--cherry-header-h) !important; padding-top: 0 !important; padding-bottom: 0 !important;
-  align-items: center !important;
-  align-content: center !important;
-  border-bottom: none !important;
-  /* 液态玻璃浮层：底色够实（≥90%），滚过去的正文不会糊成重影；
-     玻璃配方与浮岛一致——强磨砂 + 饱和度 + 三层内高光 + 下沿柔影 */
-  background: color-mix(in srgb, var(--cherry-content) 90%, transparent) !important;
-  -webkit-backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
-  backdrop-filter: saturate(var(--cherry-glass-sat)) blur(var(--cherry-glass-blur)) !important;
-  position: absolute !important;
+  position: fixed !important;
   top: 0 !important;
   left: 0 !important;
   right: 0 !important;
   width: 100% !important;
-  z-index: 7 !important;
-  box-shadow: var(--cherry-glass-sheen), 0 8px 20px -12px var(--cherry-glass-shadow) !important;
-}
-/* 标题行下沿再垫一段同色渐变：内容滚进来时不会在边界处被切出一条硬线 */
-body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"])::after {
-  content: "" !important;
-  position: absolute !important;
-  left: 0 !important;
-  right: 0 !important;
-  top: 100% !important;
-  height: 10px !important;
-  pointer-events: none !important;
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--cherry-content) 90%, transparent), transparent) !important;
-}
-/* 标题行是浮层，不再占位。原来用 padding-top 让位，但那会把内容整体下推，
-   滚到底时最后一条消息被这段留白顶出可视区（切会话后停不到最新消息）。
-   改成在内容首条上留 scroll-margin，并靠 scroll-padding-top 处理吸附，不再推整体。 */
-body[data-cherry-skin] [data-conversation-content] [class*="scrollBody"] [data-chat-flow-kind] {
-  scroll-margin-top: var(--cherry-header-h);
-}
-/* 代码块顶部标题栏（语言名 + 复制按钮）天生 sticky top:0 z-index:6：
-   吸附点下移到标题行下沿，避免它钻进标题行区域把标题盖住 */
-body[data-cherry-skin] [data-conversation-content] [class*="bannerWrap"] {
-  top: var(--cherry-header-h) !important;
-}
-body[data-cherry-skin][data-ds-dark-theme] header[data-window-drag]:has([class*="titleCluster"]) {
+  height: var(--cherry-tab-h) !important;
+  min-height: var(--cherry-tab-h) !important;
+  padding: 0 !important;
+  align-items: center !important;
+  align-content: center !important;
   border-bottom: none !important;
-  box-shadow: var(--cherry-glass-sheen), 0 10px 24px -12px rgba(0, 0, 0, 0.75) !important;
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  z-index: 27 !important;
+  /* 不拦截点击：顶栏的品牌名、视图标签照常可点可拖 */
+  pointer-events: none !important;
+}
+/* 标题行不需要下沿渐变（顶栏本身有边界） */
+body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"])::after {
+  content: none !important;
+  display: none !important;
+}
+/* 标题簇在顶栏正中：绝对居中，宽度自适应内容，两端留够产品名和视图标签的位置。
+   只有标题簇本身接收鼠标（双击改名、悬浮菜单），其余区域继续穿透给顶栏。 */
+body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="titleRow"] {
+  position: relative !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  pointer-events: none !important;
+}
+body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="titleCluster"] {
+  position: absolute !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  max-width: min(52vw, 620px) !important;
+  min-width: 0 !important;
+  pointer-events: auto !important;
+}
+/* 窄窗：顶栏一行要放产品名 + 会话名 + 视图标签，挤不下时标题收窄并截断，
+   避免三个区块互相压字。 */
+@media (max-width: 900px) {
+  body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="titleCluster"] {
+    max-width: 30vw !important;
+  }
+  body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="crumbs"] {
+    overflow: hidden !important;
+  }
+  body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="crumbCurrent"] {
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    display: block !important;
+  }
+}
+/* 极窄：顶栏空间不够，标题直接让位（产品名和视图标签优先） */
+@media (max-width: 640px) {
+  body[data-cherry-skin] header[data-window-drag]:has([class*="titleCluster"]) [class*="titleCluster"] {
+    display: none !important;
+  }
+}
+/* 会话区内容顶部让出顶栏高度：标题行搬到顶栏后不再占会话区位置，
+   但内容仍要避开顶栏，否则静止时第一条消息会被顶栏盖住。 */
+body[data-cherry-skin] [data-conversation-content] [class*="scrollBody"] {
+  padding-top: var(--cherry-tab-h) !important;
+  scroll-padding-top: var(--cherry-tab-h) !important;
+}
+body[data-cherry-skin] [data-conversation-content] [class*="scrollBody"] [data-chat-flow-kind] {
+  scroll-margin-top: var(--cherry-tab-h);
+}
+/* 代码块顶部标题栏（语言名 + 复制按钮）天生 sticky top:0：
+   吸附点下移到顶栏下沿，避免它钻进顶栏区域被盖住 */
+body[data-cherry-skin] [data-conversation-content] [class*="bannerWrap"] {
+  top: var(--cherry-tab-h) !important;
 }
 
 /* 审批弹窗（ApprovalPanel）：宿主把「命令 / 说明」用 tertiary 低对比色，看不清；提高到主/次文字色 */

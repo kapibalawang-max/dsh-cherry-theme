@@ -198,15 +198,15 @@ must(/\[class\*="crumbCurrent"\]\s*\{[^}]*font-weight:\s*600/.test(src), "会话
 
 // 10c. 会话标题行是磨砂浮层：高度、滚动区让位、代码块吸顶点三处共用一个变量
 must(src.includes("--cherry-header-h:"), "标题行高度抽成 --cherry-header-h");
-must(/header\[data-window-drag\]:has\(\[class\*="titleCluster"\]\)\s*\{[^}]*height:\s*var\(--cherry-header-h\)/.test(src), "标题行高度用变量");
+must(/header\[data-window-drag\]:has\(\[class\*="titleCluster"\]\)\s*\{[^}]*height:\s*var\(--cherry-tab-h\)/.test(src), "标题行搬进顶栏，高度跟顶栏一致");
 must(/\[class\*="scrollBody"\]\s*\{[^}]*scroll-padding-top:\s*var\(--cherry-header-h\)/.test(src), "滚动区顶部让位用同一个变量（scroll-padding 不推内容）");
 const stripComments = src.replace(/\/\*[\s\S]*?\*\//g, "");
 must(!/\[class\*="scrollBody"\]\s*\{[^}]*overscroll-behavior:\s*contain/.test(stripComments), "滚动区不写 overscroll-behavior:contain（会让滚到边界粘住）");
 must(!stripComments.includes("content-visibility: auto"), "消息不用 content-visibility（高度估值会跳）");
 must(!/\[data-chat-flow-kind\][^{]*\{[^}]*contain:\s*layout/.test(stripComments), "消息条目不加 contain:layout（会让宿主翻页锚点量不准、滚不到顶）");
 must(/\[class\*="scrollBody"\]\s*\{[^}]*overflow-anchor:\s*auto/.test(src), "滚动区保留原生滚动锚定");
-must(/\[class\*="bannerWrap"\]\s*\{\s*top:\s*var\(--cherry-header-h\)/.test(src), "代码块吸顶点用同一个变量");
-must(/header\[data-window-drag\]:has\(\[class\*="titleCluster"\]\)\s*\{[^}]*--cherry-content\) 9[0-9]%/.test(src), "标题行底色够实（≥90%），滚过正文不会糊成重影");
+must(/\[class\*="bannerWrap"\]\s*\{\s*top:\s*var\(--cherry-tab-h\)/.test(src), "代码块吸顶点跟顶栏高度一致");
+must(/header\[data-window-drag\]:has\(\[class\*="titleCluster"\]\)\s*\{[^}]*background:\s*transparent/.test(src), "标题行背景透明，透出顶栏玻璃");
 must(src.includes('header[data-window-drag]:has([class*="titleCluster"])::after'), "标题行下沿有渐变过渡，内容不被切出硬边");
 
 // 10d. 读屏与收尾（2026-12-01 审查补）
