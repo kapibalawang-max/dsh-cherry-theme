@@ -198,6 +198,9 @@ body[data-cherry-skin] {
   --cherry-glass-edge: rgba(255, 255, 255, 0.95);
   --cherry-glass-rim: rgba(120, 132, 158, 0.30);
   --cherry-glass-shadow: rgba(20, 20, 25, 0.22);
+  /* 会话区顶部的玻璃反光：面板是实色（正文要清晰），只靠顶部一层很淡的白渐变
+     让它看起来像被一块玻璃压着，和外壳的玻璃连成一片。 */
+  --cherry-content-sheen: rgba(255, 255, 255, 0.55);
   /* 16px 是实测出来的上限：34px 时侧栏滚动只有 45-50 帧（每三帧掉一帧），
      16px 满 60 帧，再往上 20px 又开始掉。玻璃的质感主要来自内高光与描边，
      模糊半径只是背后的桌面糊多少，16px 与 34px 肉眼几乎分不出，所以取 16。 */
@@ -302,6 +305,8 @@ body[data-cherry-skin][data-ds-dark-theme] {
   --cherry-glass-edge: rgba(255, 255, 255, 0.34);
   --cherry-glass-rim: rgba(255, 255, 255, 0.18);
   --cherry-glass-shadow: rgba(0, 0, 0, 0.7);
+  /* 深色同样只取很淡的一档：再高正文区就开始发灰。 */
+  --cherry-content-sheen: rgba(255, 255, 255, 0.055);
   --cherry-glass-sheen:
     inset 0 1px 0 var(--cherry-glass-edge),
     inset 0 20px 30px -22px rgba(255, 255, 255, 0.30),
@@ -683,14 +688,26 @@ body[data-cherry-skin]:not([data-cherry-bot]) [class*="sidebarCol"] {
   overflow: hidden !important;
 }
 body[data-cherry-skin]:not([data-cherry-bot]) [class*="centerCol"] { margin: 0 !important;
-  /* 阅读面保持实色（正文要清晰），外圈仍给玻璃内高光与浮岛投影，和另外两块一致 */
-  background: var(--cherry-content) !important;
+  /* 阅读面保持实色（正文要清晰），外圈仍给玻璃内高光与浮岛投影，和另外两块一致；
+     顶部再叠一层很淡的白渐变，读起来像玻璃压在面板上沿。 */
+  background-color: var(--cherry-content) !important;
+  background-image: linear-gradient(to bottom, var(--cherry-content-sheen), transparent 72px) !important;
   border: 0 !important;
   border-radius: var(--cherry-radius) !important;
   box-shadow: var(--cherry-glass-sheen), var(--cherry-glass-drop) !important;
   overflow: hidden !important;
   --dsw-alias-bg-base: var(--cherry-content);
   --dsw-radius-panel: 10px;
+}
+/* 深色下会话区顶边的高光按深色底重算：.34 压在 #1f1f22 上只剩一条灰线，
+   看起来像漏了玻璃。阅读面本身仍是实色（正文要清晰），只把外圈那一层补厚。 */
+body[data-cherry-skin][data-ds-dark-theme]:not([data-cherry-bot]):not([data-cherry-perf="on"]) [class*="centerCol"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    inset 0 26px 36px -28px rgba(255, 255, 255, 0.38),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+    0 0 0 0.5px rgba(255, 255, 255, 0.22),
+    var(--cherry-glass-drop) !important;
 }
 body[data-cherry-skin] [data-rightbar-col] {
   position: static !important;
