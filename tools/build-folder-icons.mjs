@@ -1,12 +1,16 @@
 #!/usr/bin/env node
-// 液态玻璃「胶囊」工作区目录图标：一个真源，生成三样东西
+// 【留档】当前皮肤已交还宿主的文件夹图标，client.js 里没有这段覆盖了，
+// --write 会报「没找到要替换的图标样式段」并退出，这是预期行为。
+// 想再用自绘图标时，先把上面那行「目录图标交还宿主」的注释换回这段样式再跑。
+//
+// 扁平「窗口」工作区目录图标：一个真源，生成三样东西
 //   1) client.js 里的图标样式段（--write）
-//   2) 设计预览页 design/folder-icons-liquid.html（--preview，静态内联 SVG）
+//   2) 设计预览页 design/folder-icons-window.html（--preview，静态内联 SVG）
 //   3) base64 体积报告（无参数）
 //
-// 图形是圆角胶囊，不再是文件夹：收起是一块无色玻璃，展开叠一层强调色（跟主题换色）。
-// 颜色层必须能跟着 CSS 变量走，所以玻璃图只画高光与轮廓（无色），
-// 强调色由 client.js 里的一层 mask 底填充 var(--cherry-accent) 叠上去。
+// 图形是一个带标题栏的窗口，扁平画法：一根圆角描边 + 一条实心标题栏。
+// 收起是中性灰，展开整只变强调色；颜色层跟着 CSS 变量走，
+// 所以灰图只画形状，强调色由 client.js 里一层同形状的 mask 填 var(--cherry-accent) 叠上去。
 import { readFileSync, writeFileSync, copyFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,86 +18,28 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
 
-/* ---------------- 形状：24 网格里的圆角胶囊 ---------------- */
-const CAPSULE =
-  "M8.4 6.4h7.2a5.6 5.6 0 0 1 0 11.2H8.4a5.6 5.6 0 0 1 0-11.2Z";
-const CAPSULE_MASK =
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="' + CAPSULE + '" fill="#000"/></svg>';
+/* ---------------- 形状：24 网格里的窗口 ---------------- */
+const WIN =
+  "M6.3 4.4h11.4a3.3 3.3 0 0 1 3.3 3.3v8.8a3.3 3.3 0 0 1-3.3 3.3H6.3a3.3 3.3 0 0 1-3.3-3.3V7.7a3.3 3.3 0 0 1 3.3-3.3Z";
+/* 标题栏：上沿跟外框圆角走，下沿平齐 */
+const BAND = "M3 7.7a3.3 3.3 0 0 1 3.3-3.3h11.4a3.3 3.3 0 0 1 3.3 3.3v2.4H3Z";
 
-/* 顶边亮线 / 底部厚度 / 斜向反光 */
-const TOP_LINE = "M6.7 6.9h10.6";
-const LIP_LINE = "M6.7 17.1h10.6";
-const STREAK = "M2.8 6.4 9.6 6.4 18.4 17.6 11.6 17.6Z";
-const STREAK_2 = "M7 6.4 8.1 6.4 15.9 17.6 14.8 17.6Z";
+const FRAME_W = 1.5;
 
-/* ---------------- 配方（无色玻璃） ---------------- */
-const P = {
-  light: {
-    g: [["#ffffff", ".66"], ["#ffffff", ".34"], ["#ffffff", ".18"], ["#ffffff", ".26"]],
-    rim: [["#ffffff", "1"], ["#ffffff", ".26"], ["#4b5464", ".80"]],
-    streak: [["#ffffff", ".42"], ["#ffffff", ".05"], ["#ffffff", "0"]],
-    shade: [["#4f5768", "0"], ["#4f5768", ".36"]],
-    halo: [["#ffffff", "0"], ["#ffffff", "0"], ["#ffffff", ".52"]],
-    top: [["#ffffff", ".62"], ["#ffffff", ".12"], ["#ffffff", "0"]],
-    edge: "1",
-    lip: "rgba(255,255,255,.95)",
-    lipW: "1.5",
-    rimW: "1.0",
-    bright: ".24"
-  },
-  dark: {
-    g: [["#ffffff", ".18"], ["#ffffff", ".08"], ["#ffffff", ".03"], ["#ffffff", ".09"]],
-    rim: [["#ffffff", ".80"], ["#ffffff", ".16"], ["#ffffff", ".18"]],
-    streak: [["#ffffff", ".10"], ["#ffffff", ".02"], ["#ffffff", "0"]],
-    shade: [["#000000", "0"], ["#000000", ".42"]],
-    halo: [["#ffffff", "0"], ["#ffffff", ".01"], ["#ffffff", ".22"]],
-    top: [["#ffffff", ".16"], ["#ffffff", ".02"], ["#ffffff", "0"]],
-    edge: ".58",
-    lip: "rgba(255,255,255,.24)",
-    lipW: "1.1",
-    rimW: ".9",
-    bright: ".08"
-  }
+/* 扁平：一根描边 + 一块实心，没有渐变、高光、投影 */
+const F = {
+  light: { ink: "rgba(20,20,25,.52)" },
+  dark: { ink: "rgba(255,255,255,.56)" }
 };
 
-function stops(list) {
-  const o =
-    list.length === 4
-      ? [0, 0.45, 0.75, 1]
-      : list.map((_, i) => +(i / (list.length - 1)).toFixed(3));
-  return list
-    .map((s, i) => `<stop offset="${o[i]}" stop-color="${s[0]}" stop-opacity="${s[1]}"/>`)
-    .join("");
-}
+const mark = (color, hex) =>
+  `<path d="${WIN}" fill="none" stroke="${color}" stroke-width="${FRAME_W}" stroke-linejoin="round"/>`
+  + `<path d="${BAND}" fill="${color}"/>`;
 
 export function icon(scheme, ns = "f", size) {
-  const p = P[scheme];
-  const defs = `<defs>`
-    + `<linearGradient id="${ns}g" x1="3" y1="6" x2="20" y2="18" gradientUnits="userSpaceOnUse">${stops(p.g)}</linearGradient>`
-    + `<linearGradient id="${ns}r" x1="12" y1="6.4" x2="12" y2="17.6" gradientUnits="userSpaceOnUse">${stops(p.rim)}</linearGradient>`
-    + `<linearGradient id="${ns}s" x1="9" y1="7" x2="9" y2="17.6" gradientUnits="userSpaceOnUse">${stops(p.streak)}</linearGradient>`
-    + `<linearGradient id="${ns}d" x1="12" y1="7" x2="12" y2="17.8" gradientUnits="userSpaceOnUse">${stops(p.shade)}</linearGradient>`
-    + `<radialGradient id="${ns}h" cx="12" cy="12" r="9.2" gradientUnits="userSpaceOnUse">${stops(p.halo)}</radialGradient>`
-    + `<linearGradient id="${ns}p" x1="12" y1="6.4" x2="12" y2="14" gradientUnits="userSpaceOnUse">${stops(p.top)}</linearGradient>`
-    + `<clipPath id="${ns}c"><path d="${CAPSULE}"/></clipPath>`
-    + `</defs>`;
-
-  const body = `<g>`
-    + `<path d="${CAPSULE}" fill="url(#${ns}g)"/>`
-    + `<g clip-path="url(#${ns}c)">`
-    + `<path d="${CAPSULE}" fill="url(#${ns}h)"/>`
-    + `<path d="${CAPSULE}" fill="url(#${ns}p)"/>`
-    + `<path d="${CAPSULE}" fill="none" stroke="url(#${ns}d)" stroke-width="2.2"/>`
-    + `<path d="${STREAK}" fill="url(#${ns}s)"/>`
-    + `<path d="${STREAK_2}" fill="#ffffff" fill-opacity="${p.bright}"/>`
-    + `<path d="${LIP_LINE}" fill="none" stroke="${p.lip}" stroke-width="${p.lipW}" stroke-linecap="round"/>`
-    + `</g>`
-    + `<path d="${CAPSULE}" fill="none" stroke="url(#${ns}r)" stroke-width="${p.rimW}"/>`
-    + `<path d="${TOP_LINE}" fill="none" stroke="#ffffff" stroke-opacity="${p.edge}" stroke-width=".75" stroke-linecap="round"/>`
-    + `</g>`;
-
+  const f = F[scheme];
   const attrs = size ? ` width="${size}" height="${size}"` : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"${attrs}>${defs}${body}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"${attrs}>${mark(f.ink)}</svg>`;
 }
 
 const b64 = (svg) => Buffer.from(svg, "utf8").toString("base64");
@@ -101,7 +47,7 @@ const b64 = (svg) => Buffer.from(svg, "utf8").toString("base64");
 export const ICONS = {
   light: b64(icon("light")),
   dark: b64(icon("dark")),
-  mask: b64(CAPSULE_MASK)
+  mask: b64(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${mark("#000")}</svg>`)
 };
 
 const SEL = 'body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"]';
@@ -114,10 +60,9 @@ const OPEN = [
 ];
 
 export function cssBlock() {
-  return `/* 目录图标：液态玻璃胶囊。图形不再是文件夹，是一颗圆角胶囊玻璃：
-   半透明主体 + 顶部反光 + 底部一截厚度 + 斜向反光，收起时无色。
-   展开时叠一层强调色（跟主题换色），颜色层用 mask 裁成胶囊，压在玻璃上面，
-   这样高光与轮廓仍从强调色下面透出来，像一块染色玻璃。 */
+  return `/* 目录图标：扁平窗口。图形不再是文件夹，是一个带标题栏的小窗口：
+   一根 1.5 的圆角描边 + 一条实心标题栏，纯色，没有渐变、高光和投影。
+   收起是中性灰，展开时同形状的强调色层压上去，整只变红。 */
 ${SEL} [class*="folder"] {
   position: relative !important;
 }
@@ -138,7 +83,6 @@ ${SEL} [class*="folder"]::after {
   background-size: 18px 18px !important;
   transition: opacity var(--cherry-dur-fast) var(--cherry-ease-out);
 }
-/* 玻璃本体 */
 ${SEL} [class*="folder"]::before {
   background-image: url("data:image/svg+xml;base64,${ICONS.light}") !important;
   z-index: 1;
@@ -146,7 +90,6 @@ ${SEL} [class*="folder"]::before {
 ${DARK} [class*="folder"]::before {
   background-image: url("data:image/svg+xml;base64,${ICONS.dark}") !important;
 }
-/* 强调色层：收起时透明，展开时染进玻璃 */
 ${SEL} [class*="folder"]::after {
   background-color: var(--cherry-accent) !important;
   -webkit-mask-image: url("data:image/svg+xml;base64,${ICONS.mask}") !important;
@@ -158,9 +101,9 @@ ${SEL} [class*="folder"]::after {
   -webkit-mask-repeat: no-repeat !important;
   mask-repeat: no-repeat !important;
   opacity: 0;
-  z-index: 0;
+  z-index: 2;
 }
-${OPEN.map((s) => `${s}::after`).join(",\n")} {
+${OPEN.map((s) => `${s}::after`).join(',\n')} {
   opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -218,7 +161,7 @@ function page() {
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>目录图标 液态玻璃胶囊</title>
+<title>目录图标 扁平窗口</title>
 <style>
   :root{
     --page:#f4f4f5; --card:#ffffff; --line:rgba(20,20,25,.10);
@@ -283,8 +226,8 @@ function page() {
 <body>
 <div class="head">
   <div>
-    <h1>工作区目录图标 液态玻璃胶囊</h1>
-    <p>一颗圆角胶囊玻璃：半透明主体、顶部反光、底部厚度、斜向反光。收起无色，展开叠强调色。</p>
+    <h1>工作区目录图标 扁平窗口</h1>
+    <p>一根 1.5 的圆角描边加一条实心标题栏，纯色不渐变。收起中性灰，展开整只变强调色。</p>
   </div>
   <div class="hint">18px 实装尺寸，右侧附放大与尺寸阶梯</div>
 </div>
@@ -314,13 +257,14 @@ function page() {
 `;
 }
 
+
 /* ---------------- CLI ---------------- */
 if (process.argv[1] && process.argv[1].endsWith("build-folder-icons.mjs")) {
   const write = process.argv.includes("--write");
   const preview = process.argv.includes("--preview");
   const css = cssBlock();
   if (preview) {
-    const out = join(root, "design", "folder-icons-liquid.html");
+    const out = join(root, "design", "folder-icons-window.html");
     writeFileSync(out, page());
     console.log("已生成 " + out);
   }
@@ -329,7 +273,12 @@ if (process.argv[1] && process.argv[1].endsWith("build-folder-icons.mjs")) {
     const src = readFileSync(target, "utf8");
     const end = 'body[data-cherry-skin] [class*="sidebarCol"] [class*="projectRow"] [class*="rowActions"] {';
     const b = src.indexOf(end);
-    const starts = ["/* 目录图标：液态玻璃", "/* 目录图标：粗边圆角一套"];
+    const starts = [
+      "/* 目录图标：扁平窗口",
+      "/* 目录图标：液态玻璃窗口",
+      "/* 目录图标：液态玻璃",
+      "/* 目录图标：粗边圆角一套"
+    ];
     const a = starts.map((m) => src.indexOf(m)).find((i) => i >= 0) ?? -1;
     if (a < 0 || b < 0 || b < a) {
       console.error("没找到要替换的图标样式段，client.js 结构可能变了");

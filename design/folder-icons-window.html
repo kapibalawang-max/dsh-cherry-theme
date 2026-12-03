@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>目录图标 扁平窗口</title>
+<style>
+  :root{
+    --page:#f4f4f5; --card:#ffffff; --line:rgba(20,20,25,.10);
+    --ink:#17171a; --ink-2:#5f5f68; --ink-3:#8a8a93;
+    --accent:#ee5a4d; --accent-d:#ff5a4d;
+    --chrome:#f1f1f1; --row-hover:rgba(15,17,21,.06);
+    --chrome-d:#17171a; --row-hover-d:rgba(255,255,255,.07);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--page); color:var(--ink);
+    font:400 13px/1.5 -apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; padding:34px 36px 44px;}
+  .head{display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:22px}
+  .head h1{margin:0; font-size:19px; font-weight:600}
+  .head p{margin:6px 0 0; font-size:12.5px; color:var(--ink-3)}
+  .head .hint{font-size:12px; color:var(--ink-3); padding-bottom:3px}
+  .grid{display:grid; grid-template-columns:1.15fr 1.15fr 1fr; gap:14px; align-items:start}
+  .card{background:var(--card); border:.5px solid var(--line); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:12px}
+  .card__top{display:flex; align-items:baseline; gap:8px}
+  .card__no{font-size:11px; font-weight:600; color:var(--accent); letter-spacing:.6px}
+  .card__name{font-size:14px; font-weight:600}
+  .card__desc{margin:-6px 0 0; font-size:11.5px; color:var(--ink-3)}
+
+  /* 图标：与皮肤里同一套做法，玻璃层 + 强调色层 */
+  .ic{position:relative; display:inline-block; flex:none; width:var(--sz,18px); height:var(--sz,18px)}
+  .ic::before{content:""; position:absolute; inset:0; background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTYuMyA0LjRoMTEuNGEzLjMgMy4zIDAgMCAxIDMuMyAzLjN2OC44YTMuMyAzLjMgMCAwIDEtMy4zIDMuM0g2LjNhMy4zIDMuMyAwIDAgMS0zLjMtMy4zVjcuN2EzLjMgMy4zIDAgMCAxIDMuMy0zLjNaIiBmaWxsPSJub25lIiBzdHJva2U9InJnYmEoMjAsMjAsMjUsLjUyKSIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMyA3LjdhMy4zIDMuMyAwIDAgMSAzLjMtMy4zaDExLjRhMy4zIDMuMyAwIDAgMSAzLjMgMy4zdjIuNEgzWiIgZmlsbD0icmdiYSgyMCwyMCwyNSwuNTIpIi8+PC9zdmc+") center/var(--sz,18px) var(--sz,18px) no-repeat; z-index:1}
+  .ic--dark::before{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTYuMyA0LjRoMTEuNGEzLjMgMy4zIDAgMCAxIDMuMyAzLjN2OC44YTMuMyAzLjMgMCAwIDEtMy4zIDMuM0g2LjNhMy4zIDMuMyAwIDAgMS0zLjMtMy4zVjcuN2EzLjMgMy4zIDAgMCAxIDMuMy0zLjNaIiBmaWxsPSJub25lIiBzdHJva2U9InJnYmEoMjU1LDI1NSwyNTUsLjU2KSIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMyA3LjdhMy4zIDMuMyAwIDAgMSAzLjMtMy4zaDExLjRhMy4zIDMuMyAwIDAgMSAzLjMgMy4zdjIuNEgzWiIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwuNTYpIi8+PC9zdmc+")}
+  .ic::after{content:""; position:absolute; inset:0; background:var(--accent); z-index:0; opacity:0;
+    -webkit-mask:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTYuMyA0LjRoMTEuNGEzLjMgMy4zIDAgMCAxIDMuMyAzLjN2OC44YTMuMyAzLjMgMCAwIDEtMy4zIDMuM0g2LjNhMy4zIDMuMyAwIDAgMS0zLjMtMy4zVjcuN2EzLjMgMy4zIDAgMCAxIDMuMy0zLjNaIiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTMgNy43YTMuMyAzLjMgMCAwIDEgMy4zLTMuM2gxMS40YTMuMyAzLjMgMCAwIDEgMy4zIDMuM3YyLjRIM1oiIGZpbGw9IiMwMDAiLz48L3N2Zz4=") center/var(--sz,18px) var(--sz,18px) no-repeat;
+            mask:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTYuMyA0LjRoMTEuNGEzLjMgMy4zIDAgMCAxIDMuMyAzLjN2OC44YTMuMyAzLjMgMCAwIDEtMy4zIDMuM0g2LjNhMy4zIDMuMyAwIDAgMS0zLjMtMy4zVjcuN2EzLjMgMy4zIDAgMCAxIDMuMy0zLjNaIiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTMgNy43YTMuMyAzLjMgMCAwIDEgMy4zLTMuM2gxMS40YTMuMyAzLjMgMCAwIDEgMy4zIDMuM3YyLjRIM1oiIGZpbGw9IiMwMDAiLz48L3N2Zz4=") center/var(--sz,18px) var(--sz,18px) no-repeat;}
+  .ic.is-open::after{opacity:1}
+  .view--dark .ic::after{background:var(--accent-d)}
+
+  .view{background:var(--chrome); border-radius:10px; padding:10px 8px; display:flex; flex-direction:column; gap:1px}
+  .view--dark{background:var(--chrome-d)}
+  .sect{font-size:11px; font-weight:600; color:var(--ink-3); padding:2px 6px 6px; letter-spacing:.3px}
+  .view--dark .sect{color:#7d7d86}
+  .row{display:flex; align-items:center; gap:7px; height:28px; padding:0 6px; border-radius:7px; font-size:13px; color:var(--ink)}
+  .view--dark .row{color:#e6e6ea}
+  .row.is-hover{background:var(--row-hover)}
+  .view--dark .row.is-hover{background:var(--row-hover-d)}
+  .row.is-sub{height:26px; font-size:12.5px; color:var(--ink-2); padding-left:30px}
+  .view--dark .row.is-sub{color:#9d9da5}
+  .row .dot{width:6px; height:6px; border-radius:99px; background:var(--accent); flex:none; opacity:.9}
+  .row .name{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .states{display:grid; grid-template-columns:1fr 1fr; gap:9px 8px}
+  .states.is-dark{background:var(--chrome-d); border-radius:9px; padding:8px}
+  .states.is-dark .st{color:#9d9da5}
+  .st{display:flex; align-items:center; gap:8px; font-size:11.5px; color:var(--ink-2)}
+  .zoom{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
+  .zoom__cell{background:var(--chrome); border-radius:9px; padding:8px 6px 6px; display:flex; flex-direction:column; align-items:center; gap:6px}
+  .zoom__cell.is-dark{background:var(--chrome-d)}
+  .zoom__cell .px{font-size:11px; color:var(--ink-3)}
+  .zoom__cell.is-dark .px{color:#77777f}
+  .sizes{display:flex; align-items:center; gap:14px; padding:12px 6px; background:var(--chrome); border-radius:10px; justify-content:center}
+  .sizes.is-dark{background:var(--chrome-d)}
+  .sizes .s{display:flex; flex-direction:column; align-items:center; gap:6px; font-size:11px; color:var(--ink-3)}
+  .sizes.is-dark .s{color:#77777f}
+</style>
+</head>
+<body>
+<div class="head">
+  <div>
+    <h1>工作区目录图标 扁平窗口</h1>
+    <p>一根 1.5 的圆角描边加一条实心标题栏，纯色不渐变。收起中性灰，展开整只变强调色。</p>
+  </div>
+  <div class="hint">18px 实装尺寸，右侧附放大与尺寸阶梯</div>
+</div>
+<div class="grid">
+  <div class="card">
+    <div class="card__top"><span class="card__no">01</span><span class="card__name">浅色</span></div>
+    <p class="card__desc">底是 #f1f1f1 的侧栏</p>
+    <div class="view"><div class="sect">工作区</div><div class="row"><span class="ic" style="--sz:18px"></span><span class="name">原生皮肤</span></div><div class="row"><span class="ic is-open" style="--sz:18px"></span><span class="name">樱桃皮肤</span><span class="dot"></span></div><div class="row is-sub"><span class="name">左边栏图标改版</span></div><div class="row is-sub"><span class="name">皮肤细节调整</span></div><div class="row is-hover"><span class="ic" style="--sz:18px"></span><span class="name">补贴看板</span></div></div>
+    <div class="states"><div class="st"><span class="ic" style="--sz:18px"></span><span>收起</span></div><div class="st"><span class="ic is-open" style="--sz:18px"></span><span>展开</span></div></div>
+  </div>
+  <div class="card">
+    <div class="card__top"><span class="card__no">02</span><span class="card__name">深色</span></div>
+    <p class="card__desc">底是 #17171a 的侧栏</p>
+    <div class="view view--dark"><div class="sect">工作区</div><div class="row"><span class="ic ic--dark" style="--sz:18px"></span><span class="name">原生皮肤</span></div><div class="row"><span class="ic ic--dark is-open" style="--sz:18px"></span><span class="name">樱桃皮肤</span><span class="dot"></span></div><div class="row is-sub"><span class="name">左边栏图标改版</span></div><div class="row is-sub"><span class="name">皮肤细节调整</span></div><div class="row is-hover"><span class="ic ic--dark" style="--sz:18px"></span><span class="name">补贴看板</span></div></div>
+    <div class="states is-dark"><div class="st"><span class="ic ic--dark" style="--sz:18px"></span><span>收起</span></div><div class="st"><span class="ic ic--dark is-open" style="--sz:18px"></span><span>展开</span></div></div>
+  </div>
+  <div class="card">
+    <div class="card__top"><span class="card__no">03</span><span class="card__name">放大与尺寸</span></div>
+    <p class="card__desc">看玻璃厚度与小尺寸是否还认得出</p>
+    <div class="zoom"><div class="zoom__cell"><span class="ic" style="--sz:96px"></span><span class="px">浅 收起</span></div><div class="zoom__cell"><span class="ic is-open" style="--sz:96px"></span><span class="px">浅 展开</span></div><div class="zoom__cell is-dark"><span class="ic ic--dark" style="--sz:96px"></span><span class="px">深 收起</span></div><div class="zoom__cell is-dark"><span class="ic ic--dark is-open" style="--sz:96px"></span><span class="px">深 展开</span></div></div>
+    <div class="sizes"><div class="s"><span class="ic" style="--sz:12px"></span><span>12</span></div><div class="s"><span class="ic" style="--sz:14px"></span><span>14</span></div><div class="s"><span class="ic" style="--sz:16px"></span><span>16</span></div><div class="s"><span class="ic" style="--sz:18px"></span><span>18</span></div><div class="s"><span class="ic" style="--sz:20px"></span><span>20</span></div><div class="s"><span class="ic" style="--sz:24px"></span><span>24</span></div><div class="s"><span class="ic" style="--sz:32px"></span><span>32</span></div></div>
+    <div class="sizes is-dark"><div class="s"><span class="ic ic--dark" style="--sz:12px"></span><span>12</span></div><div class="s"><span class="ic ic--dark" style="--sz:14px"></span><span>14</span></div><div class="s"><span class="ic ic--dark" style="--sz:16px"></span><span>16</span></div><div class="s"><span class="ic ic--dark" style="--sz:18px"></span><span>18</span></div><div class="s"><span class="ic ic--dark" style="--sz:20px"></span><span>20</span></div><div class="s"><span class="ic ic--dark" style="--sz:24px"></span><span>24</span></div><div class="s"><span class="ic ic--dark" style="--sz:32px"></span><span>32</span></div></div>
+  </div>
+</div>
+</body>
+</html>

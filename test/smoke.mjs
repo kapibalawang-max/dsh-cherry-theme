@@ -86,12 +86,11 @@ must(/\[class\*="sidebarCol"\] \[class\*="projectRow"\]\s*\{[^}]*height:\s*34px/
 must(/\[class\*="sidebarCol"\] \[class\*="sessionRow"\]\s*\{[^}]*padding:\s*0 var\(--cherry-space-4\) 0 21px/.test(src), "会话行缩进挂在工作区下（与目录标题左对齐）");
 must(/\[class\*="projectRow"\] \[class\*="chevron"\]\s*\{\s*display:\s*none/.test(src), "工作区行不画展开三角");
 must(/\[class\*="projectRow"\]:hover \[class\*="folder"\][\s\S]*?display:\s*flex/.test(src), "悬停工作区行时文件夹图标不消失");
-must(/\[class\*="projectRow"\] \[class\*="folder"\] > svg\s*\{\s*display:\s*none/.test(src), "藏掉宿主的文件夹图标");
-must(src.includes("background-size: 18px 18px"), "目录图标用背景图画自己的玻璃胶囊（18px）");
-must(/folder"\]:has\(svg\[data-icon\*="open"\]\)::after/.test(src) && src.includes("opacity: 1;") && src.includes('[aria-expanded="true"]'), "展开态叠一层强调色，aria-expanded 也算展开");
-must(src.includes("background-color: var(--cherry-accent) !important") && src.includes("mask-image: url(\"data:image/svg+xml;base64,"), "强调色层用蒙版裁成胶囊，颜色跟主题走");
-must(/\[class\*="folder"\]::before[^}]*background-image:\s*url\("data:image\/svg\+xml;base64,[A-Za-z0-9+/=]+"\)/.test(src), "液态玻璃图标走 base64 背景图（要渐变与半透明，蒙版画不出）");
-must(/body\[data-cherry-skin\]\[data-ds-dark-theme\][^}]*\[class\*="folder"\]::before\s*\{[\s\S]{0,200}background-image/.test(src), "深色另有一套玻璃图标");
+must(!/\[class\*="projectRow"\] \[class\*="folder"\] > svg\s*\{\s*display:\s*none/.test(src), "文件夹图标交还宿主，不藏宿主的 svg");
+must(!src.includes("background-size: 18px 18px"), "不再自绘目录图标（没有 18px 背景图）");
+must(!/\[class\*="folder"\]::before/.test(src) && !/\[class\*="folder"\]::after/.test(src), "不再给文件夹图标加伪元素");
+must(!src.includes("svg+xml;base64"), "样式里不再内联图标图（交还宿主后没有自绘图）");
+must(src.includes('body[data-cherry-skin] [class*="folderActive"]') && src.includes('aria-expanded="true"] [class*="folder"] { color: var(--cherry-accent)'), "展开态仍跟宿主的展开标记一起染成强调色");
 must(src.includes('body[data-cherry-skin][data-cherry-sb-closed]:not([data-cherry-bot]):not([data-cherry-sb-drawer]) [class*="sidebarCol"]'), "收起态侧栏不再画边框（抽屉浮层与 DS Bot 模式除外）");
 must(src.includes('body[data-cherry-skin][data-cherry-sb-closed]:not([data-cherry-bot]) div:has(> [data-rightbar-col])'), "收起态栅格首列收为 0（DS Bot 模式除外）");
 // 右侧栏页签：可关闭页签（打开文件/图片后的「标题 + ×」）必须保留宿主渐隐，否则长标题压住 × 关闭按钮
@@ -406,9 +405,14 @@ must(src.includes('.cherry-pins[data-empty="1"] { display: none; }'), "无置顶
 must(src.includes('visibility: hidden !important; pointer-events: none !important;'), "被藏的账户区保留几何做菜单锚点");
 
 // 会话标题右侧的 Agent 预设胶囊（标准模式/创造模式）：皮肤不再隐藏它
-must(src.includes('[class*="nIjNjW_label"]'), "保留 Agent 预设标签 nIjNjW_label（模式胶囊）");
-must(!/\[class\*="nIjNjW_label"\]\s*\{\s*display:\s*none/.test(src), "模式胶囊不再被 display:none 藏掉");
-must(/@container \(width > 400px\)[\s\S]{0,220}nIjNjW_label[\s\S]{0,120}display: inline-flex/.test(src), "标题行够宽时显示模式胶囊（容器查询门控）");
+must(src.includes("[data-cherry-preset]"), "模式胶囊按运行时认领的属性选（不再写死宿主编译哈希）");
+must(!/nIjNjW/.test(src), "源码里不再残留宿主编译哈希类名");
+must(!/\[data-cherry-preset\]\s*\{\s*display:\s*none/.test(src), "模式胶囊不再被 display:none 藏掉");
+must(/@container \(width > 400px\)[\s\S]{0,220}data-cherry-preset[\s\S]{0,120}display: inline-flex/.test(src), "标题行够宽时显示模式胶囊（容器查询门控）");
+must(src.includes("function adoptHostParts()"), "运行时认领函数存在");
+must(/classEndsWith\(node, "_frame"\)/.test(src), "导航刻度条按类名后缀认领（换构建哈希也能命中）");
+must(/for \(let up = 0; up < 5/.test(src), "导航刻度条向上找容器（宿主是 frame > marks > mark，隔了一层）");
+must(/data-cherry-tick="off"\] \[data-cherry-nav\]/.test(src), "导航条开关作用在认领后的容器上");
 must(src.includes('border-radius: var(--cherry-radius-pill) !important;'), "模式胶囊做成圆角胶囊（走胶囊令牌）");
 
 // 正文字重三档：常规 400 / 中粗 500 / 较粗 600，且必须压在 markdown 根节点上

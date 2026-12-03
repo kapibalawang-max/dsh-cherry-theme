@@ -1,4 +1,4 @@
-# 樱桃皮肤 dsh-cherry-theme
+# 玻璃主题 dsh-cherry-theme
 
 给 DeepSeek Harness 桌面端做的浅色 / 深色皮肤插件。界面整理成「顶部会话页签 + 左侧图标栏 + 卡片式内容区」，浅深两套配色，强调色可切换。
 
